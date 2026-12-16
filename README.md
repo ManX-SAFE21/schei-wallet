@@ -32,7 +32,7 @@ Electrum's own; Schȅi adds the interface, the PIN and the Android Keystore for 
 ```
 Licence: MIT Licence
 Author: Thomas Voegtlin
-Language: Python (>= 3.10)
+Language: Python (>= 3.11)
 Homepage: https://electrum.org/
 ```
 
