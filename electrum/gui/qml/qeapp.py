@@ -60,6 +60,8 @@ from .qewizard import QENewWalletWizard, QEServerConnectWizard, QETermsOfUseWiza
 from .qemodelfilter import QEFilterProxyModel
 from .qebip39recovery import QEBip39RecoveryListModel
 from .qeehfindfunds import QEEhFindFunds
+from .qeehupdate import QEEhUpdate
+from .eh_version import SCHEI_VERSION
 from .qebiometrics import QEBiometrics
 from .qeversioninfo import QEVersionInfo
 
@@ -761,8 +763,11 @@ class ElectrumQmlApplication(QGuiApplication):
         self.context.setContextProperty('MAX', self.maxAmount)
         self.context.setContextProperty('QRIP', self.qr_ip_h)
         self.context.setContextProperty('Biometrics', self.biometrics)
+        self.ehUpdate = QEEhUpdate(self.config.config, self)  # Easy Heirs, owner 17/12
+        self.context.setContextProperty('EhUpdate', self.ehUpdate)
         self.context.setContextProperty('BUILD', {
             'electrum_version': version.ELECTRUM_VERSION,
+            'schei_version': SCHEI_VERSION,  # Easy Heirs
         })
         self.context.setContextProperty('UI_UNIT_NAME', {
             "FEERATE_SAT_PER_VBYTE": electrum.util.UI_UNIT_NAME_FEERATE_SAT_PER_VBYTE,

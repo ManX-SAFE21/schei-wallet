@@ -20,7 +20,7 @@ Android è 50 000 000 + (maggiore·10000 + minore·100 + patch)·10 + architettu
 sempre sopra quello della pre-release (45 408 033).
 
 ## Passi
-1. Alzare `SCHEI_VERSION`; test (tests/qml, tests/schei_bridge, controlli pagine e misure).
+1. Alzare `SCHEI_VERSION` e `electrum/gui/qml/eh_version.py` (un test controlla che siano uguali); test (tests/qml, tests/schei_bridge, controlli pagine e misure).
 2. Compilare SENZA firma, in modalità release (niente «debuggable»):
    `cd contrib/android && ./build.sh qml arm64-v8a release-unsigned`
    (nessun SCHEI_TESTNET4 / SCHEI_EREDITA4: pacchetto io.safe21.easyheirs.electrum, rete vera).

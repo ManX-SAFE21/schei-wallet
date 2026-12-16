@@ -5,6 +5,21 @@
 
 STRINGS = {
     'it_IT': {
+        # owner 17/12: version and new-version notice
+        'It is the latest version': "È l'ultima versione",
+        'Schȅi %1 is out': 'È uscita Schȅi %1',
+        'How to update': 'Come aggiornare',
+        'Update Schȅi': 'Aggiornare Schȅi',
+        'Schȅi %1 is out, you have %2.': 'È uscita Schȅi %1, tu hai la %2.',
+        'Updating is free: the wallet, the words and the inheritance stay.': "Aggiornare è gratis: il portafoglio, le parole e l'eredità restano.",
+        'Tap <b>Open the Schȅi page</b>: safe21.io/schei opens.': 'Tocca <b>Apri la pagina di Schȅi</b>: si apre safe21.io/schei.',
+        'Download the new <b>Schei APK</b> and open it.': 'Scarica il nuovo <b>APK di Schȅi</b> e aprilo.',
+        'Confirm the installation: it goes <b>over</b> the one you have now.': "Conferma l'installazione: si mette <b>sopra</b> quella di adesso.",
+        'Download Schȅi <b>only</b> from safe21.io or from GitHub ManX-SAFE21. Never from links received in a message.': 'Scarica Schȅi <b>solo</b> da safe21.io o da GitHub ManX-SAFE21. Mai da link ricevuti per messaggio.',
+        'Open the Schȅi page': 'Apri la pagina di Schȅi',
+        'you have %1': 'tu hai la %1',
+        'Tell me about new versions': 'Avvisami delle nuove versioni',
+        'once a day Schȅi asks GitHub only the number of the latest version': "una volta al giorno Schȅi chiede a GitHub solo il numero dell'ultima versione",
         'waiting': 'in attesa',
         'Put the QR code inside the frame': 'Metti il codice QR dentro il riquadro',
         'Checking…': 'Controllo…',
@@ -1174,6 +1189,21 @@ STRINGS = {
         'Type the PIN to add a wallet': 'Scrivi il PIN per aggiungere un portafoglio',
     },
     'vec_IT': {
+        # owner 17/12: version and new-version notice
+        'It is the latest version': "Xe l'ultima version",
+        'Schȅi %1 is out': 'Xe vegnùa fora Schȅi %1',
+        'How to update': 'Come ajornar',
+        'Update Schȅi': 'Ajornar Schȅi',
+        'Schȅi %1 is out, you have %2.': 'Xe vegnùa fora Schȅi %1, ti te ghe la %2.',
+        'Updating is free: the wallet, the words and the inheritance stay.': "Ajornar xe gratis: el portafojo, le parole e l'eredità le resta.",
+        'Tap <b>Open the Schȅi page</b>: safe21.io/schei opens.': 'Toca <b>Verzi la pagina de Schȅi</b>: se verze safe21.io/schei.',
+        'Download the new <b>Schei APK</b> and open it.': 'Scarica el novo <b>APK de Schȅi</b> e verzilo.',
+        'Confirm the installation: it goes <b>over</b> the one you have now.': "Conferma l'instalasion: el va <b>sora</b> quelo che te ghe desso.",
+        'Download Schȅi <b>only</b> from safe21.io or from GitHub ManX-SAFE21. Never from links received in a message.': 'Scarica Schȅi <b>solo</b> da safe21.io o da GitHub ManX-SAFE21. Mai da link rivà par messajo.',
+        'Open the Schȅi page': 'Verzi la pagina de Schȅi',
+        'you have %1': 'ti te ghe la %1',
+        'Tell me about new versions': 'Avìsame de le version nove',
+        'once a day Schȅi asks GitHub only the number of the latest version': "na volta al dì Schȅi ghe domanda a GitHub solo el numaro de l'ultima version",
         'waiting': 'in atesa',
         # owner 13/11: the 53 that were missing (they showed in Italian)
         'Warning: Some data (prev txs / "full utxos") was left out of the QR code as it would not fit.': 'Atension: qualche dato (transasion de prima / "full utxos") el xe restà fora dal QR parché no el ghe stava.',

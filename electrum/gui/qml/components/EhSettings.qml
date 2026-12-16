@@ -278,6 +278,9 @@ Item {
             // information (support, licence, Electrum) at the bottom, on its own
             EhSheet {
                 Layout.topMargin: 8
+                // owner 17/12: on at the start; off = Schȅi never asks GitHub for the latest version
+                RowSw { icon: 'eh_refresh.svg'; text: qsTr('Tell me about new versions'); note: qsTr('once a day Schȅi asks GitHub only the number of the latest version')
+                        key: 'no_upd'; invert: true; onOptionSet: EhUpdate.refresh() }
                 EhRow { icon: 'eh_info.svg'; text: qsTr('Information and help'); last: true; onClicked: app.stack.push(Qt.resolvedUrl('EhAboutPage.qml')) }
             }
         }

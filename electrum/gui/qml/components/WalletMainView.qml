@@ -374,6 +374,9 @@ Item {
             }
         }
 
+        // owner 17/12: a newer Schȅi is out
+        EhUpdateNotice {}
+
         // expert option "two buttons instead of the coin" (owner 13/11): as the classic home, with
         // SEND and RECEIVE (stitched, 60 high) under the movements and the same wallet card below
         ColumnLayout {

@@ -50,10 +50,35 @@ Item {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: 'Bitcoin Wallet · ' + qsTr('version %1').arg('1.0') + ' (Electrum ' + BUILD.electrum_version + ')'
+                textFormat: Text.StyledText
+                text: 'Bitcoin Wallet · <b>' + qsTr('version %1').arg(BUILD.schei_version) + '</b> (Electrum ' + BUILD.electrum_version + ')'
                 color: S.muted
                 font.family: BodyFont ? BodyFont : font.family
                 font.pixelSize: app.ehFsText
+            }
+            // owner 17/12: is it the latest version? (only after an answer from GitHub)
+            RowLayout {
+                visible: EhUpdate.upToDate
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: -6
+                spacing: 8
+                Rectangle { implicitWidth: 12; implicitHeight: 12; radius: 6; color: '#8fbf3a' }
+                Label {
+                    text: qsTr('It is the latest version')
+                    color: S.oliveInk
+                    font.family: BodyFont ? BodyFont : font.family
+                    font.pixelSize: app.ehFsText
+                }
+            }
+            EhStitchButton {
+                visible: EhUpdate.newer
+                Layout.fillWidth: true
+                Layout.topMargin: -4
+                kind: 'wine'
+                text: qsTr('Schȅi %1 is out').arg(EhUpdate.latest)
+                sub: qsTr('How to update')
+                endIcon: 'next'
+                onClicked: app.stack.push(Qt.resolvedUrl('EhUpdatePage.qml'))
             }
             EhInfoBox {
                 kind: 'warn'
@@ -111,7 +136,7 @@ Item {
                 Repeater {
                     model: [
                         { 'icon': 'eh_mail_wine.svg', 'title': qsTr('Write an e-mail'), 'sub': 'schei@safe21.io',
-                          'url': 'mailto:schei@safe21.io?subject=' + encodeURIComponent('Schȅi Wallet ' + BUILD.electrum_version) },
+                          'url': 'mailto:schei@safe21.io?subject=' + encodeURIComponent('Schȅi Wallet ' + BUILD.schei_version) },
                         { 'icon': 'eh_github_wine.svg', 'title': qsTr('Report a problem on GitHub'), 'sub': 'github.com/ManX-SAFE21/schei-wallet',
                           'url': 'https://github.com/ManX-SAFE21/schei-wallet/issues' }
                     ]
