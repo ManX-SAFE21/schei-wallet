@@ -28,6 +28,8 @@ No Qt, no ``bal.cli`` (``bal/engine`` rules, see ``bal/engine/__init__``).
 
 from dataclasses import dataclass
 
+import electrum_ecc as ecc
+
 from electrum.crypto import sha256d
 from electrum.logging import get_logger
 from electrum.transaction import (
@@ -125,13 +127,26 @@ def _add_coin_info(wallet, items, txin):
     txin.script_descriptor = wallet.get_script_descriptor_for_address(output.address)
 
 
+def _ecdsa_ok(tx, index, key, signature):
+    """True when the ECDSA *signature* (DER + sighash byte) is *key*'s on input *index*.
+
+    WHY here: Electrum 4.9.0 removed ``Transaction.verify_sig_for_txin`` (commit
+    e9453943b); this is the same check it made in 4.8.4. Taproot inputs are not
+    handled (the wallet never makes them): they raise, and the caller says False.
+    """
+    if tx.inputs()[index].is_taproot():
+        raise Exception("taproot signature check not implemented")
+    der_sig, sighash = signature[:-1], signature[-1]
+    msg_hash = sha256d(tx.serialize_preimage(index, sighash=sighash))
+    return ecc.ECPubkey(key).ecdsa_verify(ecc.ecdsa_sig64_from_der_sig(der_sig), msg_hash)
+
+
 def _is_valid(tx, index, key, signature):
     """True when *signature* is *key*'s, on the whole of *tx*. Never raises."""
     try:
         # WHY only ALL: another kind lets the outputs change after the
         # signature, and the wallet never makes one.
-        return signature[-1] == Sighash.ALL and bool(tx.verify_sig_for_txin(
-            txin_index=index, pubkey_bytes=key, sig=signature))
+        return signature[-1] == Sighash.ALL and _ecdsa_ok(tx, index, key, signature)
     except Exception as e:
         _logger.info(f"signature not readable: {e!r}")
         return False

@@ -1121,7 +1121,7 @@ def test_cancel_with_other_coins_pays_the_rate_chosen(s):
     s.auto_fee = False
     s.bal.setInvalidationFee({'sats': 1, 'rate': 3.0, 'coins': ['not:0']})
     out = s.ok('cancelWill', False)
-    tx = s.wallet.adb.get_transaction(out['txid'])
+    tx = s.wallet.adb.db.get_transaction(out['txid'])
     vsize = tx.estimated_size()
     assert 3.0 * vsize - 2 <= out['feeSats'] <= 3.0 * vsize + 8, (out['feeSats'], vsize)
 
@@ -1152,7 +1152,7 @@ def test_invalidation_coins_are_the_coins_it_spends(s):
     coins = s.state['invalidate']['coins']
     assert coins
     out = s.ok('cancelWill', False)
-    tx = s.wallet.adb.get_transaction(out['txid'])
+    tx = s.wallet.adb.db.get_transaction(out['txid'])
     assert sorted(i.prevout.to_str() for i in tx.inputs()) == coins
 
 

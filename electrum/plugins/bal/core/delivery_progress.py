@@ -43,7 +43,7 @@ def _on_chain(wallet, txid):
     the chain: Electrum keeps it as LOCAL.
     """
     try:
-        if wallet.adb.get_transaction(txid) is None:
+        if wallet.adb.db.get_transaction(txid) is None:
             return False
         height = wallet.adb.get_tx_height(txid).height()
     except Exception:
@@ -192,7 +192,7 @@ def _live_items(willitems, wallet):
                         break
                     continue
                 try:
-                    if wallet.adb.get_transaction(parent) is None:
+                    if wallet.adb.db.get_transaction(parent) is None:
                         result = False  # a coin the wallet does not know
                         break
                     spender = wallet.adb.get_spender(outpoint)

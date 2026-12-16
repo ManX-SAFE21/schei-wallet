@@ -341,7 +341,7 @@ def invalidate_inheritance_transactions(wallet):
     for k, v in wallet.get_all_labels().items():
         tx = None
         if TRANSACTION_LABEL == v:
-            tx = wallet.adb.get_transaction(k)
+            tx = wallet.adb.db.get_transaction(k)
         if tx:
             dtxs[tx.txid()] = tx
             get_utxos_from_inputs(tx.inputs(), tx, utxos)

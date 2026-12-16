@@ -1337,7 +1337,7 @@ class QEBal(PluginQObject):
         """Wait until the wallet has ``txid`` in the mempool or mined (F4)."""
         end = time.monotonic() + timeout
         while True:
-            if (wallet.adb.get_transaction(txid) is not None
+            if (wallet.adb.db.get_transaction(txid) is not None
                     and wallet.adb.get_tx_height(txid).height() > -2):
                 return True
             if time.monotonic() >= end:

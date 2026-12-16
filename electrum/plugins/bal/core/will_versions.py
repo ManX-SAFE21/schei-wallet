@@ -698,7 +698,7 @@ def _describe_spender(wallet, txid):
             label = None
         labelled = label in INVALIDATION_LABELS
         if not labelled:
-            tx = wallet.adb.get_transaction(txid)
+            tx = wallet.adb.db.get_transaction(txid)
             outputs = tx.outputs() if tx is not None else []
             if not outputs or not all(
                 o.address and wallet.is_mine(o.address) for o in outputs
