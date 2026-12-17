@@ -9,6 +9,7 @@ from PyQt6.QtCore import pyqtProperty, pyqtSignal, pyqtSlot, QObject, pyqtEnum, 
 
 from electrum.logging import get_logger
 from electrum.i18n import _
+from electrum import i18n as _eh_i18n
 from electrum.bitcoin import DummyAddress
 from electrum.transaction import PartialTxOutput, PartialTransaction, Transaction, TxOutpoint, PartialTxInput
 from electrum.util import (
@@ -17,7 +18,7 @@ from electrum.util import (
 from electrum.wallet import CannotBumpFee, CannotDoubleSpendTx, CannotCPFP, BumpFeeStrategy, sweep_preparations
 from electrum import keystore
 from electrum.plugin import run_hook
-from electrum.fee_policy import FeePolicy, FeeMethod
+from electrum.fee_policy import FeePolicy, FeeMethod, FEE_RATIO_HIGH_WARNING
 from electrum.network import NetworkException
 
 from electrum.gui import messages
@@ -487,9 +488,23 @@ class TxFeeSlider(FeeSlider):
             invoice_amt=invoice_amt, tx_size=tx.estimated_size(), fee=tx.get_fee(), txid=tx.txid())
         if fee_warning_tuple:
             allow_send, long_warning, short_warning = fee_warning_tuple
-            self.warning = _('Warning') + ': ' + long_warning
+            self.warning = self._eh_fee_warning(
+                tx=tx, invoice_amt=invoice_amt, allow_send=allow_send, long_warning=long_warning)
         else:
             self.warning = ''
+
+    def _eh_fee_warning(self, *, tx, invoice_amt, allow_send, long_warning) -> str:
+        # Schei: our own plain sentence for a high cost; Electrum's translated
+        # one showed «12.06 \% dell'importo» (owner 17/12)
+        if not allow_send:
+            return _('Warning') + ': ' + long_warning
+        fee = tx.get_fee() or 0
+        if invoice_amt and Decimal(fee) / invoice_amt >= Decimal(str(FEE_RATIO_HIGH_WARNING)):
+            pct = f'{Decimal(fee) * 100 / invoice_amt:.2f}'
+            if not _eh_i18n._language_code.startswith('en'):
+                pct = pct.replace('.', ',')
+            return _('Warning: the sending cost is very high, {}% of the amount.').format(pct)
+        return _('Warning: the sending cost is very high.')
 
     def save_config(self):
         if self._fee_method == FeeSlider.FSMethod.MANUAL:

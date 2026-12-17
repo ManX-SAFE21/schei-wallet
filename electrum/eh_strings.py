@@ -5,6 +5,8 @@
 
 STRINGS = {
     'it_IT': {
+        'Warning: the sending cost is very high, {}% of the amount.': 'Attenzione: il costo dell’invio è molto alto, il {}% della somma.',
+        'Warning: the sending cost is very high.': 'Attenzione: il costo dell’invio è molto alto.',
         'Tap the number to cancel': 'Tocca il numero per annullare',
         # owner 17/12: books-like reading pages (testi-leggibili.html), Italiano
         'the words of the Seed': 'le parole del Seed',
@@ -1231,6 +1233,8 @@ STRINGS = {
         'Type the PIN to add a wallet': 'Scrivi il PIN per aggiungere un portafoglio',
     },
     'vec_IT': {
+        'Warning: the sending cost is very high, {}% of the amount.': 'Atension: el costo de l’invio el xe massa alto, el {}% de la soma.',
+        'Warning: the sending cost is very high.': 'Atension: el costo de l’invio el xe massa alto.',
         'Tap the number to cancel': 'Toca el numaro par anular',
         # owner 17/12: books-like reading pages (testi-leggibili.html), Veneto
         'the words of the Seed': 'le parole del Seed',
