@@ -8,7 +8,8 @@ import "controls/EhStyle.js" as S
 
 // Easy Heirs (schȅi): information: logo, version, "few schei" note,
 // credit to Electrum (MIT licence, as the licence requires).
-// Look: "Bottega" (paper sheets, warn box, stitched paper buttons for the links).
+// Look: "Bottega": one text on the parchment, gold lines between topics, warn box,
+// stitched paper buttons for the links.
 Item {
     id: page
     property bool ehHideHeader: true
@@ -85,33 +86,28 @@ Item {
                 icon: 'eh_wallet.svg'
                 text: '<b>' + qsTr('Schȅi is like the wallet in your pocket:') + '</b> ' + qsTr('keep only a few schei in it, the ones for spending. It is not a safe: for big savings use a safer system.')
             }
-            EhSheet {
-                topPadding: 12
-                bottomPadding: 12
-                spacing: 8
+            // owner 17/12: a reading page is one text, no boxes; topics divided by a gold line
+            // (only the warning above and the buttons below stay in their own box)
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                Layout.leftMargin: 2
+                Layout.rightMargin: 2
+                spacing: 10
                 Para {
                     text: '<b>' + qsTr('Based on Electrum') + '</b>, ' + qsTr('the open source Bitcoin wallet created by Thomas Voegtlin and the Electrum developers.')
                 }
-                EhDotLine {}
+                Para {
+                    text: qsTr('The code of Schȅi is free and public on GitHub. Nobody, not even who made the app, can see your words (SEED) or touch your money.')
+                }
                 Para {
                     color: S.muted
                     text: qsTr('MIT licence') + ' · Copyright © 2011-2024 The Electrum developers, Thomas Voegtlin.'
                 }
-            }
-            EhSheet {
-                topPadding: 12
-                bottomPadding: 12
-                Para {
-                    text: qsTr('The code of Schȅi is free and public on GitHub. Nobody, not even who made the app, can see your words (SEED) or touch your money.')
-                }
-            }
 
-            // what Schȅi changes and what stays Electrum's (owner 2026-11-11)
-            EhSheet {
-                topPadding: 4
-                bottomPadding: 12
-                spacing: 8
-                EhCaption { text: qsTr('WHAT SCHÈI CHANGES'); rule: true; Layout.topMargin: 8; Layout.bottomMargin: 0 }
+                // what Schȅi changes and what stays Electrum's (owner 2026-11-11)
+                EhDiamondRule {}
+                EhCaption { text: qsTr('WHAT SCHÈI CHANGES'); Layout.topMargin: 0; Layout.bottomMargin: -2 }
                 Para {
                     text: qsTr('Schȅi is a <b>new look</b> of the Electrum mobile wallet, made simpler for everyone: screens, words, big buttons.')
                 }
@@ -122,14 +118,10 @@ Item {
                     color: S.muted
                     text: qsTr('Schȅi only adds the PIN and keeps the wallet password in the safe of the phone (Android Keystore), the same way Electrum does with the fingerprint.')
                 }
-            }
 
-            // support: e-mail and GitHub
-            EhCaption { text: qsTr('HELP AND PROBLEMS'); Layout.topMargin: 6; Layout.bottomMargin: -6 }
-            EhSheet {
-                topPadding: 12
-                bottomPadding: 15
-                spacing: 10
+                // support: e-mail and GitHub
+                EhDiamondRule {}
+                EhCaption { text: qsTr('HELP AND PROBLEMS'); Layout.topMargin: 0; Layout.bottomMargin: -2 }
                 Para {
                     text: qsTr('Something does not work, or you have an idea? Write to us. Never send your words (SEED) or your PIN: nobody will ever ask for them.')
                 }
@@ -143,6 +135,7 @@ Item {
                     EhStitchButton {
                         id: sp
                         required property var modelData
+                        Layout.fillWidth: true
                         kind: 'paper'
                         icon: sp.modelData.icon
                         text: sp.modelData.title
