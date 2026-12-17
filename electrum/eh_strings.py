@@ -5,6 +5,7 @@
 
 STRINGS = {
     'it_IT': {
+        'Tap the number to cancel': 'Tocca il numero per annullare',
         # owner 17/12: books-like reading pages (testi-leggibili.html), Italiano
         'the words of the Seed': 'le parole del Seed',
         'Schȅi prepares the <b>inheritance envelope</b>.': 'Schȅi prepara la <b>busta dell’eredità</b>.',
@@ -1230,6 +1231,7 @@ STRINGS = {
         'Type the PIN to add a wallet': 'Scrivi il PIN per aggiungere un portafoglio',
     },
     'vec_IT': {
+        'Tap the number to cancel': 'Toca el numaro par anular',
         # owner 17/12: books-like reading pages (testi-leggibili.html), Veneto
         'the words of the Seed': 'le parole del Seed',
         'Schȅi prepares the <b>inheritance envelope</b>.': 'Schȅi el prepara la <b>busta de l’eredità</b>.',

@@ -1001,38 +1001,70 @@ ElDialog {
                 color: S.ink
                 wrapMode: Text.WordWrap
             }
-            // the ring empties second after second, the big number in the middle
+            // the ring empties second after second, the big number in the middle; a tap on the ring
+            // or on the number stops it, like the Cancel button
             Item {
+                id: ringBlock
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 190
-                Layout.preferredHeight: 190
+                Layout.preferredWidth: 232
+                Layout.preferredHeight: 232
                 EhCanvas {
                     id: ring
                     anchors.fill: parent
                     property real part: Math.max(0, dialog.countdown) / 5
                     Behavior on part { NumberAnimation { duration: 900 } }
                     onPartChanged: requestPaint()
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
                     onPaint: {
                         var c = getContext('2d')
                         c.reset()
-                        c.lineWidth = 12
+                        var lw = 14
+                        var cx = width / 2, cy = height / 2, r = width / 2 - lw / 2 - 2
+                        c.lineWidth = lw
                         c.lineCap = 'round'
                         c.strokeStyle = S.sand
-                        c.beginPath(); c.arc(95, 95, 84, 0, 2 * Math.PI); c.stroke()
+                        c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.stroke()
                         if (part > 0) {
                             c.strokeStyle = S.bitcoin
-                            c.beginPath(); c.arc(95, 95, 84, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * part); c.stroke()
+                            c.beginPath(); c.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * part); c.stroke()
                         }
                     }
                 }
+                // the ink of the digit (not the line box of the font) is put in the middle of the ring
+                TextMetrics {
+                    id: cdTm
+                    font.family: SerifFont ? SerifFont : cdNum.font.family
+                    font.weight: Font.ExtraBold
+                    font.pixelSize: cdNum.font.pixelSize
+                    text: cdNum.text
+                }
                 Label {
-                    anchors.centerIn: parent
+                    id: cdNum
+                    horizontalAlignment: Text.AlignLeft
+                    padding: 0
+                    x: ringBlock.width / 2 - (cdTm.tightBoundingRect.x + cdTm.tightBoundingRect.width / 2)
+                    y: ringBlock.height / 2 - baselineOffset - (cdTm.tightBoundingRect.y + cdTm.tightBoundingRect.height / 2)
                     text: Math.max(0, dialog.countdown)
                     color: S.bitcoin
                     font.family: SerifFont ? SerifFont : font.family
                     font.weight: Font.ExtraBold
-                    font.pixelSize: app.ehFsFigure
+                    font.pixelSize: app.ehFsFigure * 2.6
                 }
+                MouseArea {
+                    id: cdTap
+                    anchors.fill: parent
+                    onClicked: if (dialog.countdown >= 0) dialog.cancelCountdown()
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: qsTr('Tap the number to cancel')
+                color: S.wine
+                font.pixelSize: app.ehFsText
+                font.bold: true
             }
             Label {
                 Layout.fillWidth: true
