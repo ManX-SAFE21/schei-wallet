@@ -81,7 +81,7 @@ class TestTexts(TestCase):
             self.assertNotIn('pocket amounts', _read(name), name)
 
     def test_one_device_warning(self):
-        self.assertIn('Use your words (SEED) on one phone or computer only', _read('EhHeirHowPage.qml'))
+        self.assertIn('Use your words (SEED) on <b>one</b> phone or computer only', _read('EhHeirHowPage.qml'))
 
     def test_testnet_shows_euro(self):
         m = _read('main.qml')

@@ -6,9 +6,10 @@ import QtQuick.Controls.Material
 import "controls"
 import "controls/EhStyle.js" as S
 
-// Easy Heirs (schȅi), owner 17/12 (preview versione-aggiornamenti.html): how to install a newer
-// Schȅi. Nothing is downloaded here: the button opens the Schȅi page written in the app
-// (EhUpdate.page), never a link that came from the internet.
+// Easy Heirs (schȅi), owner 17/12 (preview versione-aggiornamenti.html, then testi-leggibili.html):
+// how to install a newer Schȅi. One text on the parchment, like a book; the steps have a small
+// wine circle with the number, no boxes. Nothing is downloaded here: the button opens the Schȅi
+// page written in the app (EhUpdate.page), never a link that came from the internet.
 Item {
     id: page
     property bool ehHideHeader: true
@@ -22,8 +23,32 @@ Item {
         textFormat: Text.StyledText
         color: S.ink
         font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        lineHeight: 1.1
+        font.pixelSize: app.ehFsStrong
+        lineHeight: 1.45
+    }
+
+    // a step: wine circle with the number, then the text
+    component Step: RowLayout {
+        id: step
+        property int num: 1
+        property alias body: stepText.text
+        Layout.fillWidth: true
+        spacing: 12
+        Rectangle {
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 1
+            implicitWidth: 26; implicitHeight: 26; radius: 13
+            color: S.wine
+            Label {
+                anchors.centerIn: parent
+                text: step.num
+                color: 'white'
+                font.family: BodyFont ? BodyFont : font.family
+                font.pixelSize: app.ehFsText
+                font.bold: true
+            }
+        }
+        Para { id: stepText }
     }
 
     Flickable {
@@ -35,29 +60,42 @@ Item {
             id: col
             width: parent.width - 32
             x: 16
-            spacing: 12
+            spacing: 14
             EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
             EhBackLink { text: '‹ ' + qsTr('Back'); Layout.topMargin: -18; onClicked: app.stack.pop() }
             EhTitle { text: qsTr('Update Schȅi') }
-            Para {
-                text: (EhUpdate.latest !== ''
-                       ? qsTr('Schȅi %1 is out, you have %2.').arg(EhUpdate.latest).arg(EhUpdate.current) + ' '
-                       : '')
-                      + qsTr('Updating is free: the wallet, the words and the inheritance stay.')
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 8
+                Layout.rightMargin: 8
+                spacing: 14
+                Para {
+                    text: EhUpdate.latest !== ''
+                          ? qsTr('Schȅi <b>%1</b> is out. You have %2.').arg(EhUpdate.latest).arg(EhUpdate.current)
+                          : ''
+                    visible: text !== ''
+                }
+                Para { text: qsTr('Updating is free. With the update these stay:') }
+                EhBullets {
+                    Layout.topMargin: -6
+                    items: [qsTr('the wallet'), qsTr('the words of the Seed'), qsTr('the inheritance')]
+                }
+                Step { Layout.topMargin: 6; num: 1; body: qsTr('Tap <b>Open the Schȅi page</b>. safe21.io/schei opens.') }
+                Step { num: 2; body: qsTr('Download the new <b>Schȅi APK</b>. Then open it.') }
+                Step { num: 3; body: qsTr('Confirm the installation. It goes <b>over</b> the one you have now.') }
             }
-            EhSheet {
-                topPadding: 12
-                bottomPadding: 12
-                spacing: 8
-                Para { text: '1. ' + qsTr('Tap <b>Open the Schȅi page</b>: safe21.io/schei opens.') }
-                EhDotLine {}
-                Para { text: '2. ' + qsTr('Download the new <b>Schei APK</b> and open it.') }
-                EhDotLine {}
-                Para { text: '3. ' + qsTr('Confirm the installation: it goes <b>over</b> the one you have now.') }
-            }
+
             EhInfoBox {
                 kind: 'warn'
-                text: qsTr('Download Schȅi <b>only</b> from safe21.io or from GitHub ManX-SAFE21. Never from links received in a message.')
+                Layout.topMargin: 4
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Para { text: qsTr('Download Schȅi <b>only</b> from here:'); lineHeight: 1.4 }
+                    EhBullets { items: ['safe21.io', 'GitHub ManX-SAFE21'] }
+                    Para { text: qsTr('Never from links received in a message.'); lineHeight: 1.4 }
+                }
             }
             EhStitchButton {
                 Layout.fillWidth: true

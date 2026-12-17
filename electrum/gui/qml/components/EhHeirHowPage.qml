@@ -1,6 +1,7 @@
-// Easy Heirs (schȅi): "Come funziona, con calma" (inheritance, from the Intro page): four short
-// paragraphs on one paper sheet (the sealed envelope and its keepers, the period and the
-// renewal, the money that stays yours, what happens on the date).
+// Easy Heirs (schȅi): "Come funziona, con calma" (inheritance, from the Intro page): one text on the
+// parchment, like a book (owner 17/12, preview testi-leggibili.html): short sentences, one idea
+// each, gold diamond between the topics (the sealed envelope and its keepers, the period and the
+// renewal, the money that stays yours, what happens on the date), yellow warning at the end.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -18,14 +19,15 @@ Item {
 
     Rectangle { anchors.fill: parent; color: S.parch }
 
+    // a paragraph of the text (book-like: roomy lines)
     component Para: Label {
         Layout.fillWidth: true
         textFormat: Text.StyledText
         wrapMode: Text.WordWrap
         color: S.ink
         font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        lineHeight: 1.15
+        font.pixelSize: app.ehFsStrong
+        lineHeight: 1.45
     }
 
     Flickable {
@@ -42,23 +44,67 @@ Item {
             EhBackLink { onClicked: app.stack.pop() }
             EhTitle { text: qsTr('How it works, calmly'); icon: 'eh_will.svg' }
 
-            EhSheet {
-                topPadding: 14
-                bottomPadding: 14
-                spacing: 12
-                Para { text: qsTr('Schȅi prepares a <b>sealed envelope</b> with your bitcoin for the people you chose. Several keepers (Will Executor) each hold a copy: computers that are always on and send it only on the delivery date. Before that date nobody can send it: even if someone tried, the Bitcoin nodes would refuse it.') }
-                EhDotLine { Layout.fillWidth: true }
-                Para { text: qsTr('You choose how long from now to deliver the inheritance: 1, 2, 3 or 5 years (we suggest 2). When the delivery gets close, every time you open Schȅi it asks you: <b>"Are you still here?"</b> An example: if you chose 2 years, the question starts when 1 year is left. If you say yes, the time starts again from the beginning: 2 more whole years from that day. If you choose "Later", it asks you again the next time you open Schȅi: no alerts arrive on the phone, so open it now and then. The renewal costs a small network fee and joins all the coins into one. In Settings › "When to remind you" you can make the question start later: when a third or a quarter of the period is left.') }
-                EhDotLine { Layout.fillWidth: true }
-                Para { text: qsTr('<b>Your money stays yours</b>: you receive and pay as always. If new money arrives or you make a payment, Schȅi asks you to update the envelope. The PIN is enough and you pay nothing.') }
-                EhDotLine { Layout.fillWidth: true }
-                Para { text: qsTr('If you no longer answer, on the delivery date you chose the keepers send the envelope and the heirs receive the bitcoin. Only then is one keeper paid, with a small part of the envelope.') }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
+                spacing: 14
+
+                // the sealed envelope and its keepers
+                Para { text: qsTr('Schȅi prepares the <b>inheritance envelope</b>.') }
+                Para { text: qsTr('It is a sealed envelope with your bitcoin, for the people you chose.') }
+                Para { text: qsTr('A copy of the envelope is kept by several <b>keepers</b> (Will Executor). They are computers that are always on.') }
+                Para { text: qsTr('The keepers send the envelope only on the delivery date.') }
+                Para { text: qsTr('Before that date nobody can send it. Even if someone tried, the Bitcoin nodes would refuse it.') }
+
+                EhDiamondRule { Layout.topMargin: 0; Layout.bottomMargin: 0 }
+
+                // the period and the renewal
+                Para { text: qsTr('You choose how long from now to deliver the inheritance. You can choose:') }
+                EhBullets {
+                    Layout.topMargin: -6
+                    items: [qsTr('1 year'), qsTr('2 years (we suggest this one)'), qsTr('3 years'), qsTr('5 years')]
+                }
+                Para { text: qsTr('When the delivery gets close, Schȅi asks you a question. It asks you every time you open it: <b>"Are you still here?"</b>') }
+                Para { text: qsTr('An example. If you chose 2 years, the question starts when 1 year is left.') }
+                Para { text: qsTr('If you say yes, the time starts again from the beginning. You have 2 more whole years, from that day.') }
+                Para { text: qsTr('If you choose "Later", Schȅi asks you again the next time you open it.') }
+                Para { text: qsTr('No alerts arrive on the phone. So <b>open it</b> now and then.') }
+                Para { text: qsTr('The renewal costs a small network fee. It joins all the coins into one.') }
+                Para { text: qsTr('In Settings › "When to remind you" you can make the question start later. That is, when this is left:') }
+                EhBullets {
+                    Layout.topMargin: -6
+                    items: [qsTr('a third of the period'), qsTr('a quarter of the period')]
+                }
+
+                EhDiamondRule { Layout.topMargin: 0; Layout.bottomMargin: 0 }
+
+                // the money that stays yours
+                Para { text: qsTr('<b>Your money stays yours.</b> You receive and pay as always.') }
+                Para { text: qsTr('If new money arrives, or you make a payment, Schȅi asks you to update the envelope.') }
+                Para { text: qsTr('The PIN is enough. You pay nothing.') }
+
+                EhDiamondRule { Layout.topMargin: 0; Layout.bottomMargin: 0 }
+
+                // what happens on the date
+                Para { text: qsTr('If you no longer answer, on the <b>delivery date</b> the keepers send the envelope.') }
+                Para { text: qsTr('The heirs receive the bitcoin.') }
+                Para { text: qsTr('Only then is one keeper paid, with a small part of the envelope.') }
             }
+
             // owner 17/11: the inheritance lives in the wallet of THIS device, not in the words: two
             // inheritances on the same words would not see each other
             EhInfoBox {
                 kind: 'warn'
-                text: '<b>' + qsTr('Use your words (SEED) on one phone or computer only: never put them on more devices. And make the inheritance in one place only.') + '</b>'
+                Layout.topMargin: 6
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Para { text: qsTr('Use your words (SEED) on <b>one</b> phone or computer only.'); lineHeight: 1.4 }
+                    Para { text: qsTr('Do not <b>ever</b> put them on more devices.'); lineHeight: 1.4 }
+                    Para { text: qsTr('And make the inheritance in one place only.'); lineHeight: 1.4 }
+                }
             }
         }
     }

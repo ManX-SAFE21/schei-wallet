@@ -8,7 +8,7 @@ import "controls/EhStyle.js" as S
 
 // Easy Heirs (schȅi): information: logo, version, "few schei" note,
 // credit to Electrum (MIT licence, as the licence requires).
-// Look: "Bottega": one text on the parchment, gold lines between topics, warn box,
+// Look: "Bottega", read like a book (owner 17/12): one text on the parchment, gold lines between topics, warn box,
 // stitched paper buttons for the links.
 Item {
     id: page
@@ -24,8 +24,8 @@ Item {
         textFormat: Text.StyledText
         color: S.ink
         font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        lineHeight: 1.1
+        font.pixelSize: app.ehFsStrong
+        lineHeight: 1.45
     }
 
     Flickable {
@@ -84,46 +84,76 @@ Item {
             EhInfoBox {
                 kind: 'warn'
                 icon: 'eh_wallet.svg'
-                text: '<b>' + qsTr('Schȅi is like the wallet in your pocket:') + '</b> ' + qsTr('keep only a few schei in it, the ones for spending. It is not a safe: for big savings use a safer system.')
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Para { text: '<b>' + qsTr('Schȅi is like the wallet in your pocket.') + '</b>'; lineHeight: 1.4 }
+                    Para { text: qsTr('Keep only a few schei in it, the ones for spending.'); lineHeight: 1.4 }
+                    Para { text: qsTr('It is not a safe. For big savings use a safer system.'); lineHeight: 1.4 }
+                }
             }
             // owner 17/12: a reading page is one text, no boxes; topics divided by a gold line
-            // (only the warning above and the buttons below stay in their own box)
+            // (only the warning above and the buttons below stay in their own box).
+            // Like a book (testi-leggibili.html): short sentences, roomy lines, lists with a wine dot.
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 6
-                Layout.leftMargin: 2
-                Layout.rightMargin: 2
-                spacing: 10
+                Layout.leftMargin: 6
+                Layout.rightMargin: 6
+                spacing: 14
                 Para {
-                    text: '<b>' + qsTr('Based on Electrum') + '</b>, ' + qsTr('the open source Bitcoin wallet created by Thomas Voegtlin and the Electrum developers.')
+                    text: qsTr('Schȅi is <b>based on Electrum</b>.')
                 }
                 Para {
-                    text: qsTr('The code of Schȅi is free and public on GitHub. Nobody, not even who made the app, can see your words (SEED) or touch your money.')
+                    text: qsTr('Electrum is the open source Bitcoin wallet, created by Thomas Voegtlin and the Electrum developers.')
+                }
+                Para {
+                    text: qsTr('The code of Schȅi is free and public on GitHub.')
+                }
+                Para {
+                    text: qsTr('Nobody can see your words (SEED). Nobody can touch your money. Not even who made the app.')
                 }
                 Para {
                     color: S.muted
-                    text: qsTr('MIT licence') + ' · Copyright © 2011-2024 The Electrum developers, Thomas Voegtlin.'
+                    font.pixelSize: app.ehFsText
+                    lineHeight: 1.4
+                    text: qsTr('MIT licence') + '<br>Copyright © 2011-2024 The Electrum developers, Thomas Voegtlin.'
                 }
 
                 // what Schȅi changes and what stays Electrum's (owner 2026-11-11)
-                EhDiamondRule {}
-                EhCaption { text: qsTr('WHAT SCHÈI CHANGES'); Layout.topMargin: 0; Layout.bottomMargin: -2 }
+                EhDiamondRule { Layout.topMargin: 0; Layout.bottomMargin: 0 }
+                EhCaption { text: qsTr('WHAT SCHÈI CHANGES'); Layout.topMargin: 6; Layout.bottomMargin: -6 }
                 Para {
-                    text: qsTr('Schȅi is a <b>new look</b> of the Electrum mobile wallet, made simpler for everyone: screens, words, big buttons.')
+                    text: qsTr('Schȅi is a <b>new look</b> of the Electrum mobile wallet. It is made simpler for everyone. What changes:')
+                }
+                EhBullets {
+                    Layout.topMargin: -6
+                    items: [qsTr('the screens'), qsTr('the words'), qsTr('the buttons, bigger')]
                 }
                 Para {
-                    text: qsTr('All the parts that protect your money are the <b>original ones of Electrum</b>, not changed: the cryptography, the creation of the 12 words (SEED), the signature of the payments, the keys.')
+                    text: qsTr('All the parts that protect your money are the <b>original ones of Electrum</b>. They are not changed. They are:')
+                }
+                EhBullets {
+                    Layout.topMargin: -6
+                    items: [qsTr('the cryptography'), qsTr('the creation of the 12 words (SEED)'), qsTr('the signature of the payments'), qsTr('the keys')]
                 }
                 Para {
                     color: S.muted
-                    text: qsTr('Schȅi only adds the PIN and keeps the wallet password in the safe of the phone (Android Keystore), the same way Electrum does with the fingerprint.')
+                    text: qsTr('Schȅi only adds the <b>PIN</b>.')
+                }
+                Para {
+                    color: S.muted
+                    text: qsTr('It keeps the wallet password in the safe of the phone (Android Keystore). It does the same as Electrum with the fingerprint.')
                 }
 
                 // support: e-mail and GitHub
-                EhDiamondRule {}
-                EhCaption { text: qsTr('HELP AND PROBLEMS'); Layout.topMargin: 0; Layout.bottomMargin: -2 }
+                EhDiamondRule { Layout.topMargin: 0; Layout.bottomMargin: 0 }
+                EhCaption { text: qsTr('HELP AND PROBLEMS'); Layout.topMargin: 6; Layout.bottomMargin: -6 }
                 Para {
-                    text: qsTr('Something does not work, or you have an idea? Write to us. Never send your words (SEED) or your PIN: nobody will ever ask for them.')
+                    text: qsTr('Something does not work, or you have an idea? Write to us.')
+                }
+                Para {
+                    text: qsTr('Do not <b>ever</b> send your words (SEED) or your PIN. Nobody will ever ask for them.')
                 }
                 Repeater {
                     model: [
