@@ -2,7 +2,7 @@
 // Push the coin to the right end: it stays there, locked, for lockSeconds and
 // waits for the other slide; if nothing happens it goes back by itself.
 // Two of them confirm a payment: together with two fingers, or one at a time.
-// "Bottega" (WP1): wine leather with gold stitching, a dark slot inside, the coin with a brass
+// "Bottega" (WP1): wine leather (as the home bar) with gold stitching, a thin groove inside, the coin with a brass
 // rim, a dashed gold ring where it must arrive. Behaviour and timings unchanged.
 import QtQuick
 import QtQuick.Controls
@@ -48,15 +48,15 @@ Item {
             opacity: 0.10 - index * 0.025
         }
     }
-    // the leather
+    // the leather: the wine of the home bar
     Rectangle {
         id: leather
         anchors.fill: parent
         radius: 24
         gradient: Gradient {
-            GradientStop { position: 0.0; color: S.leatherWine1 }
-            GradientStop { position: 0.7; color: S.leatherWine2 }
-            GradientStop { position: 1.0; color: S.leatherWine3 }
+            GradientStop { position: 0.0; color: Qt.lighter(S.barTop, 1.07) }
+            GradientStop { position: 0.45; color: S.barTop }
+            GradientStop { position: 1.0; color: S.barBottom }
         }
     }
     EhDashedBorder {
@@ -66,45 +66,60 @@ Item {
         lineWidth: 1.6
         color: S.stitch
     }
-    // the dark slot where the coin runs
+    // the thin groove where the coin runs: from behind the coin to the target ring
     Rectangle {
         id: slot
-        anchors.fill: parent
-        anchors.margins: 14
-        radius: height / 2
+        x: 34
+        width: parent.width - 68
+        height: 10
+        anchors.verticalCenter: parent.verticalCenter
+        radius: 5
         gradient: Gradient {
-            GradientStop { position: 0.0; color: S.slot1 }
-            GradientStop { position: 1.0; color: S.slot2 }
+            GradientStop { position: 0.0; color: S.grooveTop }
+            GradientStop { position: 1.0; color: S.grooveBottom }
         }
-        // a thin light line under it
+        // a thin light line under it (inset look)
         Rectangle {
             anchors.top: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width - 2 * parent.radius
             height: 1
-            color: Qt.rgba(1, 1, 1, 0.19)
+            color: Qt.rgba(1, 1, 1, 0.14)
         }
-        // orange trail behind the coin, inside the slot
+        // orange trail behind the coin, along the groove
         Rectangle {
             x: 0
             height: parent.height
             width: Math.max(0, Math.min(parent.width, knob.x + knob.width / 2 - slot.x))
             radius: height / 2
-            color: Qt.rgba(0.97, 0.58, 0.10, root.locked ? 0.35 : 0.25)
+            color: Qt.rgba(0.97, 0.58, 0.10, root.locked ? 0.55 : 0.4)
         }
     }
-    Label {
+    // the words: ivory, as before
+    Row {
         anchors.centerIn: slot
         anchors.horizontalCenterOffset: 22
+        spacing: 8
         visible: knob.x < 20
-        text: '<font color="' + S.gold + '">›››</font>&nbsp;' + root.text
-        textFormat: Text.StyledText
-        color: S.ivory
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        font.bold: true
-        elide: Text.ElideRight
-        width: Math.min(implicitWidth, slot.width - 70)
+        // static gold arrows, 50% bigger than the text (no animation)
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: '›››'
+            color: S.gold
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText * 1.5
+            font.bold: true
+        }
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.text
+            color: S.ivory
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText
+            font.bold: true
+            elide: Text.ElideRight
+            width: Math.min(implicitWidth, slot.width - 110)
+        }
     }
     // where the coin must arrive: a dashed gold ring (gold lock in it when locked)
     Item {
@@ -134,8 +149,7 @@ Item {
     // the waiting time left, as a thin gold bar in the slot
     Rectangle {
         visible: root.locked && !root.hold
-        anchors.bottom: slot.bottom
-        anchors.bottomMargin: 3
+        anchors.verticalCenter: slot.verticalCenter
         x: slot.x + 22
         height: 4
         radius: 2

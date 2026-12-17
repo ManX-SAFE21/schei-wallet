@@ -254,31 +254,6 @@ ElDialog {
         }
     }
 
-    // owner 13/11: the middle of "Check carefully" scrolls between the two slides: a soft
-    // parchment edge at the top / bottom when there is more text there (no hard cut box)
-    Rectangle {
-        parent: midFlick
-        z: 10
-        visible: dialog.phase === 'review' && midFlick.contentY > 1
-        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-        height: 22
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: S.parch }
-            GradientStop { position: 1.0; color: 'transparent' }
-        }
-    }
-    Rectangle {
-        parent: midFlick
-        z: 10
-        visible: dialog.phase === 'review' && midFlick.contentY < midFlick.contentHeight - midFlick.height - 1
-        anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-        height: 22
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: 'transparent' }
-            GradientStop { position: 1.0; color: S.parch }
-        }
-    }
-
     // owner 13/11: on "How much do you send?" the Next button stays always visible at the bottom
     // (with the big banknotes the page is taller than the screen and it went under the edge)
     readonly property bool ehAmountFooter: dialog.phase === 'amount'
@@ -595,20 +570,13 @@ ElDialog {
                 onReached: dialog.checkSlides()
             }
 
-            Flickable {
-                id: midFlick
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.topMargin: 4        // owner 13/11: the first box no longer starts right under the slide
-                Layout.minimumHeight: 150
-                contentHeight: textCol.implicitHeight + 4
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                interactive: contentHeight > height
+            // owner 2026-12-17: the middle does not scroll any more (not intuitive): fixed receipt
             ColumnLayout {
                 id: textCol
-                width: parent.width
-                spacing: 8
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.topMargin: 2
+                spacing: 4
 
                 // Opus review 18/11: a payment before maybe left: this one uses its coins too
                 EhInfoBox {
@@ -627,7 +595,7 @@ ElDialog {
                         spacing: 0
                         RowLayout {
                             Layout.fillWidth: true
-                            Layout.minimumHeight: 44
+                            Layout.minimumHeight: 32
                             spacing: 8
                             Label { Layout.fillWidth: true; text: qsTr('You send'); font.pixelSize: app.ehFsText; color: S.ink; wrapMode: Text.WordWrap }
                             Label {
@@ -639,10 +607,41 @@ ElDialog {
                             }
                         }
                         EhDotLine {}
+                        // compact address (the big card does not fit without scrolling): first/last letters, tap to enlarge
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumHeight: 32
+                            spacing: 8
+                            Label { text: qsTr('TO THIS ADDRESS'); font.pixelSize: app.ehFsText; font.bold: true; color: S.wine }
+                            Label {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignRight
+                                elide: Text.ElideMiddle
+                                readonly property var parts: app.ehAddressParts(dialog.invoice ? dialog.invoice.address : '')
+                                text: (parts.prefix !== '' ? parts.prefix + ' ' : '') + parts.first + ' … ' + parts.last
+                                font.family: FixedFont
+                                font.bold: true
+                                font.pixelSize: app.ehFsText
+                                color: S.wineDark
+                            }
+                            Image { source: Qt.resolvedUrl('../../icons/eh_zoom.svg'); sourceSize.width: 20; sourceSize.height: 20 }
+                            TapHandler { onTapped: app.ehZoomAddress(dialog.invoice.address, false) }
+                        }
+                        // safety line (owner 2026-12-17): replaces the old "ask the person" and "cannot be undone" boxes
+                        Label {
+                            Layout.fillWidth: true
+                            Layout.bottomMargin: 6
+                            wrapMode: Text.WordWrap
+                            textFormat: Text.StyledText
+                            font.pixelSize: app.ehFsSmall
+                            color: S.ink
+                            text: qsTr('<b>It cannot be undone:</b> check with the person receiving how the address starts and ends.').replace('<b>', '<b><font color="' + S.wine + '">').replace('</b>', '</font></b>')
+                        }
+                        EhDotLine {}
                         // the sending cost is a button: tap to choose it (EhFeeDialog)
                         Item {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: Math.max(64, costRow.implicitHeight + 10)
+                            Layout.preferredHeight: Math.max(44, costRow.implicitHeight + 10)
                             Rectangle {
                                 anchors.fill: parent
                                 anchors.leftMargin: -6
@@ -665,23 +664,23 @@ ElDialog {
                                     Label {
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
-                                        textFormat: Text.StyledText
-                                        text: qsTr('Sending cost') + ' <font color="' + S.muted + '">' + qsTr('(tip to the miners)') + '</font>'
+                                        text: qsTr('Sending cost')
                                         font.pixelSize: app.ehFsText
                                         color: S.ink
                                     }
+                                    // one line: the rate (or the time) and the invitation inside the button
                                     Label {
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
+                                        textFormat: Text.StyledText
                                         // Q8: written by hand -> the rate, not a time we cannot know
-                                        text: dialog.feeByHand ? app.ehFeeRate(dialog.feeRateByHand + ' sat/vB')
-                                              : finalizer.userFeerate !== '' ? app.ehFeeRate(finalizer.userFeerate + ' sat/vB')
-                                              : app.ehFeeEta(finalizer.sliderPos)
-                                        font.pixelSize: app.ehFsText
+                                        text: (dialog.feeByHand ? app.ehFeeRate(dialog.feeRateByHand + ' sat/vB')
+                                               : finalizer.userFeerate !== '' ? app.ehFeeRate(finalizer.userFeerate + ' sat/vB')
+                                               : app.ehFeeEta(finalizer.sliderPos))
+                                              + ' · <u><font color="' + S.wine + '"><b>' + qsTr('tap to change it') + '</b></font></u>'
+                                        font.pixelSize: app.ehFsSmall
                                         color: S.muted
                                     }
-                                    // T6: the invitation is inside the button, not below it
-                                    Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr('tap to change it'); font.pixelSize: app.ehFsText; font.bold: true; font.underline: true; color: S.wine }
                                 }
                                 Label {
                                     text: finalizer.valid ? app.ehMoney(finalizer.fee) : '…'
@@ -694,34 +693,14 @@ ElDialog {
                             }
                             TapHandler { id: costTap; onTapped: dialog.chooseFee() }
                         }
-                        // T46 (owner 12/11): what the tip is, here next to the cost (not under the coins)
-                        Label {
-                            Layout.fillWidth: true
-                            Layout.bottomMargin: 6
-                            wrapMode: Text.WordWrap
-                            textFormat: Text.StyledText
-                            font.pixelSize: app.ehFsText
-                            lineHeight: 1.05
-                            color: S.muted
-                            text: qsTr('It is the small tip to the "miners" who write your payment on the blockchain.')
-                                  + ' <u><font color="' + S.wine + '"><b>' + qsTr('More information') + '</b></font></u>'
-                            TapHandler { onTapped: app.ehShowFeeInfo() }
-                        }
-                        // owner 13/11: the general explanation of the coins, here too
-                        EhDotLine {}
-                        EhRow {
-                            icon: 'eh_goldcoin.svg'
-                            iconColor: S.brassRing
-                            minHeight: 56
-                            text: qsTr('How do bitcoin coins work?')
-                            last: true
-                            onClicked: app.ehOpenPage(Qt.resolvedUrl('EhCoinsHowPage.qml'))
-                        }
+                        // T46/owner 13/11: the tip sentence and "How do bitcoin coins work?" moved to the pages
+                        // of the sending cost (EhFeeDialog) and of the coins used (EhCoinPickerDialog)
                         // which gold coins the payment melts: chosen by the app, or by hand
                         // (owner 12/11: only with "Gold coins (UTXO)" on in Advanced)
                         EhDotLine { visible: app.ehOption('utxo') }
                         EhRow {
                             id: coinsRow
+                            minHeight: 46
                             visible: app.ehOption('utxo')
                             icon: 'eh_goldcoin.svg'
                             text: qsTr('Coins used')
@@ -772,7 +751,7 @@ ElDialog {
                         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 2; color: S.edge }
                         RowLayout {
                             Layout.fillWidth: true
-                            Layout.minimumHeight: 44
+                            Layout.minimumHeight: 32
                             spacing: 8
                             Label { Layout.fillWidth: true; text: qsTr('Total'); font.pixelSize: app.ehFsText; font.bold: true; color: S.ink; wrapMode: Text.WordWrap }
                             Label {
@@ -786,68 +765,14 @@ ElDialog {
                     }
                 }
 
-                // address card: first and last 4 letters, tap to enlarge
-                EhSheet {
-                    visible: !dialog.needsDouble
-                    topPadding: 8
-                    bottomPadding: 8
-                    ColumnLayout {
-                        id: addrCol
-                        Layout.fillWidth: true
-                        spacing: 6
-                        Label {
-                            Layout.fillWidth: true
-                            text: qsTr('TO THIS ADDRESS')
-                            font.pixelSize: app.ehFsText
-                            font.bold: true
-                            font.letterSpacing: 0.5
-                            color: S.wine
-                            wrapMode: Text.WordWrap
-                        }
-                        EhDotLine { Layout.topMargin: -2 }
-                        Label {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.WordWrap
-                            textFormat: Text.RichText
-                            id: sAddr
-                            text: app.ehAddressRich(dialog.invoice ? dialog.invoice.address : '', S.wineDark, S.highlight,
-                                                    Math.max(1, Math.floor((width + sFm.averageCharacterWidth) / (sFm.averageCharacterWidth * 5))))
-                            font.family: FixedFont
-                            font.bold: true
-                            font.pixelSize: app.ehFsText
-                            color: S.ink
-                            lineHeight: 1.25
-                            FontMetrics { id: sFm; font: sAddr.font }
-                        }
-                        RowLayout {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.maximumWidth: addrCol.width
-                            spacing: 6
-                            Image { source: Qt.resolvedUrl('../../icons/eh_zoom.svg'); sourceSize.width: 20; sourceSize.height: 20 }
-                            Label { Layout.fillWidth: true; text: qsTr('tap to enlarge'); font.pixelSize: app.ehFsText; font.bold: true; color: S.muted; wrapMode: Text.WordWrap }
-                        }
-                        TapHandler { onTapped: app.ehZoomAddress(dialog.invoice.address, false) }
-                    }
-                }
-
-                EhInfoBox {
-                    id: askL
-                    kind: 'warn'
-                    readonly property var parts: app.ehAddressParts(dialog.invoice ? dialog.invoice.address : '')
-                    text: (parts.prefix !== ''
-                           ? qsTr('<b>Ask the person receiving</b> what comes after %1 and how their address ends:').arg(parts.prefix)
-                           : qsTr('<b>Ask the person receiving</b> how their address starts and ends:'))
-                          + ' <b>' + (parts.prefix !== '' ? parts.prefix + ' ' : '') + parts.first + ' … ' + parts.last + '</b>'
-                }
-
                 // big payment: the PIN comes after the coin
                 EhInfoBox {
                     id: pinNote
                     visible: dialog.needsPin
                     kind: 'warn'
                     icon: 'eh_lock_brass.svg'
-                    text: qsTr('<b>It is a big payment</b> (more than %1). When you have pushed the two sliding bitcoin coins to the right, I will ask you for the PIN.').arg(app.ehBigLimitText())
+                    fontSize: app.ehFsSmall
+                    text: qsTr('<b>Big payment:</b> after the two coins I will ask for the PIN.')
                 }
 
                 Label {
@@ -867,12 +792,6 @@ ElDialog {
                 }
 
                 EhInfoBox {
-                    id: irrL
-                    kind: 'danger'
-                    text: '<b>' + qsTr('It cannot be undone.') + '</b> ' + qsTr('Once sent, only the person who receives them can give them back.')
-                }
-
-                EhInfoBox {
                     id: dblL
                     visible: dialog.needsDouble
                     kind: 'danger'
@@ -880,11 +799,12 @@ ElDialog {
                 }
 
             }
-            }
 
             Label {
                 Layout.fillWidth: true
+                Layout.preferredHeight: Math.ceil(app.ehFsText * 1.3) * 2 + 2     // always 2 lines: no jump
                 horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.WordWrap
                 font.pixelSize: app.ehFsText
                 font.bold: true

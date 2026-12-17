@@ -85,6 +85,18 @@ ElDialog {
         EhPageTop { title: '' }
         EhBackLink { onClicked: root.doAccept() }
         EhTitle { text: qsTr('How much do you pay for sending?') }
+        // owner 2026-12-17: moved here from the receipt of "Check carefully": what the tip is
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            textFormat: Text.StyledText
+            font.pixelSize: app.ehFsText
+            lineHeight: 1.05
+            color: S.muted
+            text: qsTr('It is the small tip to the "miners" who write your payment on the blockchain.')
+                  + ' <u><font color="' + S.wine + '"><b>' + qsTr('More information') + '</b></font></u>'
+            TapHandler { onTapped: app.ehShowFeeInfo() }
+        }
         EhInfoBox {
             id: why
             kind: 'warn'
