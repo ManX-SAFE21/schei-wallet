@@ -86,6 +86,12 @@ ElDialog {
     }
 
     // every page scrolls: nothing under the phone keys, also with the big phone font
+    EhBackBar {
+        id: bar
+        onClicked: { app._ehDraft = null; root.doClose() }
+        EhPageTop { title: ''; steps: app.ehSendSteps(); stepNow: 1 }
+    }
+
     Flickable {
         id: flick
         anchors.fill: parent
@@ -102,9 +108,7 @@ ElDialog {
         height: Math.max(flick.height - 16, implicitHeight)
         spacing: 10
 
-        EhPageTop { title: ''; steps: app.ehSendSteps(); stepNow: 1 }
-
-        EhBackLink { onClicked: { app._ehDraft = null; root.doClose() } }   // given up: forget what was typed
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
         Label {
             text: qsTr('STEP %1 OF %2').arg(1).arg(3)

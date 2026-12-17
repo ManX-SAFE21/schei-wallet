@@ -22,6 +22,12 @@ Item {
     Rectangle { anchors.fill: parent; color: S.parch }
     Binding { target: AppController; property: 'secureWindow'; value: true; when: page.visible }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Settings')   // it opens from the settings (Security)
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         id: ehFlick
         anchors.fill: parent
@@ -33,11 +39,7 @@ Item {
         x: 16
         width: ehFlick.width - 32
         spacing: 10
-        EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-        EhBackLink {
-            text: '‹ ' + qsTr('Settings')   // it opens from the settings (Security)
-            onClicked: app.stack.pop()
-        }
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
         EhTitle { text: page.words.length === 12 ? qsTr('Your 12 words (SEED)')
                       : page.words.length === 0 ? qsTr('Your words (SEED)')
                       : qsTr('Your %1 words (SEED)').arg(page.words.length) }

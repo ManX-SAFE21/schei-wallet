@@ -139,6 +139,15 @@ Item {
         }
     }
 
+    EhBackBar {
+        id: bar
+        onClicked: app.stack.pop()
+        EhHeirTop {
+            id: top
+            stepNow: 1
+        }
+    }
+
     Flickable {
         id: flick
         anchors.left: parent.left
@@ -158,12 +167,7 @@ Item {
             width: flick.width - 2 * S.margin
             spacing: 10
 
-            EhHeirTop {
-                id: top
-                stepNow: 1
-            }
-
-            EhBackLink { onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
             EhTitle { text: page.oldName !== '' ? page.oldName : qsTr('New person') }
 

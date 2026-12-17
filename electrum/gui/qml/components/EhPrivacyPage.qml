@@ -117,6 +117,12 @@ Item {
         MouseArea { id: crMa; anchors.fill: parent; enabled: cr.pen; onClicked: cr.clicked() }
     }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Advanced settings')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         id: pfl
         anchors.fill: parent
@@ -128,11 +134,7 @@ Item {
             width: parent.width - 2 * S.margin
             spacing: S.gap
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink {
-                text: '‹ ' + qsTr('Advanced settings')
-                onClicked: app.stack.pop()
-            }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle { text: qsTr('Advanced privacy') }
 
             // the switch that turns everything on

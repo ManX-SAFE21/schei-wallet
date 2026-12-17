@@ -36,6 +36,11 @@ Item {
         return pts[pts.length - 1][1]
     }
 
+    EhBackBar {
+        id: bar
+        onClicked: app.ehPop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 24
@@ -46,9 +51,7 @@ Item {
             width: parent.width - 32
             spacing: 12
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            // opened from the coin choice (owner 12/11)
-            EhBackLink { onClicked: app.ehPop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle {
                 Layout.topMargin: -6
                 text: qsTr('How do the gold coins of digital gold (bitcoin) work?')

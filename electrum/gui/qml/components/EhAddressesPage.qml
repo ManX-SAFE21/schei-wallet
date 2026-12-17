@@ -49,6 +49,12 @@ Item {
 
     Rectangle { anchors.fill: parent; color: S.parch }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Receive')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 24
@@ -59,8 +65,7 @@ Item {
             width: parent.width - 32
             spacing: 10
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { text: '‹ ' + qsTr('Receive'); onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle { Layout.topMargin: -6; text: qsTr('Your addresses') }
 
             // what an address is: the "i" opens the long explanation

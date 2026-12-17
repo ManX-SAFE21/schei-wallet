@@ -26,6 +26,12 @@ Item {
 
     Rectangle { anchors.fill: parent; color: S.parch }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Movements')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         id: flick
         anchors.fill: parent
@@ -40,9 +46,7 @@ Item {
             height: Math.max(implicitHeight, flick.height - 16)
             spacing: 10
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-
-            EhBackLink { text: '‹ ' + qsTr('Movements'); onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
             EhTitle { text: qsTr('Export the movements') }
             Label {

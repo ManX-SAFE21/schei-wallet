@@ -150,6 +150,12 @@ Item {
         }
     }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Advanced')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 24
@@ -160,11 +166,7 @@ Item {
             width: parent.width - 2 * S.margin
             spacing: S.gap
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink {
-                text: '‹ ' + qsTr('Advanced')
-                onClicked: app.stack.pop()
-            }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle { text: qsTr('Where to see the movements') }
             Label {
                 Layout.fillWidth: true

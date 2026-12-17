@@ -60,6 +60,12 @@ Item {
         lineHeight: 1.1
     }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Your gold coins')
+        onClicked: app.ehPop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 24
@@ -70,8 +76,7 @@ Item {
             width: parent.width - 32
             spacing: 12
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { text: '‹ ' + qsTr('Your gold coins'); onClicked: app.ehPop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             Image {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 130

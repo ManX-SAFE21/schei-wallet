@@ -74,6 +74,11 @@ ElDialog {
     }
 
     // owner 12/11: the page scrolls, so the last row is never under the phone keys
+    EhBackBar {
+        id: bar
+        onClicked: dialog.doClose()
+    }
+
     Flickable {
         id: flick
         anchors.fill: parent
@@ -89,10 +94,7 @@ ElDialog {
         height: Math.max(implicitHeight, flick.height - 16)
         spacing: 10
 
-        EhPageTop { title: '' }
-
-        // back
-        EhBackLink { onClicked: dialog.doClose() }
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
         // ---------- QR view ----------
         EhTitle {

@@ -113,6 +113,11 @@ Item {
 
     Rectangle { anchors.fill: parent; color: S.parch }
 
+    EhBackBar {
+        id: bar
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         id: flick
         anchors.fill: parent
@@ -125,8 +130,7 @@ Item {
             height: Math.max(implicitHeight, flick.height - 12)
             spacing: S.gap
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
             // title with the badge on the right ("✓ Active" / "to renew")
             ColumnLayout {

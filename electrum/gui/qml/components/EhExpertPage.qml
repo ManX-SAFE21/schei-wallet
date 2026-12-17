@@ -54,6 +54,12 @@ Item {
         TapHandler { id: chTap; onTapped: ch.picked() }
     }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Settings')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 30
@@ -64,12 +70,7 @@ Item {
             x: S.margin
             spacing: S.gap
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-
-            EhBackLink {
-                text: '‹ ' + qsTr('Settings')
-                onClicked: app.stack.pop()
-            }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle {
                 text: qsTr('PIN for big payments')
                 icon: 'eh_lock.svg'

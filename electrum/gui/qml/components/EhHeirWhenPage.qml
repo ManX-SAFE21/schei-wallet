@@ -78,6 +78,17 @@ Item {
         }
     }
 
+    EhBackBar {
+        id: bar
+        onClicked: app.stack.pop()
+        EhHeirTop {
+            id: top
+            stepNow: 2
+            stepsBack: !page.busy
+            onStepClicked: (n) => app.stack.pop()
+        }
+    }
+
     Flickable {
         id: flick
         anchors.left: parent.left
@@ -96,14 +107,7 @@ Item {
             width: flick.width - 2 * S.margin
             spacing: 10
 
-            EhHeirTop {
-                id: top
-                stepNow: 2
-                stepsBack: !page.busy
-                onStepClicked: (n) => app.stack.pop()
-            }
-
-            EhBackLink { onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
             EhTitle { text: qsTr('In how long?') }
 

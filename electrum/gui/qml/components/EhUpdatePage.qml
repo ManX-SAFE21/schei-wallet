@@ -51,6 +51,12 @@ Item {
         Para { id: stepText }
     }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Back')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 30
@@ -61,8 +67,7 @@ Item {
             width: parent.width - 32
             x: 16
             spacing: 14
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { text: '‹ ' + qsTr('Back'); Layout.topMargin: -18; onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle { text: qsTr('Update Schȅi') }
 
             ColumnLayout {

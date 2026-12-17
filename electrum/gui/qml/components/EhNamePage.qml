@@ -18,6 +18,12 @@ Item {
     property string chosen: app.ehWalletColor()
     Rectangle { anchors.fill: parent; color: S.parch }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Settings')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         id: flick
         anchors.fill: parent
@@ -31,8 +37,7 @@ Item {
             width: flick.width - 32
             height: Math.max(implicitHeight, flick.height - 16)
             spacing: 10
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { text: '‹ ' + qsTr('Settings'); onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle { text: qsTr('Name and colour') }
 
             EhCaption { text: qsTr('Name'); Layout.topMargin: 4; Layout.bottomMargin: -4 }

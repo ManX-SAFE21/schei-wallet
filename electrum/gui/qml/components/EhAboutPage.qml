@@ -28,6 +28,12 @@ Item {
         lineHeight: 1.45
     }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Settings')
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 30
@@ -37,8 +43,7 @@ Item {
             width: parent.width - 32
             x: 16
             spacing: 12
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { text: '‹ ' + qsTr('Settings'); Layout.topMargin: -18; onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             Image {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 170

@@ -47,6 +47,12 @@ ElDialog {
     }
 
     // "Bottega" (WP6): the page scrolls when the phone is short (nothing under the Android keys)
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Cancel')
+        onClicked: root.doReject()
+    }
+
     Flickable {
         id: ehFlick
         anchors.fill: parent
@@ -60,11 +66,7 @@ ElDialog {
         width: ehFlick.width - 44
         height: Math.max(implicitHeight, ehFlick.height)
         spacing: 8
-        EhPageTop { title: '' }
-        EhBackLink {
-            text: '‹ ' + qsTr('Cancel')
-            onClicked: root.doReject()
-        }
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
         EhTitle {
             text: root.phase === 'old' ? qsTr('Your current PIN') : (root.phase === 'new' ? qsTr('Choose the new PIN') : qsTr('Repeat the PIN'))
         }

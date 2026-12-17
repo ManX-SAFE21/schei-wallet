@@ -54,6 +54,11 @@ ElDialog {
     }
     Bitcoin { id: bitcoin }
 
+    EhBackBar {
+        id: bar
+        onClicked: root.doReject()
+    }
+
     Flickable {
         id: ehFlick
         anchors.fill: parent
@@ -68,8 +73,7 @@ ElDialog {
         height: Math.max(implicitHeight, ehFlick.height)
         spacing: 8
 
-        EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-        EhBackLink { onClicked: root.doReject() }
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
         EhTitle { text: qsTr('Forgot the PIN?') }
         Label {
             Layout.fillWidth: true

@@ -51,6 +51,12 @@ Item {
         wrapMode: Text.WordWrap
     }
 
+    EhBackBar {
+        id: bar
+        text: '‹ ' + qsTr('Your addresses')
+        onClicked: app.ehPop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 24
@@ -61,8 +67,7 @@ Item {
             width: parent.width - 32
             spacing: 12
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { text: '‹ ' + qsTr('Your addresses'); onClicked: app.ehPop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle {
                 Layout.topMargin: -6
                 text: page.info.kind === 'change' ? qsTr('Change address') : qsTr('Address to receive')

@@ -41,6 +41,11 @@ Item {
         Layout.bottomMargin: -2
     }
 
+    EhBackBar {
+        id: bar
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         anchors.fill: parent
         contentHeight: col.implicitHeight + 24
@@ -51,9 +56,7 @@ Item {
             x: 16
             spacing: 8
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-
-            EhBackLink { onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
             EhTitle { text: qsTr('Settings'); icon: 'eh_gear.svg' }
 

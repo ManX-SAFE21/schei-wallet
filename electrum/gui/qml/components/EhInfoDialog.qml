@@ -36,6 +36,11 @@ ElDialog {
     needsSystemBarPadding: false
     background: Rectangle { color: S.parch }
 
+    EhBackBar {
+        id: bar
+        onClicked: dialog.doClose()
+    }
+
     Flickable {
         anchors.fill: parent
         anchors.bottomMargin: app.navigationBarHeight   // nothing under the Android keys
@@ -48,9 +53,7 @@ ElDialog {
             x: 16
             spacing: 12
 
-            EhPageTop { title: '' }
-
-            EhBackLink { onClicked: dialog.doClose() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
             EhTitle { text: dialog.pageTitle }
 

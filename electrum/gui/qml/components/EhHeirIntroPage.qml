@@ -71,6 +71,11 @@ Item {
         }
     }
 
+    EhBackBar {
+        id: bar
+        onClicked: app.stack.pop()
+    }
+
     Flickable {
         id: flick
         anchors.fill: parent
@@ -84,8 +89,7 @@ Item {
             height: Math.max(implicitHeight, flick.height - 12)
             spacing: S.gap
 
-            EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-            EhBackLink { onClicked: app.stack.pop() }
+            Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle { text: qsTr('Inheritance'); icon: 'eh_will.svg' }
 
             Label {

@@ -49,6 +49,11 @@ ElDialog {
     }
 
     // every page scrolls: nothing under the phone keys, also with the big phone font
+    EhBackBar {
+        id: bar
+        onClicked: dialog.doReject()
+    }
+
     Flickable {
         id: flick
         anchors.fill: parent
@@ -64,8 +69,7 @@ ElDialog {
         width: flick.width - 2 * S.margin
         height: Math.max(flick.height - 16, implicitHeight)
         spacing: 9
-        EhPageTop { title: '' }
-        EhBackLink { onClicked: dialog.doReject() }
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
         EhTitle {
             text: qsTr('How much are you asking for?')
             icon: 'eh_rx_olive.svg'

@@ -1,0 +1,95 @@
+// Easy Heirs (schei), "Bottega": the FIXED top of a page with a back link (owner 17/12): the hills band
+// (EhPageTop, or the steps band of the wizards) and, under it, the back link (bold wine "< Back" with a wine
+// underline), BIG, on one opaque parchment strip with a soft fade at its bottom edge. The page scrolls under
+// it: text only disappears under the fade below the link, nothing shows above it.
+// Put it in the page Item OUTSIDE the Flickable (above it, same parent); the Flickable content starts with a
+// spacer of the same height, so at rest the page looks as before:
+//   EhBackBar { id: bar; text: '‹ ' + qsTr('Settings'); onClicked: app.stack.pop() }
+//   Flickable { ... ColumnLayout { Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) } EhTitle ... } }
+// A page with another header gives it as a child (it replaces the plain hills band):
+//   EhBackBar { id: bar; onClicked: ...; EhPageTop { title: ''; steps: app.ehSendSteps(); stepNow: 1 } }
+//   EhBackBar { id: bar; onClicked: ...; EhHeirTop { id: top; stepNow: 2 } }
+// showLink: false = band only (no link, e.g. after the payment left); linkEnabled: false = dimmed, no tap.
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+
+import "EhStyle.js" as S
+
+Item {
+    id: root
+    property string text: '‹ ' + qsTr('Back')
+    property color color: S.wine
+    property int sideInset: S.margin       // page margin
+    property bool showLink: true
+    property bool linkEnabled: true
+    property bool customTop: false         // the page gave its own header as a child
+    readonly property real hillsH: holder.implicitHeight
+    default property alias topData: holder.data
+    signal clicked
+
+    // height the Flickable's column must reserve at its top, for a column with this spacing
+    function spacerHeight(sp) { return showLink ? hillsH + 40 + sp : hillsH }
+
+    z: 10
+    x: 0
+    y: 0
+    width: parent ? parent.width : 360
+    height: hillsH + (showLink ? 62 : 10)
+
+    Component.onCompleted: customTop = holder.children.length > 1
+
+    Rectangle {          // opaque strip, fade only at the bottom edge
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: S.parch }
+            GradientStop { position: Math.max(0, (root.height - 14) / root.height); color: S.parch }
+            GradientStop { position: 1.0; color: Qt.rgba(S.parch.r, S.parch.g, S.parch.b, 0) }
+        }
+    }
+
+    ColumnLayout {
+        id: holder
+        x: 22
+        y: 0
+        width: root.width - 44
+        spacing: 0
+        EhPageTop {
+            title: ''
+            visible: !root.customTop
+        }
+    }
+
+    Item {
+        id: link
+        visible: root.showLink
+        x: root.sideInset + 6
+        y: root.hillsH - 4
+        width: lbl.implicitWidth
+        height: 48
+        Label {
+            id: lbl
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.text
+            color: root.color
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsStrong * 1.15
+            font.bold: true
+            opacity: !root.linkEnabled ? 0.35 : (tap.pressed ? 0.6 : 1)
+        }
+        Rectangle {
+            x: lbl.x
+            y: lbl.y + lbl.height + 1
+            width: lbl.width
+            height: 3
+            color: root.color
+            opacity: lbl.opacity
+        }
+        TapHandler {
+            id: tap
+            enabled: root.linkEnabled
+            margin: 10
+            onTapped: root.clicked()
+        }
+    }
+}

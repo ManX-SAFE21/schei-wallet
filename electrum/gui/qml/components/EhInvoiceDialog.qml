@@ -282,6 +282,29 @@ ElDialog {
     // ---------- layout ----------
     // every page scrolls (nothing under the phone keys). In "Check carefully" the page fits and
     // does not move: only the middle scrolls, the two slides stay always visible.
+    EhBackBar {
+        id: bar
+        showLink: dialog.phase !== 'sent'
+        linkEnabled: !dialog.busy        // review 2026-11-11: no "Back" while the payment is leaving
+        onClicked: {
+            if (dialog.phase === 'review' && dialog.invoice.amount.isEmpty) {
+                dialog.useMax = false
+                dialog.phase = 'amount'
+            }
+            else {
+                app._ehDraft = null
+                dialog.doClose()
+            }
+        }
+        EhPageTop {
+            title: ''
+            steps: app.ehSendSteps()
+            stepNow: dialog.phase === 'amount' ? 2 : (dialog.phase === 'sent' ? 4 : 3)
+            stepsBack: dialog.phase !== 'sent' && !dialog.busy
+            onStepClicked: (n) => dialog.goToStep(n)
+        }
+    }
+
     Flickable {
         id: pageFlick
         anchors.fill: parent
@@ -299,29 +322,7 @@ ElDialog {
         height: Math.max(pageFlick.height - 16, implicitHeight)
         spacing: 8
 
-        EhPageTop {
-            title: ''
-            steps: app.ehSendSteps()
-            stepNow: dialog.phase === 'amount' ? 2 : (dialog.phase === 'sent' ? 4 : 3)
-            stepsBack: dialog.phase !== 'sent' && !dialog.busy
-            onStepClicked: (n) => dialog.goToStep(n)
-        }
-
-        EhBackLink {
-            visible: dialog.phase !== 'sent'
-            enabled: !dialog.busy        // review 2026-11-11: no "Back" while the payment is leaving
-            opacity: enabled ? 1 : 0.35
-            onClicked: {
-                if (dialog.phase === 'review' && dialog.invoice.amount.isEmpty) {
-                    dialog.useMax = false
-                    dialog.phase = 'amount'
-                }
-                else {
-                    app._ehDraft = null
-                    dialog.doClose()
-                }
-            }
-        }
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
         Label {
             visible: false   // the steps bar at the top says it now

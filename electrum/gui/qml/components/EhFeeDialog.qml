@@ -65,6 +65,11 @@ ElDialog {
     needsSystemBarPadding: false
     background: Rectangle { color: S.parch }
 
+    EhBackBar {
+        id: bar
+        onClicked: root.doAccept()
+    }
+
     Flickable {
         id: fl
         anchors.fill: parent
@@ -82,8 +87,7 @@ ElDialog {
         height: Math.max(fl.height - 16, implicitHeight)
         spacing: 10
 
-        EhPageTop { title: '' }
-        EhBackLink { onClicked: root.doAccept() }
+        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
         EhTitle { text: qsTr('How much do you pay for sending?') }
         // owner 2026-12-17: moved here from the receipt of "Check carefully": what the tip is
         Label {
