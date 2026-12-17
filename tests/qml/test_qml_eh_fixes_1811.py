@@ -79,7 +79,7 @@ class TestTexts:
     def test_italian(self):
         from electrum.eh_strings import STRINGS
         it = STRINGS["it_IT"]
-        assert it["the envelope must be made again"] == "la busta va rifatta"
+        assert it["the envelope must be made again"] == "la busta dell'eredità va rifatta"
         assert it["We use 1 keeper: the one you chose."] == "Usiamo 1 custode: quello che hai scelto tu."
 
 
