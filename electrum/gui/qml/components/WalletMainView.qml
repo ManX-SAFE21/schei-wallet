@@ -310,9 +310,19 @@ Item {
         }
     }
 
+    // see ehHomeRow: the movements are never taller than on the reference Samsung (dp)
+    readonly property real ehHomeRowMax: 486
+
     ColumnLayout {
+        id: ehHomeCol
         anchors.fill: parent
-        anchors.bottomMargin: 14
+        // 14 as always + the height that the movements may not use on a tall phone. Not circular:
+        // implicitHeight does not depend on this margin; the row would get (view height - 14 -
+        // what the other items need) when it may grow without a limit.
+        // (only with the movements row: with the big buttons the other layout stays as it was)
+        readonly property real ehHomeSpare: !ehHomeRow.visible ? 0 : Math.max(0, mainView.height - 14
+            - (implicitHeight - ehHomeRow.implicitHeight) - mainView.ehHomeRowMax)
+        anchors.bottomMargin: 14 + ehHomeSpare
         spacing: 8
 
         // logo "schȅi Wallet" at the top, in the sky
@@ -415,6 +425,15 @@ Item {
         // Owner 13/11: with more wallets too the rail comes down to the wallet; "receive in" goes
         // under the movements, left of the rail.
         RowLayout {
+            id: ehHomeRow
+            // owner 17/12 («la grafica come sul Samsung, piuttosto lasciamo uno spazio vuoto
+            // sotto»): on a taller phone (Pixel 7: 412x915) the movements do NOT grow beyond what
+            // they have on the reference Galaxy A15 (393x873 dp, 48 dp keys, status bar ~24 dp:
+            // page 873-24-48 = 801, minus the 315 dp of logo, wallet, spacings and margins = 486).
+            // The extra height is taken away from the bottom of the column (ehHomeSpare), so it
+            // becomes EMPTY space under the wallet, which stays right under the movements.
+            // Samsung and smaller phones: the row is shorter than the cap, ehHomeSpare = 0, no change.
+            Layout.maximumHeight: mainView.ehHomeRowMax
             visible: !app.ehOption('buttons')
             z: 2     // review: the coin stays above the wallet that opens under it
             Layout.fillWidth: true

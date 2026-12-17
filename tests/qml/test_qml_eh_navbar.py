@@ -95,16 +95,71 @@ class TestNavBarUnderKeys(TestCase):
         self.assertEqual(0, me._barsChecks)  # looks again for 15 s
         me._barsTimer.start.assert_called_once()
 
-    def test_watch_does_nothing_on_desktop_or_edge_to_edge(self):
-        for android, e2e in ((False, False), (True, True)):
-            me = _me()
-            me._barsTimer = mock.Mock()
-            me.recheckSystemBars = mock.Mock()
-            me.isAndroid = lambda a=android: a
-            me.enforcesEdgeToEdge = lambda e=e2e: e
-            qeapp.QEAppController.watchSystemBars(me)
-            me.recheckSystemBars.assert_not_called()
-            me._barsTimer.start.assert_not_called()
+    def test_watch_does_nothing_on_desktop(self):
+        me = _me()
+        me._barsTimer = mock.Mock()
+        me.recheckSystemBars = mock.Mock()
+        me.isAndroid = lambda: False
+        qeapp.QEAppController.watchSystemBars(me)
+        me.recheckSystemBars.assert_not_called()
+        me._barsTimer.start.assert_not_called()
+
+    def test_edge_to_edge_measures_again_too(self):
+        # owner 17/12 (Pixel 7, Android 15/16): the first read of the insets came too early and
+        # the value was kept for ever: the wallet ended under the keys. No `not enforcesEdgeToEdge()`
+        # may stop the timer or the watch any more.
+        me = _me()
+        me._navBarDp = 0
+        me._barsChecks = 30
+        me._barsTimer = mock.Mock()
+        me.systemBarsChanged = mock.Mock()
+        me.isAndroid = lambda: True
+        me.enforcesEdgeToEdge = lambda: True
+        me._getSystemBarHeight = mock.Mock(return_value=48)
+        me.recheckSystemBars = lambda: qeapp.QEAppController.recheckSystemBars(me)
+        qeapp.QEAppController.watchSystemBars(me)
+        self.assertEqual(48, me._navBarDp)
+        me.systemBarsChanged.emit.assert_called_once()
+        me._barsTimer.start.assert_called_once()
+        import inspect
+        src = inspect.getsource(qeapp.QEAppController.__init__) + inspect.getsource(qeapp.QEAppController.watchSystemBars)
+        self.assertNotIn('not self.enforcesEdgeToEdge()', src)
+        self.assertNotIn('or self.enforcesEdgeToEdge()', src)
+
+    def test_edge_to_edge_insets_not_there_yet_are_not_cached(self):
+        me = _me()
+        me._navBarDp = None
+        me.systemBarsChanged = mock.Mock()
+        me.enforcesEdgeToEdge = lambda: True
+        me.isAndroid = lambda: True
+        with mock.patch.multiple(qeapp, create=True, systemSdkVersion=36,
+                                 jview=types.SimpleNamespace(getRootWindowInsets=lambda: None)):
+            self.assertIsNone(qeapp.QEAppController._getSystemBarHeight(me, 'navigation'))
+            me._getSystemBarHeight = lambda kind: qeapp.QEAppController._getSystemBarHeight(me, kind)
+            qeapp.QEAppController.recheckSystemBars(me)
+            self.assertIsNone(me._navBarDp)  # nothing kept: the timer looks again
+            me.systemBarsChanged.emit.assert_not_called()
+            self.assertEqual(0, qeapp.QEAppController.navigationBarHeight.fget(me))
+            self.assertIsNone(me._navBarDp)
+
+    def test_edge_to_edge_reads_insets_ignoring_visibility(self):
+        me = _me()
+        me.enforcesEdgeToEdge = lambda: True
+        me.isAndroid = lambda: True
+        ins = types.SimpleNamespace(bottom=135, right=0, left=0, top=0)
+        root = types.SimpleNamespace(getInsetsIgnoringVisibility=lambda m: ins,
+                                     getInsets=lambda m: types.SimpleNamespace(bottom=0, right=0, left=0, top=0))
+        typ = types.SimpleNamespace(statusBars=lambda: 1, navigationBars=lambda: 2)
+        metrics = types.SimpleNamespace(density=2.8125)
+        activity = types.SimpleNamespace(getResources=lambda: types.SimpleNamespace(getDisplayMetrics=lambda: metrics))
+        with mock.patch.multiple(qeapp, create=True, systemSdkVersion=36, jpythonActivity=activity,
+                                 jview=types.SimpleNamespace(getRootWindowInsets=lambda: root),
+                                 autoclass=lambda _n: typ):
+            self.assertEqual(48, qeapp.QEAppController._getSystemBarHeight(me, 'navigation'))
+            # older Android without getInsetsIgnoringVisibility: plain getInsets
+            root2 = types.SimpleNamespace(getInsets=lambda m: ins)
+            with mock.patch.object(qeapp, 'jview', types.SimpleNamespace(getRootWindowInsets=lambda: root2)):
+                self.assertEqual(48, qeapp.QEAppController._getSystemBarHeight(me, 'navigation'))
 
     def test_qml_asks_again_on_resize_and_resume(self):
         import os
@@ -152,3 +207,26 @@ class TestKeysCountedOnce(TestCase):
         self.assertIn('Layout.preferredHeight: app.navigationBarHeight', main)
         pd = open(os.path.join(self._comp(), 'EhPageDialog.qml'), encoding='utf-8').read()
         self.assertIn('needsSystemBarPadding: true', pd)
+
+
+class TestHomeNeverTallerThanSamsung(TestCase):
+    # owner 17/12 (Pixel 7 412x915): the movements were too tall, the wallet too low. The graphics stay
+    # as on the Samsung (393x873): the movements have a maximum height, the rest is empty space
+    # under the wallet.
+    def _home(self):
+        import os
+        p = os.path.join(os.path.dirname(qeapp.__file__), 'components', 'WalletMainView.qml')
+        return open(p, encoding='utf-8').read()
+
+    def test_movements_row_has_a_maximum_height(self):
+        import re
+        qml = self._home()
+        self.assertRegex(qml, r'id: ehHomeRow[\s\S]{0,1200}?Layout\.maximumHeight: mainView\.ehHomeRowMax')
+        m = re.search(r'readonly property real ehHomeRowMax: (\d+)', qml)
+        self.assertIsNotNone(m)
+        self.assertEqual(486, int(m.group(1)))  # Samsung A15 393x873, 48 dp keys
+
+    def test_extra_height_goes_under_the_wallet(self):
+        qml = self._home()
+        self.assertIn('anchors.bottomMargin: 14 + ehHomeSpare', qml)
+        self.assertIn('mainView.ehHomeRowMax', qml.split('ehHomeSpare: ')[1][:200])

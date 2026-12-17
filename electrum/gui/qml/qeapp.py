@@ -145,7 +145,10 @@ class QEAppController(BaseCrashReporter, QObject):
         self._barsTimer = QTimer(self)
         self._barsTimer.setInterval(500)  # msec
         self._barsTimer.timeout.connect(self._onBarsTimer)
-        if self.isAndroid() and not self.enforcesEdgeToEdge():
+        # Owner 17/12 (Pixel 7, Android 15/16, edge-to-edge): the first read of the insets can come
+        # too early (None / 0) and was cached for ever, so the wallet ended under the keys: the
+        # edge-to-edge path is looked at again too.
+        if self.isAndroid():
             self._barsTimer.start()
 
     def on_wallet_loaded(self):
@@ -539,7 +542,8 @@ class QEAppController(BaseCrashReporter, QObject):
         return bool(systemSdkVersion >= 35)
 
     @profiler(min_threshold=0.02)
-    def _getSystemBarHeight(self, bar_type: str) -> int:
+    def _getSystemBarHeight(self, bar_type: str, *, _unknown=None):
+        """Height in dp. Edge-to-edge: None (= _unknown) when the insets are not there yet."""
         if not self.enforcesEdgeToEdge():
             if bar_type == 'navigation' and self.isAndroid():
                 return self._qtWindowUnderKeysDp()
@@ -548,14 +552,23 @@ class QEAppController(BaseCrashReporter, QObject):
             f"Android WindowInsets unavailable on {systemSdkVersion=}"
         try:
             root_insets = jview.getRootWindowInsets()
+            if root_insets is None:  # view not attached yet: do not take it for "no bar"
+                return _unknown
             window_insets_type = autoclass('android.view.WindowInsets$Type')
 
             if bar_type == 'status':
-                ins = root_insets.getInsets(window_insets_type.statusBars())
+                bar_mask = window_insets_type.statusBars()
             elif bar_type == 'navigation':
-                ins = root_insets.getInsets(window_insets_type.navigationBars())
+                bar_mask = window_insets_type.navigationBars()
             else:
                 raise ValueError(f"Invalid bar_type: {bar_type}")
+            try:
+                # also counts the bar while it is hidden for a moment
+                ins = root_insets.getInsetsIgnoringVisibility(bar_mask)
+            except Exception:
+                ins = None
+            if ins is None:
+                ins = root_insets.getInsets(bar_mask)
 
             # Get the display metrics to convert pixels to dp
             display_metrics = jpythonActivity.getResources().getDisplayMetrics()
@@ -576,11 +589,11 @@ class QEAppController(BaseCrashReporter, QObject):
 
     @pyqtSlot(result=int)
     def getStatusBarHeight(self) -> int:
-        return self._getSystemBarHeight('status')
+        return self._getSystemBarHeight('status') or 0
 
     @pyqtSlot(result=int)
     def getNavigationBarHeight(self) -> int:
-        return self._getSystemBarHeight('navigation')
+        return self._getSystemBarHeight('navigation') or 0
 
     def _qtWindowUnderKeysDp(self) -> int:
         """Not edge-to-edge (Android < 15): how much of the Qt window is below the visible
@@ -613,7 +626,7 @@ class QEAppController(BaseCrashReporter, QObject):
     @pyqtSlot()
     def watchSystemBars(self):
         """Window resized or app back in front: measure now and again for 15 s."""
-        if not self.isAndroid() or self.enforcesEdgeToEdge():
+        if not self.isAndroid():
             return
         self._barsChecks = 0
         self.recheckSystemBars()
@@ -628,6 +641,8 @@ class QEAppController(BaseCrashReporter, QObject):
     @pyqtSlot()
     def recheckSystemBars(self):
         nav = self._getSystemBarHeight('navigation')
+        if nav is None:  # insets not there yet: keep what we had, look again at the next tick
+            return
         if nav != self._navBarDp:
             self._navBarDp = nav
             self.logger.info(f"navigation bar height: {nav} dp")
@@ -636,7 +651,8 @@ class QEAppController(BaseCrashReporter, QObject):
     @pyqtProperty(int, notify=systemBarsChanged)
     def navigationBarHeight(self) -> int:
         if self._navBarDp is None:
-            self._navBarDp = self._getSystemBarHeight('navigation')
+            # None (insets not there yet) is not cached: the timer measures again
+            return self._getSystemBarHeight('navigation') or 0
         return self._navBarDp
 
     @pyqtSlot(str, result=str)
