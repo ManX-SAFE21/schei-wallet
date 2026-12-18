@@ -503,6 +503,13 @@ ApplicationWindow
         ScanDialog {}
     }
 
+    // Schȅi: the same camera as INVIA (EhCameraBox), for "Leggi QR" of the heir page
+    property alias ehScanDialog: _ehScanDialog
+    Component {
+        id: _ehScanDialog
+        EhScanDialog {}
+    }
+
     Component {
         id: crashDialog
         ExceptionDialog {

@@ -252,9 +252,8 @@ Item {
                         text: qsTr('Read QR')
                         enabled: !page.busy
                         onClicked: {
-                            var d = app.scanDialog.createObject(app, {})
+                            var d = app.ehScanDialog.createObject(app, {})
                             d.onFoundText.connect(function(data) {
-                                AppController.haptic()
                                 page.useAddress(data)
                                 d.close()
                             })

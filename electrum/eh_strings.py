@@ -5,6 +5,10 @@
 
 STRINGS = {
     'it_IT': {
+        # owner 18/12: the camera of «Leggi QR» (heir page) looks like the camera of INVIA
+        'Read the heir’s address': 'Leggi l’indirizzo dell’erede',
+        'Point the camera at the QR code of the address the heir gave you.': 'Inquadra il QR dell’indirizzo che ti ha dato l’erede.',
+        'Scan a QR code.': 'Inquadra un codice QR.',
         'Warning: the sending cost is very high, {}% of the amount.': 'Attenzione: il costo dell’invio è molto alto, il {}% della somma.',
         'Warning: the sending cost is very high.': 'Attenzione: il costo dell’invio è molto alto.',
         'Tap the number to cancel': 'Tocca il numero per annullare',
@@ -1233,6 +1237,10 @@ STRINGS = {
         'Type the PIN to add a wallet': 'Scrivi il PIN per aggiungere un portafoglio',
     },
     'vec_IT': {
+        # owner 18/12: the camera of «Leggi QR» (heir page) looks like the camera of INVIA
+        'Read the heir’s address': 'Lezi l’indirisso de l’erede',
+        'Point the camera at the QR code of the address the heir gave you.': 'Inquadra el QR de l’indirisso che te ga dà l’erede.',
+        'Scan a QR code.': 'Inquadra un codice QR.',
         'Warning: the sending cost is very high, {}% of the amount.': 'Atension: el costo de l’invio el xe massa alto, el {}% de la soma.',
         'Warning: the sending cost is very high.': 'Atension: el costo de l’invio el xe massa alto.',
         'Tap the number to cancel': 'Toca el numaro par anular',

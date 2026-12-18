@@ -21,6 +21,7 @@ SECURE_SCREENS = {
     'EhSendDialog.qml': 'true',
     'ImportAddressesKeysDialog.qml': 'true',
     'ScanDialog.qml': 'true',
+    'EhScanDialog.qml': 'true',
     'SendDialog.qml': 'true',
     'SweepDialog.qml': 'true',
     'WalletDetails.qml': 'seedText.visible',  # while the 12 words are shown
