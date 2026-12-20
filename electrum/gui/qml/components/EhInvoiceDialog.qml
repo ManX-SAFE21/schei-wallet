@@ -32,6 +32,9 @@ ElDialog {
     property bool coinsLocked: false
     property bool unsureLock: false     // the coins of a payment that maybe left are inside this one
     property string sentBtc: ''
+    // owner 20/12: a payment started by «Do you like Schȅi?» (the address is one of the offer list)
+    readonly property bool isOffer: invoice ? EhDonate.isOffer(invoice.address) : false
+    property string sentThanks: ''      // '' | 'thanks' | 'super', for the «Sent!» screen
     property bool btcMode: app.ehBtcOnly()     // typing in bitcoin (expert toggle, or 'only bitcoin')
     property bool useMax: false      // expert: all the balance
     property alias pad: coinPad
@@ -241,6 +244,7 @@ ElDialog {
             invoice.saveInvoice()
         sentEuro = app.ehMoney(finalizer.effectiveAmount)
         sentBtc = app.ehBtc(finalizer.effectiveAmount)
+        sentThanks = invoice ? EhDonate.thanksKind(invoice.address, finalizer.effectiveAmount.satsInt) : ''
         dialog.setBusy(true)
         dialog.sentTxid = finalizer.finalizedTxid
         app._ehSendOk = true      // our screens (slides, PIN when needed, countdown) were passed
@@ -608,6 +612,19 @@ ElDialog {
                             }
                         }
                         EhDotLine {}
+                        // owner 20/12: who gets it, only for the addresses of the offer list (never from a QR text)
+                        Label {
+                            visible: dialog.isOffer
+                            Layout.fillWidth: true
+                            Layout.minimumHeight: 30
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                            text: qsTr('To: %1').arg(EhDonate.payee)
+                            font.pixelSize: app.ehFsText
+                            font.bold: true
+                            color: S.wine
+                        }
+                        EhDotLine { visible: dialog.isOffer }
                         // compact address (the big card does not fit without scrolling): first/last letters, tap to enlarge
                         RowLayout {
                             Layout.fillWidth: true
@@ -855,6 +872,16 @@ ElDialog {
                 color: S.wine
             }
             Label { Layout.alignment: Qt.AlignHCenter; text: qsTr('have left'); font.pixelSize: app.ehFsText; color: S.muted }
+            // owner 20/12: thanks after an offer (the 100 € button: «super donor»)
+            Label {
+                visible: dialog.sentThanks !== ''
+                Layout.alignment: Qt.AlignHCenter
+                text: dialog.sentThanks === 'super' ? qsTr('Thank you, super donor!') : qsTr('Thank you!')
+                font.family: SerifFont ? SerifFont : font.family
+                font.weight: Font.ExtraBold
+                font.pixelSize: app.ehFsStrong
+                color: S.wine
+            }
             EhInfoBox {
                 id: sentNote
                 kind: 'warn'

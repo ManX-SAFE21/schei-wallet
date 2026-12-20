@@ -181,7 +181,36 @@ Item {
                         onClicked: Qt.openUrlExternally(sp.modelData.url)
                     }
                 }
-            }
+
+                // owner 19-20/12: the free offer, always here (also after «Do not ask me again»)
+                EhDiamondRule { Layout.topMargin: 0; Layout.bottomMargin: 0 }
+                EhCaption { text: qsTr('SUPPORT SCHÈI'); Layout.topMargin: 6; Layout.bottomMargin: -6 }
+                Para {
+                    text: qsTr('Schȅi is free. If it is useful to you, you can make a free offer whenever you want: it goes to SAFE21, which keeps it and makes it better.')
+                }
+                EhStitchButton {
+                    visible: EhDonate.available
+                    Layout.fillWidth: true
+                    kind: 'paper'
+                    text: qsTr('Make an offer')
+                    Label { anchors.centerIn: parent; text: '♥'; color: S.wine; font.pixelSize: app.ehFsBox; font.bold: true }
+                    onClicked: app.ehDonateOpen()
+                }
+                Para {
+                    visible: !EhDonate.available
+                    color: S.muted
+                    text: qsTr('This version no longer shows the offer button. Look at safe21.io/schei.')
+                }
+                EhSheet {
+                    visible: EhDonate.available
+                    EhRow {
+                        text: qsTr('Remind me every 3 months')
+                        showSwitch: true
+                        last: true
+                        checked: !app.ehOption('don_never')
+                        onToggled: (on) => { app.ehSetOption('don_never', !on); EhDonate.refresh() }
+                    }
+                }            }
         }
     }
 }

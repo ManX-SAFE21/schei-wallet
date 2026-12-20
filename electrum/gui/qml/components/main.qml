@@ -1623,6 +1623,7 @@ ApplicationWindow
             }
             showStartupWarnings()
             Qt.callLater(app.ehHeirOnOpen)   // inheritance: one question per opening
+            Qt.callLater(app.ehDonateOnOpen)   // the free offer: at most once per opening
         }
     }
 
@@ -1729,6 +1730,7 @@ ApplicationWindow
     property string _ehHeirSeen: ''         // the needs_update already shown (reason:sats)
     property var _ehHeirSheet: null         // the sheet open now
     property bool _ehHeirWaiting: false     // a decision waits for the home to be free
+    property bool _ehHeirAny: false         // an inheritance sheet was shown in this opening (the offer then waits)
     readonly property Item _ehOverlay: Overlay.overlay   // where the open popups are
     function ehBal() { return AppController ? AppController.plugin('bal') : null }
     // owner 17/11 (controllo-mainnet M1): the inheritance state only when it belongs to the wallet
@@ -1829,6 +1831,7 @@ ApplicationWindow
         if (comp.status !== Component.Ready) { console.log('heir sheet: ' + comp.errorString()); return null }
         var d = comp.createObject(app, props || {})
         _ehHeirSheet = d
+        if (url.indexOf('EhDonate') < 0) _ehHeirAny = true
         d.closed.connect(function() { if (app._ehHeirSheet === d) app._ehHeirSheet = null })
         d.open()
         return d
@@ -1855,6 +1858,50 @@ ApplicationWindow
         return true
     }
     function ehHeirUpdate(reason) { return _ehHeirOpenSheet('EhHeirUpdateSheet.qml', { reason: reason }) }
+
+    // ---- the free offer for Schȅi («Ti piace Schȅi?», owner 20/12; logic in electrum/eh_donate.py) ----
+    // On the home, once per opening of the app, a while after the wallet is loaded: only when the
+    // rules say so (never in the first 30 days, at most every 3 months, online, not turned off),
+    // nothing else is open, the wallet is synced and no inheritance sheet was shown in this opening.
+    // It sends nothing: «Continua» opens the normal payment through ehDonateGo.
+    property bool _ehDonDone: false         // already decided for this opening of the app
+    property bool _ehDonWant: false         // the sheet may still come in this opening
+    function ehDonateOnOpen() {
+        if (_ehDonDone) return
+        _ehDonDone = true
+        _ehDonWant = EhDonate.shouldAsk(true)   // the rules that do not depend on the network
+    }
+    Timer {
+        interval: 15000
+        repeat: true
+        running: app._ehDonWant
+        onTriggered: app.ehDonateTry()
+    }
+    function ehDonateTry() {
+        var w = Daemon.currentWallet
+        if (_ehHeirAny) { _ehDonWant = false; return }   // an inheritance sheet came: not twice in a row, next opening
+        if (!w || w.isWatchOnly) return
+        if (!Network.isConnected || w.synchronizing) return
+        if (_ehHeirWaiting || _ehHeirHomeBusy()) return
+        _ehDonWant = false
+        if (!EhDonate.shouldAsk(true)) return
+        EhDonate.markAsked()
+        _ehHeirOpenSheet('EhDonateSheet.qml')
+    }
+    // «Informazioni e aiuto» › «Fai un'offerta»: always, whatever the rules say
+    function ehDonateOpen() {
+        var comp = Qt.createComponent(Qt.resolvedUrl('EhDonateSheet.qml'))
+        if (comp.status !== Component.Ready) { console.log('donate sheet: ' + comp.errorString()); return null }
+        var d = comp.createObject(app)
+        d.open()
+        return d
+    }
+    // «Continua»: the NORMAL payment, as if the bitcoin: link had been scanned (piResolver in
+    // WalletMainView -> invoiceParser -> EhInvoiceDialog: «Controlla bene», two bars, countdown)
+    function ehDonateGo(sats, isSuper) {
+        var uri = EhDonate.link(sats, isSuper)
+        if (uri !== '') app.pendingIntent = uri
+    }
     // Settings › Inheritance: the intro while there is none, else its status
     // owner 22/11: the bubble of the inheritance dot (home wallet)
     function ehShowHeirDotTip(item, dot, st) {

@@ -61,6 +61,7 @@ from .qemodelfilter import QEFilterProxyModel
 from .qebip39recovery import QEBip39RecoveryListModel
 from .qeehfindfunds import QEEhFindFunds
 from .qeehupdate import QEEhUpdate
+from .qeehdonate import QEEhDonate
 from .eh_version import SCHEI_VERSION
 from .qebiometrics import QEBiometrics
 from .qeversioninfo import QEVersionInfo
@@ -781,6 +782,8 @@ class ElectrumQmlApplication(QGuiApplication):
         self.context.setContextProperty('Biometrics', self.biometrics)
         self.ehUpdate = QEEhUpdate(self.config.config, self)  # Easy Heirs, owner 17/12
         self.context.setContextProperty('EhUpdate', self.ehUpdate)
+        self.ehDonate = QEEhDonate(self.config.config, self)  # Easy Heirs, owner 20/12: the free offer
+        self.context.setContextProperty('EhDonate', self.ehDonate)
         self.context.setContextProperty('BUILD', {
             'electrum_version': version.ELECTRUM_VERSION,
             'schei_version': SCHEI_VERSION,  # Easy Heirs
