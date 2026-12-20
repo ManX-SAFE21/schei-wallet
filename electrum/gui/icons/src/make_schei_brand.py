@@ -83,8 +83,8 @@ TEST_BAND = ('<polygon points="40,108 108,40 108,66 66,108" fill="#2a7ab0"/>'
              'font-size="8.5" fill="#fff" letter-spacing=".5">TEST</text>')
 BG = '<rect width="108" height="108" fill="url(#g)"/>'
 # mainnet launcher (adaptive) icon only: the circle/squircle mask crops the tile, so the leaves
-# are drawn at 65% of the legacy-tile size (owner 20/12: full size looked too big on phones)
-ADAPTIVE_LEAVES = 0.65
+# are drawn at 55% of the legacy-tile size (owner 20/12: full size looked too big on phones)
+ADAPTIVE_LEAVES = 0.55
 
 
 def leaves_small(cx, cy, scale):
