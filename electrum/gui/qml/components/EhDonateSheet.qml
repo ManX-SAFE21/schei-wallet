@@ -117,7 +117,7 @@ EhBottomSheet {
                 required property var modelData
                 readonly property bool sel: root.picked === index
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(72 * app.ehFs)
+                Layout.preferredHeight: Math.round(88 * app.ehFs)   // owner 20/12: room for «★ Superdonatore»
                 Rectangle {
                     y: 3
                     width: parent.width
@@ -146,7 +146,8 @@ EhBottomSheet {
                 }
                 ColumnLayout {
                     anchors.fill: face
-                    anchors.topMargin: 4
+                    anchors.topMargin: 8
+                    anchors.bottomMargin: 9
                     spacing: 0
                     Label {
                         Layout.fillWidth: true
@@ -174,8 +175,8 @@ EhBottomSheet {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         text: '★ ' + qsTr('Super donor')
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
+                        Layout.leftMargin: 9
+                        Layout.rightMargin: 9
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 8
                         color: tile.sel ? S.stitch : S.brassDark
