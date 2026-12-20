@@ -81,7 +81,7 @@ requirements =
 
 # (str) Presplash of the application
 presplash.filename = %(source.dir)s/electrum/gui/icons/eh_presplash.png
-android.presplash_color = #faf7ef
+android.presplash_color = #5e1a33
 
 # (str) Icon of the application
 icon.filename = %(source.dir)s/electrum/gui/icons/eh_icon_legacy.png
