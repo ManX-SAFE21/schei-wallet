@@ -82,7 +82,7 @@ TEST_BAND = ('<polygon points="40,108 108,40 108,66 66,108" fill="#2a7ab0"/>'
              'font-family="Arial, Liberation Sans, DejaVu Sans, sans-serif" font-weight="700" '
              'font-size="8.5" fill="#fff" letter-spacing=".5">TEST</text>')
 BG = '<rect width="108" height="108" fill="url(#g)"/>'
-# launcher (adaptive) icon only: the circle/squircle mask crops the tile, so the leaves
+# mainnet launcher (adaptive) icon only: the circle/squircle mask crops the tile, so the leaves
 # are drawn at 65% of the legacy-tile size (owner 20/12: full size looked too big on phones)
 ADAPTIVE_LEAVES = 0.65
 
@@ -105,7 +105,7 @@ def adaptive_fg(test):
     if test:
         # the adaptive mask shows only the middle 72 of the 108 units: draw the whole
         # testnet4 composition smaller so the band stays inside the visible circle
-        inner = leaves_small(*A2T) + TEST_BAND
+        inner = leaves_at(*A2T) + TEST_BAND
         body = '<g transform="translate(54 54) scale(0.74) translate(-54 -54)">%s</g>' % inner
     else:
         body = leaves_small(*A2)
