@@ -96,7 +96,13 @@ EhBottomSheet {
         kind: 'wine'
         icon: 'eh_undo_white.svg'
         text: qsTr('Yes, cancel it')
-        onClicked: if (cost.ensure()) root.stage = 'heirs'
+        enabled: !(root.bal && root.bal.busy)
+        onClicked: {
+            if (!cost.ensure()) return
+            // 22/12: no heirs left: nothing to ask about them
+            if ((root.st.heirs || []).length === 0) root.go(true)
+            else root.stage = 'heirs'
+        }
     }
     EhStitchButton {
         visible: root.stage === 'confirm'
@@ -117,7 +123,7 @@ EhBottomSheet {
         text: qsTr('If you keep them, you find them ready when you make the inheritance again.')
     }
     Label {
-        visible: root.stage === 'heirs' && root.bal !== null && root.bal.busy && root._mine
+        visible: (root.stage === 'heirs' || root.stage === 'confirm') && root.bal !== null && root.bal.busy && root._mine
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

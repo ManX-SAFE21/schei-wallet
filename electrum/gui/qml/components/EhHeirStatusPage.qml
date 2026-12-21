@@ -33,6 +33,7 @@ Item {
     readonly property bool foreign: phase === 'foreign'
     readonly property bool toRenew: phase === 'due' || phase === 'expired'
     readonly property bool toUpdate: phase === 'needs_update' || phase === 'unfinished'
+    readonly property bool noHeirs: phase === 'needs_update' && st.updateReason === 'no_heirs'
     readonly property var cust: st.custodians || ({ ok: 0, total: 0 })
     readonly property bool ehHeirStatus: true       // EhHeirCancelSheet pops this page when done
     // the keepers (owner P6, W = keepers chosen): ok (all answer) | some (W-1 or more answer:
@@ -369,9 +370,9 @@ Item {
             EhStitchButton {
                 visible: !page.foreign && page.toUpdate
                 kind: 'wine'
-                icon: 'eh_lock_white.svg'
+                icon: page.noHeirs ? 'eh_undo_white.svg' : 'eh_lock_white.svg'
                 endIcon: 'next'
-                text: qsTr('Update with the PIN')
+                text: page.noHeirs ? qsTr('Cancel the inheritance') : qsTr('Update with the PIN')
                 enabled: !(page.bal && page.bal.busy)
                 onClicked: app.ehHeirUpdate(page.phase === 'unfinished' ? 'unfinished' : (page.st.updateReason || 'received'))
             }
@@ -397,7 +398,7 @@ Item {
                 onClicked: app.stack.push(Qt.resolvedUrl('EhHeirHowPage.qml'))
             }
             LinkLine {
-                visible: page.canCancel
+                visible: page.canCancel && !page.noHeirs
                 Layout.topMargin: -6
                 text: qsTr('Cancel the inheritance')
                 color: S.muted

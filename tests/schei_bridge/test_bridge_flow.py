@@ -1356,3 +1356,43 @@ def test_an_old_envelope_replaced_twice_is_still_counted(s):
     s.add_coin(250_000)
     old, new = _update(s)
     _safe(new, old)
+
+
+# ---- 22/12/2026: every heir removed, the envelope still at the keepers ----
+
+def _remove_all(s):
+    s.ok('heirDelete', 'Giulia')
+    s.ok('heirDelete', 'Marco')
+    s.ok('refresh')
+
+
+def test_all_heirs_removed_says_so_and_cancel_ends_it(s):
+    make_will(s)
+    delivery_ = s.state['delivery']
+    _remove_all(s)
+    assert (s.state['phase'], s.state['updateReason']) == ('needs_update', 'no_heirs')
+    assert s.state['delivery'] == delivery_            # the page says on which day it would leave
+    s.ok('cancelWill', True)
+    s.ok('refresh')
+    assert s.state['phase'] == 'none'
+
+
+def test_all_heirs_removed_then_new_ones_is_a_free_update(s):
+    make_will(s)
+    _remove_all(s)
+    s.ok('heirSave', '', 'Anna', addr(40), 100)
+    s.ok('refresh')
+    assert s.state['updateReason'] == 'changed'
+    n = len(s.network.broadcasts)
+    s.ok('review')
+    s.ok('confirm')
+    s.ok('refresh')
+    assert s.state['phase'] == 'active' and len(s.network.broadcasts) == n
+
+
+def test_all_heirs_removed_past_the_reminder_does_not_ask_to_renew(s):
+    make_will(s)
+    _remove_all(s)
+    s.clock.now = s.state['warnAt'] + DAY
+    s.ok('refresh')
+    assert (s.state['phase'], s.state['updateReason']) == ('needs_update', 'no_heirs')

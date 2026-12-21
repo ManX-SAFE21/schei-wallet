@@ -1577,6 +1577,10 @@ class QEBal(PluginQObject):
                 phase, s['updateReason'] = 'unfinished', 'unfinished'
             elif now >= delivery_:
                 phase = 'expired'
+            elif not rows:
+                # 22/12: every heir removed, but the keepers still hold the envelope: it cannot be
+                # updated nor renewed (no heirs), only cancelled or made again for other people
+                phase, s['updateReason'] = 'needs_update', 'no_heirs'
             elif now >= s['warnAt']:
                 phase = 'due'
             elif s['uncoveredSats'] > 0:
