@@ -1729,6 +1729,7 @@ ApplicationWindow
     property bool _ehHeirWant: false        // a question may still be asked in this opening
     property string _ehHeirSeen: ''         // the needs_update already shown (reason:sats)
     property var _ehHeirSheet: null         // the sheet open now
+    property bool ehHeirCancelNext: false   // when it closes, open "Cancel the inheritance"
     property bool _ehHeirWaiting: false     // a decision waits for the home to be free
     property bool _ehHeirAny: false         // an inheritance sheet was shown in this opening (the offer then waits)
     readonly property Item _ehOverlay: Overlay.overlay   // where the open popups are
@@ -1832,7 +1833,11 @@ ApplicationWindow
         var d = comp.createObject(app, props || {})
         _ehHeirSheet = d
         if (url.indexOf('EhDonate') < 0) _ehHeirAny = true
-        d.closed.connect(function() { if (app._ehHeirSheet === d) app._ehHeirSheet = null })
+        d.closed.connect(function() {
+            if (app._ehHeirSheet === d) app._ehHeirSheet = null
+            // 22/12: "Cancel the inheritance" pressed on the sheet just closed
+            if (app.ehHeirCancelNext) { app.ehHeirCancelNext = false; app._ehHeirOpenSheet('EhHeirCancelSheet.qml') }
+        })
         d.open()
         return d
     }

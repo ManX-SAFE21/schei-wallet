@@ -42,6 +42,8 @@ Popup {
         if (keepers === 'none' || keepers === 'invalid') return qsTr('No keeper has the envelope. Tap the logo to fix it.')
         if (phase === 'needs_update' && why === 'received')
             return qsTr('New money arrived: the inheritance does not cover it yet.<br>Tap the logo and press <b>Update with the PIN</b>. It costs nothing.')
+        if (phase === 'needs_update' && why === 'no_heirs')
+            return qsTr('You removed all the heirs, but <b>the keepers still have the old envelope</b>. Tap the logo to see what to do.')
         if (phase === 'needs_update') return qsTr('It must be put in order: for example the heirs changed, or a keeper no longer has the envelope. Tap the logo to fix it.')
         if (phase === 'due') return qsTr('It is time to renew it. Tap the logo to renew it.')
         if (phase === 'unfinished') return qsTr('It is not finished. Tap the logo to finish it.')

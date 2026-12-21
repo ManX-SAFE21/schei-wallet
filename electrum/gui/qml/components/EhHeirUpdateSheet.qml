@@ -11,12 +11,14 @@ import "controls/EhStyle.js" as S
 
 EhBottomSheet {
     id: root
-    property string reason: 'received'         // received | spent | changed | unfinished
+    property string reason: 'received'         // received | spent | changed | unfinished | no_heirs
     readonly property var bal: AppController.plugin('bal')
     readonly property var st: app.ehHeirState(bal)   // M1: only the wallet open
     property string error: ''
     property bool _mine: false
     readonly property int bigText: Math.round(18 * app.ehFs)
+    // 22/12: every heir removed: nothing to update, the old envelope is cancelled or made again
+    readonly property bool noHeirs: reason === 'no_heirs'
 
     dimOpacity: 0.32
     closable: !(bal && bal.busy && _mine)
@@ -39,7 +41,7 @@ EhBottomSheet {
 
     // owner 22/11: bigger, with a title; after a payment the risk said at once, in red
     EhTitle {
-        text: qsTr('Update the inheritance')
+        text: root.noHeirs ? qsTr('You removed all the heirs') : qsTr('Update the inheritance')
         fontSize: app.ehFsTitle
         Layout.bottomMargin: 0
     }
@@ -67,6 +69,7 @@ EhBottomSheet {
                 lineHeight: 1.15
                 color: S.ink
                 text: root.reason === 'received' ? qsTr('You received')
+                      : root.noHeirs ? qsTr('The keepers still have the envelope made before.')
                       : root.reason === 'unfinished' ? qsTr('The inheritance is not finished.')
                       : root.reason === 'changed' ? qsTr('The inheritance must be put in order: for example the heirs changed, or a keeper no longer has the envelope.')
                       : qsTr('You made a payment.')
@@ -83,8 +86,24 @@ EhBottomSheet {
             }
         }
     }
+    // 22/12: what happens if one does nothing, said at once
+    EhInfoBox {
+        visible: root.noHeirs
+        kind: 'danger'
+        showIcon: false
+        fontSize: app.ehFsStrong
+        text: qsTr('<b>If you do nothing, on %1 your money goes to the heirs you removed.</b>')
+                .arg(app.ehHeirDate(root.st.delivery || 0))
+    }
+    EhInfoBox {
+        visible: root.reason === 'changed'
+        kind: 'danger'
+        showIcon: false
+        fontSize: app.ehFsText
+        text: qsTr('Until you update, the old envelope still counts: a person you removed would still receive their share.')
+    }
     Label {
-        visible: root.reason !== 'spent'
+        visible: root.reason !== 'spent' && !root.noHeirs
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         textFormat: Text.StyledText
@@ -121,7 +140,48 @@ EhBottomSheet {
         text: root.error
     }
 
+    // the two ways out when there are no heirs
     EhStitchButton {
+        visible: root.noHeirs
+        kind: 'wine'
+        icon: 'eh_undo_white.svg'
+        text: qsTr('Cancel the inheritance')
+        enabled: !(root.bal && root.bal.busy)
+        onClicked: { app.ehHeirCancelNext = true; root.close() }
+    }
+    Label {
+        visible: root.noHeirs
+        Layout.fillWidth: true
+        Layout.topMargin: -6
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        font.family: BodyFont ? BodyFont : font.family
+        font.pixelSize: app.ehFsText
+        color: S.muted
+        text: qsTr('The old envelope is no longer valid. It costs like a payment.')
+    }
+    EhStitchButton {
+        visible: root.noHeirs
+        kind: 'paper'
+        icon: 'eh_pen_wine.svg'
+        text: qsTr('Choose new heirs')
+        enabled: !(root.bal && root.bal.busy)
+        onClicked: { root.close(); app.stack.push(Qt.resolvedUrl('EhHeirWhoPage.qml')) }
+    }
+    Label {
+        visible: root.noHeirs
+        Layout.fillWidth: true
+        Layout.topMargin: -6
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        font.family: BodyFont ? BodyFont : font.family
+        font.pixelSize: app.ehFsText
+        color: S.muted
+        text: qsTr('The new envelope takes the place of the old one. It costs nothing.')
+    }
+
+    EhStitchButton {
+        visible: !root.noHeirs
         kind: 'wine'
         icon: 'eh_lock_white.svg'
         endIcon: 'next'
@@ -135,6 +195,7 @@ EhBottomSheet {
         })
     }
     EhInfoBox {
+        visible: !root.noHeirs
         kind: 'tip'
         // each free update dates the envelope one day earlier (an unfinished one keeps its date);
         // owner 18/11: after a payment that spent the envelope's coins the old envelope is already

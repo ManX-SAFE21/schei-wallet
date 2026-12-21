@@ -1220,3 +1220,179 @@ def test_old_cancellation_label_still_means_unfinished(s, monkeypatch):
     s.wallet.set_label(txid, wv.OLD_INVALIDATION_LABELS[0])
     s.ok('refresh')
     assert s.state['phase'] == 'unfinished'
+
+
+# ---- 22/12/2026: an old envelope must not replace the new one (an heir removed) ----
+
+def _envelopes(s, before=()):
+    """{txid: (fee, vsize, rate, locktime)} of the copies held by the keepers, not in ``before``."""
+    out = {}
+    for held in s.keepers.held.values():
+        for txid, raw in held.items():
+            if txid not in before:
+                tx = Transaction(raw)
+                ins = 0
+                for i in tx.inputs():
+                    parent = s.wallet.db.get_transaction(i.prevout.txid.hex())
+                    ins += parent.outputs()[i.prevout.out_idx].value
+                fee = ins - tx.output_value()
+                out[txid] = (fee, tx.estimated_size(), fee / tx.estimated_size(), tx.locktime)
+    return out
+
+
+def _update(s):
+    before = _envelopes(s)
+    s.ok('update')
+    s.ok('refresh')
+    assert s.state['phase'] == 'active', s.state
+    return before, _envelopes(s, before)
+
+
+def _safe(new, old):
+    """No old envelope pays more in total AND by size (what a node wants for a replacement)."""
+    for fee, size, rate, _lt in new.values():
+        for old_fee, old_size, old_rate, _olt in old.values():
+            # a signature can be a few bytes shorter: half a sat/vB is the margin asked
+            assert old_fee < fee + old_size * 0.1 or old_rate + 0.4 < rate, (new, old)
+
+
+def _remove_giulia(s):
+    s.ok('heirDelete', 'Giulia')
+    s.ok('heirSave', 'Marco', 'Marco', MARCO, 100)
+
+
+def test_heir_removed_pays_one_more(s):
+    make_will(s)
+    _remove_giulia(s)
+    old, new = _update(s)
+    assert len(new) == 2
+    assert all(50 <= r[2] < 50.9 for r in old.values()), old
+    assert all(51 <= r[2] < 52 for r in new.values()), new
+    assert min(o[3] for o in old.values()) - max(n[3] for n in new.values()) == DAY
+    _safe(new, old)
+    # the setting of the owner is untouched and the will reads coherent
+    assert int(float(s.controller().will_settings['baltx_fees'])) == 50
+
+
+def test_two_heirs_removed_one_at_a_time_climb(s):
+    make_will(s)
+    s.ok('heirSave', 'Marco', 'Marco', MARCO, 40)
+    s.ok('heirSave', '', 'Anna', addr(40), 20)
+    _update(s)
+    s.ok('heirDelete', 'Anna')
+    s.ok('heirSave', 'Marco', 'Marco', MARCO, 60)
+    old, new = _update(s)
+    assert all(51 <= r[2] < 52 for r in new.values()), new
+    _safe(new, old)
+    _remove_giulia(s)
+    old, new = _update(s)
+    assert all(52 <= r[2] < 53 for r in new.values()), new
+    _safe(new, old)
+
+
+def test_money_received_never_raises_the_fee(s):
+    make_will(s)
+    for value in (250_000, 120_000, 90_000):
+        s.add_coin(value)
+        old, new = _update(s)
+        assert all(50 <= r[2] < 50.9 for r in new.values()), new
+        _safe(new, old)
+
+
+def test_money_received_after_an_heir_removed_goes_back_to_50(s):
+    make_will(s)
+    _remove_giulia(s)
+    _update(s)
+    s.add_coin(250_000)
+    old, new = _update(s)
+    assert all(50 <= r[2] < 50.9 for r in new.values()), new
+    _safe(new, old)
+
+
+def test_payment_after_an_heir_removed_goes_back_to_50(s):
+    make_will(s)
+    _remove_giulia(s)
+    _update(s)
+    s.pay(100_000)
+    s.ok('refresh')
+    _old, new = _update(s)            # the coins of the old ones are spent: they are void
+    assert all(50 <= r[2] < 50.9 for r in new.values()), new
+
+
+def test_address_or_share_changed_or_heir_added_keeps_50(s):
+    make_will(s)
+    s.ok('heirSave', 'Giulia', 'Giulia', addr(41), 40)
+    old, new = _update(s)
+    assert all(50 <= r[2] < 50.9 for r in new.values()), new
+    s.ok('heirSave', 'Marco', 'Marco', MARCO, 50)
+    s.ok('heirSave', '', 'Anna', addr(40), 10)
+    old, new = _update(s)
+    assert all(50 <= r[2] < 50.9 for r in new.values()), new
+    _safe(new, old)
+
+
+def test_envelope_with_the_extra_is_kept_when_nothing_changes(s):
+    """A second prepare gives the same envelope: nothing to sign or send again."""
+    make_will(s)
+    _remove_giulia(s)
+    _update(s)
+    before = _envelopes(s)
+    s.ok('review')
+    s.ok('confirm')
+    assert _envelopes(s, before) == {}
+
+
+def test_an_old_envelope_replaced_twice_is_still_counted(s):
+    """Many heirs, then one, then a small coin: the FIRST envelope is still the one to beat."""
+    make_will(s)
+    s.ok('heirSave', 'Marco', 'Marco', MARCO, 30)
+    for i in range(3):
+        s.ok('heirSave', '', 'P%d' % i, addr(50 + i), 10)
+    _update(s)
+    for i in range(3):
+        s.ok('heirDelete', 'P%d' % i)
+    _remove_giulia(s)
+    _update(s)
+    s.add_coin(250_000)
+    old, new = _update(s)
+    _safe(new, old)
+
+
+# ---- 22/12/2026: every heir removed, the envelope still at the keepers ----
+
+def _remove_all(s):
+    s.ok('heirDelete', 'Giulia')
+    s.ok('heirDelete', 'Marco')
+    s.ok('refresh')
+
+
+def test_all_heirs_removed_says_so_and_cancel_ends_it(s):
+    make_will(s)
+    delivery_ = s.state['delivery']
+    _remove_all(s)
+    assert (s.state['phase'], s.state['updateReason']) == ('needs_update', 'no_heirs')
+    assert s.state['delivery'] == delivery_            # the page says on which day it would leave
+    s.ok('cancelWill', True)
+    s.ok('refresh')
+    assert s.state['phase'] == 'none'
+
+
+def test_all_heirs_removed_then_new_ones_is_a_free_update(s):
+    make_will(s)
+    _remove_all(s)
+    s.ok('heirSave', '', 'Anna', addr(40), 100)
+    s.ok('refresh')
+    assert s.state['updateReason'] == 'changed'
+    n = len(s.network.broadcasts)
+    s.ok('review')
+    s.ok('confirm')
+    s.ok('refresh')
+    assert s.state['phase'] == 'active' and len(s.network.broadcasts) == n
+
+
+def test_all_heirs_removed_past_the_reminder_does_not_ask_to_renew(s):
+    make_will(s)
+    _remove_all(s)
+    s.clock.now = s.state['warnAt'] + DAY
+    s.ok('refresh')
+    assert (s.state['phase'], s.state['updateReason']) == ('needs_update', 'no_heirs')

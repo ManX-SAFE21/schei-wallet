@@ -181,6 +181,13 @@ Item {
                 }
             }
 
+            // 22/12: every heir removed with an envelope still at the keepers
+            EhInfoBox {
+                visible: page.heirs.length === 0 && page.st.updateReason === 'no_heirs'
+                kind: 'danger'
+                text: qsTr('The keepers still have the old envelope: add a person, or cancel the inheritance.')
+            }
+
             // owner Q7: with 5 heirs it stays in view, off, «(già 5)»
             EhStitchButton {
                 readonly property bool full: page.heirs.length >= page.maxHeirs
