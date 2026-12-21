@@ -68,6 +68,12 @@ INVALIDATION_FEE_ETA_BLOCKS = 2
 # again at most once a day, so a Check stays quick and the servers do not
 # answer 429. A will with one delivery: at every Check (period 0).
 REVERIFY_SECONDS_MULTI = 24 * 60 * 60
+# 22/12/2026: when an older will could replace the new one (Will.extra_fee_needed).
+# MIN_RELAY_STEP: the sat/vB a replacement must add in total (Bitcoin Core's default
+# since 29.1). EXTRA_FEE_MARGIN: how far, in sat/vB, the new rate stays above the old
+# one; a signature a byte shorter moves the rate by about 0.1-0.3.
+MIN_RELAY_STEP = 0.1
+EXTRA_FEE_MARGIN = 0.5
 _logger = get_logger(__name__)
 
 
@@ -1024,6 +1030,61 @@ class Will:
             if w.get_status("VALID") and will_state.is_partially_signed(w):
                 refs[wid] = w
         return refs
+
+    @staticmethod
+    def _paid_fee(tx, wallet):
+        """The miner fee of ``tx`` in sats, or ``None`` when it is not known.
+
+        A signed transaction read back from the wallet file has no input
+        amounts: they are taken from the wallet's own transactions.
+        """
+        total = 0
+        for txin in tx.inputs():
+            value = txin.value_sats()
+            if value is None:
+                parent = wallet.db.get_transaction(txin.prevout.txid.hex()) if wallet else None
+                if parent is None:
+                    return None
+                value = parent.outputs()[txin.prevout.out_idx].value
+            total += value
+        return total - tx.output_value()
+
+    @staticmethod
+    def extra_fee_needed(txs, will, wallet, tx_fees):
+        """The sat/vB to add to ``tx_fees`` so no older will can replace ``txs``.
+
+        The will-executors keep every copy they received. A new will is dated
+        one day before the old one, but when it is still unconfirmed on the
+        old one's date the old copy is broadcast too, and the nodes keep the
+        one that pays more: BIP125 wants a higher total fee AND a higher rate.
+        Same rate, so the old one won whenever it was bigger (an heir was
+        removed since) and its signatures happened to be a byte shorter: the
+        removed heir was paid (seen on regtest, Bitcoin Core 32.1).
+
+        Only the old wills of other heirs matter (with the same heirs either
+        copy is right) that share a coin and pay more in total. New coins make
+        the new will pay more, spent coins void the old one: no extra there.
+        """
+        in_force = Will.in_force_items(will, wallet, Will.wallet_synced(wallet))
+        olds = Will.anticipation_references(will, in_force).values()
+        needed = 0
+        for tx in txs.values():
+            coins = {i.prevout.to_str() for i in tx.inputs()}
+            for old in olds:
+                if not any(i.prevout.to_str() in coins for i in old.tx.inputs()):
+                    continue
+                if Util.cmp_heirs_by_values(
+                    old.heirs, tx.heirs, [0, 1], exclude_willexecutors=True
+                ):
+                    continue
+                size = Util.real_tx_size(old.tx, wallet)
+                old_fee = Will._paid_fee(old.tx, wallet)
+                if old_fee is None:
+                    old_fee = size * float(old.tx_fees or 0)
+                if old_fee <= tx.get_fee() + size * MIN_RELAY_STEP:
+                    continue
+                needed = max(needed, math.ceil(old_fee / size + EXTRA_FEE_MARGIN - tx_fees))
+        return needed
 
     @staticmethod
     def _shares_coins(a, b):
