@@ -274,9 +274,13 @@ Item {
                 Head { text: qsTr('Good to know') }
                 Txt { Layout.fillWidth: true; text: qsTr('The crucible, in Bitcoin, is called <b>blockchain transaction</b>. Each gold coin is called <b>UTXO</b>.') }
                 EhDotLine {}
-                Txt { Layout.fillWidth: true; text: qsTr('The melted coins disappear for ever: <b>they cannot be spent twice</b>.') }
-                EhDotLine {}
-                Txt { Layout.fillWidth: true; text: qsTr('The change arrives on one of your <b>change addresses</b>: you find it in "Addresses", in the group "Change".') }
+                // owner 22/12: BASE has no page of the addresses
+                Txt {
+                    Layout.fillWidth: true
+                    text: app.ehLevelNum() > 0
+                          ? qsTr('The change arrives on one of your <b>change addresses</b>: you find it in Receive, «Your addresses», in the group «Change».')
+                          : qsTr('The change comes back to your wallet by itself: you have nothing to do.')
+                }
             }
         }
     }
