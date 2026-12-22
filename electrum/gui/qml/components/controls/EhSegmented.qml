@@ -35,14 +35,14 @@ Item {
         anchors.fill: parent
         radius: 18
         color: S.sand
-        Rectangle {   // a little depth at the top edge
-            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-            anchors.margins: 1
-            height: 6
-            radius: 17
+        // a little depth at the top edge;
+        // as big as what it darkens (owner 22/12): a low strip cannot follow the round ends, its corners stuck out
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.08) }
-                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0) }
+                GradientStop { position: 0.12; color: Qt.rgba(0, 0, 0, 0) }
             }
         }
     }

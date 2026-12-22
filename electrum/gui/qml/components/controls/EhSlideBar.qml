@@ -94,17 +94,15 @@ Item {
         }
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.14)
-        // recessed: dark at the top edge
+        // recessed: dark at the top edge;
+        // as big as what it darkens (owner 22/12): a low strip cannot follow the round ends, its corners stuck out
         Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
+            anchors.fill: parent
             anchors.margins: 1
-            height: 10
-            radius: 21
+            radius: parent.radius - 1
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.55) }
-                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0) }
+                GradientStop { position: Math.min(1, 10 / Math.max(1, slot.h)); color: Qt.rgba(0, 0, 0, 0) }
             }
         }
     }

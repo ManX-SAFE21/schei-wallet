@@ -35,15 +35,14 @@ Switch {
             radius: 17
             color: root.checked ? root.onColor : root.offColor
             Behavior on color { enabled: !app.ehOption('no_anim'); ColorAnimation { duration: 150 } }
-            // a little depth: darker at the top edge
+            // a little depth: darker at the top edge;
+            // as big as what it darkens (owner 22/12): a low strip cannot follow the round ends, its corners stuck out
             Rectangle {
-                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                anchors.margins: 1
-                height: 8
-                radius: 16
+                anchors.fill: parent
+                radius: parent.radius
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.18) }
-                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0) }
+                    GradientStop { position: 0.26; color: Qt.rgba(0, 0, 0, 0) }
                 }
             }
         }
