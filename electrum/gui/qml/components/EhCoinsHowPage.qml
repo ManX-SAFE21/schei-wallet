@@ -1,9 +1,7 @@
-// Easy Heirs (schȅi): "Come funzionano le monete d'oro digitale (bitcoin)".
-// Euro coins (fixed value) vs gold coins (variable value), then a 12 s loop:
-// two gold coins go into the crucible (= the transaction), it melts them, and
-// at the same time come out the coin for who receives, the change for you and
-// the gold dust tip for the miner. Positions follow the approved mockup
-// (anteprima\pepite.html), as fractions of the scene.
+// Easy Heirs (schȅi): "How do bitcoin coins work?" (owner 22/12: thought again, clearer).
+// Four boxes, one subject each: euro coins vs gold coins; an example in three steps (the coins go into
+// the crucible, melt, new ones come out), which go on by themselves and can be tapped; the sums; the
+// real names. Approved mockup: anteprima/crogiuolo-nuovo.html (scene 335 px wide).
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -12,28 +10,61 @@ import QtQuick.Controls.Material
 import "controls"
 import "controls/EhStyle.js" as S
 
-// "Bottega" (WP5): only the frame and the texts changed; the scene (times, positions,
-// drawings) is the same.
 Item {
     id: page
     property bool ehHideHeader: true
     Material.theme: Material.Light
     Material.foreground: S.ink
 
-    readonly property color tagBg: Qt.rgba(1, 0.992, 0.965, 0.9)    // S.paper, a little see-through
-
     Rectangle { anchors.fill: parent; color: S.parch }
 
-    // piecewise linear value at time t (0..1): pts = [[t0, v0], [t1, v1], ...]
-    function k(t, pts) {
-        if (t <= pts[0][0]) return pts[0][1]
-        for (var i = 1; i < pts.length; i++) {
-            if (t <= pts[i][0]) {
-                var a = pts[i - 1], b = pts[i]
-                return a[1] + (b[1] - a[1]) * (t - a[0]) / Math.max(0.0001, b[0] - a[0])
-            }
+    function clamp(x) { return Math.max(0, Math.min(1, x)) }
+    function ease(x) { x = clamp(x); return x * x * (3 - 2 * x) }
+
+    component Txt: Label {
+        wrapMode: Text.WordWrap
+        textFormat: Text.StyledText
+        font.family: BodyFont ? BodyFont : font.family
+        font.pixelSize: app.ehFsText
+        color: S.ink
+    }
+    // the title of a box, inside it
+    component Head: Txt {
+        Layout.fillWidth: true
+        color: S.olive
+        font.bold: true
+        font.letterSpacing: 0.5
+        font.capitalization: Font.AllUppercase
+    }
+    component Kind: ColumnLayout {
+        id: kind
+        property string name
+        property string says
+        default property alias pic: holder.data
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.alignment: Qt.AlignTop
+        spacing: 2
+        Item { id: holder; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 46; Layout.preferredHeight: 46 }
+        Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; font.bold: true; text: kind.name }
+        Txt { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: kind.says }
+    }
+    component Sum: RowLayout {
+        id: sum
+        property string key
+        property string value
+        property bool total: false
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.max(33, implicitHeight)
+        spacing: 10
+        Txt { Layout.fillWidth: true; text: sum.key; font.bold: sum.total; color: sum.total ? S.olive : S.ink }
+        Label {
+            text: sum.value
+            color: sum.total ? S.olive : S.wineDark
+            font.family: SerifFont ? SerifFont : font.family
+            font.weight: Font.ExtraBold
+            font.pixelSize: app.ehFsStrong * 1.12
         }
-        return pts[pts.length - 1][1]
     }
 
     EhBackBar {
@@ -56,228 +87,189 @@ Item {
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
             EhTitle {
                 Layout.topMargin: -6
-                text: qsTr('How do the gold coins of digital gold (bitcoin) work?')
+                text: qsTr('How do bitcoin coins work?')
             }
 
-            // euro coins vs gold coins
             EhSheet {
                 topPadding: 12
-                bottomPadding: 14
-                spacing: 10
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 10
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            spacing: 2
-                            EhCoin { Layout.alignment: Qt.AlignHCenter; c: 200; Layout.preferredWidth: 36; Layout.preferredHeight: 36 }
-                            Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.pixelSize: app.ehFsText
-                                    font.family: BodyFont ? BodyFont : font.family; color: S.ink
-                                    textFormat: Text.StyledText; text: '<b>' + qsTr('Euro') + '</b><br>' + qsTr('fixed value, written on it') }
-                        }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            spacing: 2
-                            Image { Layout.alignment: Qt.AlignHCenter; source: Qt.resolvedUrl('../../icons/eh_goldcoin.svg'); sourceSize.width: 44; sourceSize.height: 44 }
-                            Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.pixelSize: app.ehFsText
-                                    font.family: BodyFont ? BodyFont : font.family; color: S.ink
-                                    textFormat: Text.StyledText; text: '<b>' + qsTr('Digital gold (bitcoin)') + '</b><br>' + qsTr('variable value: what is inside') }
-                        }
+                bottomPadding: 12
+                spacing: 8
+                Head { text: qsTr('Two kinds of coins') }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Kind {
+                        name: qsTr('Euro')
+                        says: qsTr('worth the figure written on it')
+                        EhCoin { anchors.centerIn: parent; c: 200; width: 38; height: 38 }
                     }
-                    EhDotLine {}
-                    Label {
-                        Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        textFormat: Text.StyledText
-                        font.family: BodyFont ? BodyFont : font.family
-                        font.pixelSize: app.ehFsText
-                        lineHeight: 1.1
-                        color: S.ink
-                        text: qsTr('Euro coins have their value printed on them (1 €, 2 €, 50 c) and do not change. Digital gold coins do not: each one is worth what is inside, every time a different amount, and they can be <b>melted</b> to make smaller ones or joined into a bigger one.')
+                    Kind {
+                        name: qsTr('Digital gold (bitcoin)')
+                        says: qsTr('worth the gold inside it')
+                        Image { anchors.centerIn: parent; source: Qt.resolvedUrl('../../icons/eh_goldcoin.svg'); sourceSize.width: 46; sourceSize.height: 46 }
                     }
+                }
+                EhDotLine {}
+                Txt {
+                    Layout.fillWidth: true
+                    color: S.muted
+                    text: qsTr('Gold coins can be <b>melted</b>: to make smaller ones, or a bigger one.')
+                }
             }
 
-            // ---------------- the crucible scene ----------------
-            Rectangle {
-                id: scene
-                Layout.fillWidth: true
-                Layout.preferredHeight: 400      // 330 -> 400: room for the 16 px step captions (positions unchanged)
-                radius: 18
-                clip: true
-                color: S.paper
-                border.width: 1.5
-                border.color: S.edge
-                readonly property real sx: width / 293      // mockup scene was 293 px wide
-                property real t: 0
-                // T12: slower (20 s a round instead of 12) and a tap on the crucible
-                // jumps to the next step (1 -> 2 -> 3 -> 1) for whoever wants to go faster
-                readonly property real roundMs: 20000
-                readonly property var stepStarts: [0.0, 0.32, 0.62]
-                Timer {
-                    interval: 40; repeat: true; running: page.visible
-                    onTriggered: scene.t = (scene.t + interval / scene.roundMs) % 1
-                }
-                function nextStep() {
-                    for (var i = 0; i < stepStarts.length; i++)
-                        if (stepStarts[i] > scene.t + 0.005) { scene.t = stepStarts[i]; return }
-                    scene.t = 0
-                }
-                readonly property real heat: page.k(t, [[0.30, 0], [0.40, 1], [0.62, 1], [0.72, 0]])
-
-                // you, who receives, the miner
-                Column {
-                    x: 8; y: 118
-                    width: 70
-                    Image { anchors.horizontalCenter: parent.horizontalCenter; source: Qt.resolvedUrl('../../icons/eh_rx_olive.svg'); sourceSize.width: 36; sourceSize.height: 36 }
-                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr('you'); font.family: BodyFont ? BodyFont : font.family; font.pixelSize: app.ehFsText; font.bold: true; color: S.wineDark }
-                }
-                Column {
-                    x: scene.width - 82; y: 118
-                    width: 76
-                    Image { anchors.horizontalCenter: parent.horizontalCenter; source: Qt.resolvedUrl('../../icons/eh_home_wine.svg'); sourceSize.width: 32; sourceSize.height: 32 }
-                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr('who receives'); font.family: BodyFont ? BodyFont : font.family; font.pixelSize: app.ehFsText; font.bold: true; color: S.wineDark }
-                }
-                Column {
-                    x: scene.width - 82; y: 40
-                    width: 70
-                    Image { anchors.horizontalCenter: parent.horizontalCenter; source: Qt.resolvedUrl('../../icons/eh_pick.svg'); sourceSize.width: 28; sourceSize.height: 28 }
-                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr('miner'); font.family: BodyFont ? BodyFont : font.family; font.pixelSize: app.ehFsText; font.bold: true; color: S.waitInk }
+            EhSheet {
+                topPadding: 12
+                bottomPadding: 12
+                spacing: 8
+                Head { text: qsTr('An example: you send € 150') }
+                EhSegmented {
+                    look: 'level'
+                    Layout.preferredHeight: 50
+                    model: [ '1 · ' + qsTr('They go in'), '2 · ' + qsTr('They melt'), '3 · ' + qsTr('They come out') ]
+                    currentIndex: scene.step
+                    onActivated: (i) => scene.go(i)
                 }
 
-                // crucible: flames behind, pot, glow in front
+                // ---------------- the crucible scene ----------------
                 Item {
-                    id: cru
-                    width: 120; height: 110
-                    x: (scene.width - width) / 2
-                    y: 58
-                    Image {
-                        anchors.fill: parent
-                        source: Qt.resolvedUrl('../../icons/eh_crucible_fire.svg')
-                        sourceSize.width: 240; sourceSize.height: 220
-                        opacity: scene.heat
-                        transformOrigin: Item.Bottom
-                        // flicker while hot
-                        scale: 1 + 0.06 * Math.sin(scene.t * 2 * Math.PI * 30)
+                    id: scene
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 218
+                    readonly property real sx: width / 335
+                    // where the coins go in and come out
+                    readonly property real mx: 167.5
+                    readonly property real my: 84
+                    readonly property bool still: !!app.ehOption('no_anim')
+                    property int step: 0
+                    property real run: 0            // 0..1 inside the step
+                    // no animations: one still picture for each step, changed only with a tap
+                    readonly property real u: still ? [0.1, 0.6, 0.95][step] : run
+                    readonly property real heat: step === 1 ? page.clamp(u / 0.2) : step === 2 ? 1 - page.clamp(u / 0.4) : 0
+                    function go(i) { step = i; run = 0 }
+                    Timer {
+                        interval: 40; repeat: true; running: page.visible && !scene.still
+                        onTriggered: {
+                            var n = scene.run + interval / 6500
+                            if (n < 1) scene.run = n
+                            else scene.go((scene.step + 1) % 3)
+                        }
                     }
-                    Image { anchors.fill: parent; source: Qt.resolvedUrl('../../icons/eh_crucible.svg'); sourceSize.width: 240; sourceSize.height: 220 }
-                    Image { anchors.fill: parent; source: Qt.resolvedUrl('../../icons/eh_crucible_glow.svg'); sourceSize.width: 240; sourceSize.height: 220; opacity: scene.heat }
-                    MouseArea { anchors.fill: parent; anchors.margins: -16; onClicked: scene.nextStep() }
-                }
-                Rectangle {
-                    x: (scene.width - width) / 2
-                    y: 172
-                    width: Math.min(ctagL.implicitWidth, scene.width - 56) + 16
-                    height: ctagL.height + 6
-                    radius: 8
-                    color: page.tagBg
-                    border.width: 1
-                    border.color: S.edge
-                    Label { id: ctagL; anchors.centerIn: parent; textFormat: Text.StyledText; font.family: BodyFont ? BodyFont : font.family; font.pixelSize: app.ehFsText; font.bold: true; color: S.wineDark
-                            width: Math.min(implicitWidth, scene.width - 56); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
-                            text: qsTr('the <b>crucible</b> = the transaction on the blockchain') }
-                }
 
-                // one moving gold coin with its value and UTXO
-                component Moving: Item {
-                    id: mv
-                    property real size: 40
-                    property string value
-                    property string utxo
-                    property var px     // [[t, x], ...] mockup px
-                    property var py
-                    property var op
-                    property var sc: [[0, 1]]
-                    z: 3
-                    width: size; height: size
-                    x: page.k(scene.t, px) * scene.sx
-                    y: page.k(scene.t, py)
-                    opacity: page.k(scene.t, op)
-                    scale: page.k(scene.t, sc)
-                    Image { anchors.fill: parent; source: Qt.resolvedUrl('../../icons/eh_goldcoin.svg'); sourceSize.width: 120; sourceSize.height: 120 }
-                    Rectangle {
-                        visible: mv.value !== ''
+                    component Who: Column {
+                        property alias pic: whoPic.source
+                        property alias name: whoName.text
+                        property real size: 36
+                        width: 84
+                        spacing: 1
+                        Image { id: whoPic; anchors.horizontalCenter: parent.horizontalCenter; sourceSize.width: parent.size; sourceSize.height: parent.size }
+                        Txt { id: whoName; width: parent.width; horizontalAlignment: Text.AlignHCenter; font.bold: true; color: S.wineDark }
+                    }
+                    Who { x: 0; y: 150; name: qsTr('you'); pic: Qt.resolvedUrl('../../icons/eh_rx_olive.svg') }
+                    Who { x: scene.width - width; y: 0; width: 108; name: qsTr('who receives'); size: 32; pic: Qt.resolvedUrl('../../icons/eh_home_wine.svg') }
+                    Who { x: scene.width - width; y: 150; name: qsTr('miner'); size: 38; pic: Qt.resolvedUrl('../../icons/eh_pick.svg') }
+
+                    // crucible: flames behind, pot, glow in front
+                    Item {
+                        width: 135; height: 124
+                        x: (scene.width - width) / 2
+                        y: 62
+                        Image {
+                            anchors.fill: parent
+                            source: Qt.resolvedUrl('../../icons/eh_crucible_fire.svg')
+                            sourceSize.width: 270; sourceSize.height: 248
+                            opacity: scene.heat
+                            transformOrigin: Item.Bottom
+                            scale: 1 + 0.05 * Math.sin(scene.u * 100)      // flicker while hot
+                        }
+                        Image { anchors.fill: parent; source: Qt.resolvedUrl('../../icons/eh_crucible.svg'); sourceSize.width: 270; sourceSize.height: 248 }
+                        Image { anchors.fill: parent; source: Qt.resolvedUrl('../../icons/eh_crucible_glow.svg'); sourceSize.width: 270; sourceSize.height: 248; opacity: scene.heat }
+                    }
+                    Txt {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.top
-                        anchors.bottomMargin: -4
-                        width: tagCol.implicitWidth + 10
-                        height: tagCol.implicitHeight + 4
-                        radius: 8
-                        color: page.tagBg
-                        Column {
-                            id: tagCol
-                            anchors.centerIn: parent
-                            Label { anchors.horizontalCenter: parent.horizontalCenter; text: mv.value; font.family: BodyFont ? BodyFont : font.family; font.pixelSize: 11; font.bold: true; color: S.wineDark }
-                            Label { anchors.horizontalCenter: parent.horizontalCenter; text: 'UTXO ' + mv.utxo; font.family: FixedFont; font.pixelSize: 9; font.bold: true; color: S.waitInk }
-                        }
+                        y: 192
+                        font.bold: true
+                        color: S.muted
+                        text: qsTr('crucible')
                     }
-                }
-                Moving { size: 46; value: '€ 120'; utxo: 'a3f9…:0'
-                         px: [[0, 14], [0.08, 14], [0.28, 142]]; py: [[0, 62], [0.08, 62], [0.28, 66]]
-                         op: [[0, 1], [0.28, 1], [0.32, 0]] }
-                Moving { size: 34; value: '€ 50'; utxo: '7bd0…:1'
-                         px: [[0, 74], [0.12, 74], [0.32, 150]]; py: [[0, 36], [0.12, 36], [0.32, 66]]
-                         op: [[0, 1], [0.32, 1], [0.36, 0]] }
-                Moving { size: 48; value: '€ 150'; utxo: 'e7c2…:0'
-                         px: [[0.62, 146], [0.68, 146], [0.88, 248]]; py: [[0.62, 66], [0.68, 66], [0.88, 126]]
-                         op: [[0.62, 0], [0.68, 1]]; sc: [[0.62, 0.4], [0.68, 1]] }
-                Moving { size: 32; value: '€ 19,90'; utxo: 'e7c2…:1'
-                         px: [[0.64, 150], [0.70, 150], [0.90, 26]]; py: [[0.64, 70], [0.70, 70], [0.90, 84]]
-                         op: [[0.64, 0], [0.70, 1]]; sc: [[0.64, 0.3], [0.70, 0.85]] }
-                // gold dust: the miner's tip, together with the two new coins
-                Moving { size: 14
-                         px: [[0.62, 160], [0.86, 262]]; py: [[0.62, 60], [0.86, 52]]
-                         op: [[0.62, 0], [0.68, 1], [0.86, 1], [0.92, 0]] }
 
-                // captions, one per step
-                Repeater {
-                    model: [
-                        { 'a': 0.0, 'b': 0.30, 'txt': qsTr('<b>1.</b> You have to send <b>€ 150</b>: no coin is enough on its own, so I take two, of 120 € and 50 €.') },
-                        { 'a': 0.32, 'b': 0.60, 'txt': qsTr('<b>2.</b> The <b>transaction</b> is the crucible: it melts the coins. The miner seals it in the register (the block).') },
-                        { 'a': 0.62, 'b': 0.98, 'txt': qsTr('<b>3.</b> Together come out: <b>€ 150</b> to who receives, the <b>change € 19.90</b> to you (UTXO e7c2…:0 and :1), and <b>the tip to the miner</b>: a few grains of gold that he collects together with those of many other payments.') }
-                    ]
-                    Rectangle {
-                        required property var modelData
-                        x: 10
-                        width: scene.width - 20
-                        y: scene.height - height - 8
-                        height: capL.implicitHeight + 16
-                        radius: 12
-                        color: page.tagBg
-                        opacity: page.k(scene.t, [[modelData.a, 0], [modelData.a + 0.02, 1], [modelData.b, 1], [modelData.b + 0.02, 0]])
-                        Label {
-                            id: capL
-                            x: 8; y: 8
-                            width: parent.width - 16
-                            wrapMode: Text.WordWrap
-                            horizontalAlignment: Text.AlignHCenter
-                            textFormat: Text.StyledText
-                            font.family: BodyFont ? BodyFont : font.family
-                            font.pixelSize: app.ehFsText
-                            color: S.ink
-                            text: modelData.txt
+                    // a gold coin with its value under it. (ax, ay) -> (bx, by): its centre, in mockup px
+                    component Moving: Item {
+                        id: mv
+                        property real size: 40
+                        property string value
+                        property int at: 0           // the step it belongs to
+                        property real ax; property real ay
+                        property real bx; property real by
+                        property real from           // when it leaves, inside the step
+                        readonly property real p: page.ease((scene.u - from) / 0.3)
+                        width: size; height: size
+                        visible: scene.step === at && opacity > 0
+                        x: (ax + (bx - ax) * p) * scene.sx - size / 2
+                        y: ay + (by - ay) * p - Math.sin(Math.PI * p) * 26 - size / 2
+                        Image { anchors.fill: parent; source: Qt.resolvedUrl('../../icons/eh_goldcoin.svg'); sourceSize.width: 120; sourceSize.height: 120 }
+                        Txt {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.top: parent.bottom
+                            wrapMode: Text.NoWrap
+                            font.bold: true
+                            color: S.wineDark
+                            text: mv.value
                         }
                     }
+                    // going in: they fade into the melted gold
+                    component GoesIn: Moving { at: 0; bx: scene.mx; by: scene.my; opacity: 1 - page.clamp((p - 0.85) / 0.15) }
+                    // coming out: they grow out of it
+                    component ComesOut: Moving { at: 2; ax: scene.mx; ay: scene.my; opacity: page.clamp(p * 6); scale: 0.5 + 0.5 * p }
+                    GoesIn { size: 48; value: '€ 120'; ax: 30; ay: 76; from: 0.62 }
+                    GoesIn { size: 38; value: '€ 50'; ax: 86; ay: 79; from: 0.3 }   // the nearest goes first: they never cross
+                    ComesOut { size: 52; value: '€ 150'; bx: 281; by: 84; from: 0 }
+                    ComesOut { size: 32; value: qsTr('€ 19.90'); bx: 42; by: 98; from: 0.12 }
+                    ComesOut { size: 15; value: qsTr('€ 0.10'); bx: 237; by: 145; from: 0.24 }
+                }
+
+                EhDotLine {}
+                // the three texts one over the other: the box never changes height
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.max(c1.implicitHeight, c2.implicitHeight, c3.implicitHeight) + 4
+                    component Cap: Txt {
+                        property int at
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: app.ehFsStrong
+                        opacity: scene.step === at ? 1 : 0
+                    }
+                    Cap { id: c1; at: 0; text: qsTr('No coin is enough on its own: I take two, of <b>€ 120</b> and <b>€ 50</b>.') }
+                    Cap { id: c2; at: 1; text: qsTr('The crucible melts them together. The <b>miner</b> writes everything in the register.') }
+                    Cap { id: c3; at: 2; text: qsTr('New coins come out: <b>€ 150</b> to who receives, the <b>change</b> to you and the <b>tip</b> to the miner.') }
                 }
             }
 
-            EhInfoBox {
-                kind: "warn"
-                text: qsTr('<b>What is the crucible?</b> In Bitcoin it is called <b>transaction</b>. It takes some gold coins (the UTXOs you spend), melts them and mints new coins: one for who receives and one with the change for you. The old coins disappear for ever: they cannot be spent twice.')
+            EhSheet {
+                topPadding: 12
+                bottomPadding: 8
+                Head { text: qsTr('The sums are right') }
+                Sum { total: true; key: qsTr('They go in') + ' (120 + 50)'; value: qsTr('€ 170.00') }
+                EhDotLine {}
+                Sum { key: qsTr('To who receives'); value: qsTr('€ 150.00') }
+                Sum { key: qsTr('Change, back to you'); value: qsTr('€ 19.90') }
+                Sum { key: qsTr('Tip to the miner'); value: qsTr('€ 0.10') }
+                EhDotLine {}
+                Sum { total: true; key: qsTr('They come out'); value: qsTr('€ 170.00') }
             }
-            EhInfoBox {
-                kind: "tip"
-                text: qsTr('120 € + 50 € = 170 € go in · 150 € + 19.90 € = 169.90 € come out · the 10 cents missing are the tip to the miner.')
-            }
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                textFormat: Text.StyledText
-                font.family: BodyFont ? BodyFont : font.family
-                font.pixelSize: app.ehFsText
-                color: S.muted
-                text: qsTr('The change arrives on one of your <b>change addresses</b>: you find it in "Addresses", in the group "Change".')
+
+            EhSheet {
+                topPadding: 12
+                bottomPadding: 12
+                spacing: 8
+                Head { text: qsTr('Good to know') }
+                Txt { Layout.fillWidth: true; text: qsTr('The crucible, in Bitcoin, is called <b>transaction</b>. Each gold coin is called <b>UTXO</b>.') }
+                EhDotLine {}
+                Txt { Layout.fillWidth: true; text: qsTr('The melted coins disappear for ever: <b>they cannot be spent twice</b>.') }
+                EhDotLine {}
+                Txt { Layout.fillWidth: true; text: qsTr('The change arrives on one of your <b>change addresses</b>: you find it in "Addresses", in the group "Change".') }
             }
         }
     }
