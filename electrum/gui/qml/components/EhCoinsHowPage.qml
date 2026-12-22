@@ -134,11 +134,11 @@ Item {
                 Item {
                     id: scene
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 218
+                    Layout.preferredHeight: 232
                     readonly property real sx: width / 335
                     // where the coins go in and come out
                     readonly property real mx: 167.5
-                    readonly property real my: 84
+                    readonly property real my: 94
                     readonly property bool still: !!app.ehOption('no_anim')
                     property int step: 0
                     property real run: 0            // 0..1 inside the step
@@ -164,15 +164,15 @@ Item {
                         Image { id: whoPic; anchors.horizontalCenter: parent.horizontalCenter; sourceSize.width: parent.size; sourceSize.height: parent.size }
                         Txt { id: whoName; width: parent.width; horizontalAlignment: Text.AlignHCenter; font.bold: true; color: S.wineDark }
                     }
-                    Who { x: 0; y: 150; name: qsTr('you'); pic: Qt.resolvedUrl('../../icons/eh_rx_olive.svg') }
-                    Who { x: scene.width - width; y: 0; width: 108; name: qsTr('who receives'); size: 32; pic: Qt.resolvedUrl('../../icons/eh_home_wine.svg') }
-                    Who { x: scene.width - width; y: 150; name: qsTr('miner'); size: 38; pic: Qt.resolvedUrl('../../icons/eh_pick.svg') }
+                    Who { x: 0; y: 164; name: qsTr('you'); pic: Qt.resolvedUrl('../../icons/eh_rx_olive.svg') }
+                    Who { x: scene.width - width; y: 0; width: 108; name: qsTr('who receives'); size: 44; pic: Qt.resolvedUrl('../../icons/eh_who_person.svg') }
+                    Who { x: scene.width - width; y: 164; name: qsTr('miner'); size: 38; pic: Qt.resolvedUrl('../../icons/eh_pick.svg') }
 
                     // crucible: flames behind, pot, glow in front
                     Item {
                         width: 135; height: 124
                         x: (scene.width - width) / 2
-                        y: 62
+                        y: 72
                         Image {
                             anchors.fill: parent
                             source: Qt.resolvedUrl('../../icons/eh_crucible_fire.svg')
@@ -186,7 +186,7 @@ Item {
                     }
                     Txt {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: 192
+                        y: 203
                         font.bold: true
                         color: S.muted
                         text: qsTr('crucible')
@@ -210,6 +210,7 @@ Item {
                         Txt {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.bottom
+                            anchors.topMargin: -mv.size * 0.3     // the drawing ends with an empty shadow
                             wrapMode: Text.NoWrap
                             font.bold: true
                             color: S.wineDark
@@ -220,11 +221,12 @@ Item {
                     component GoesIn: Moving { at: 0; bx: scene.mx; by: scene.my; opacity: 1 - page.clamp((p - 0.85) / 0.15) }
                     // coming out: they grow out of it
                     component ComesOut: Moving { at: 2; ax: scene.mx; ay: scene.my; opacity: page.clamp(p * 6); scale: 0.5 + 0.5 * p }
-                    GoesIn { size: 48; value: '€ 120'; ax: 30; ay: 76; from: 0.62 }
-                    GoesIn { size: 38; value: '€ 50'; ax: 86; ay: 79; from: 0.3 }   // the nearest goes first: they never cross
-                    ComesOut { size: 52; value: '€ 150'; bx: 281; by: 84; from: 0 }
-                    ComesOut { size: 32; value: qsTr('€ 19.90'); bx: 42; by: 98; from: 0.12 }
-                    ComesOut { size: 15; value: qsTr('€ 0.10'); bx: 237; by: 145; from: 0.24 }
+                    GoesIn { size: 48; value: '€ 120'; ax: 30; ay: 86; from: 0.62 }
+                    GoesIn { size: 38; value: '€ 50'; ax: 86; ay: 89; from: 0.3 }   // the nearest goes first: they never cross
+                    // each one stops right by who gets it
+                    ComesOut { size: 52; value: '€ 150'; bx: 281; by: 88; from: 0 }
+                    ComesOut { size: 32; value: qsTr('€ 19.90'); bx: 42; by: 135; from: 0.12 }
+                    ComesOut { size: 20; value: qsTr('€ 0.10'); bx: 293; by: 143; from: 0.24 }
                 }
 
                 EhDotLine {}
