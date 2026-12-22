@@ -49,6 +49,7 @@ EhBottomSheet {
         Layout.bottomMargin: 0
     }
     RowLayout {
+        visible: !root.noHeirs
         Layout.fillWidth: true
         spacing: 14
         EhIconRing {
@@ -72,7 +73,6 @@ EhBottomSheet {
                 lineHeight: 1.15
                 color: S.ink
                 text: root.reason === 'received' ? qsTr('You received')
-                      : root.noHeirs ? qsTr('The keepers still have the envelope made before.')
                       : root.reason === 'unfinished' ? qsTr('The inheritance is not finished.')
                       : root.reason === 'changed' ? qsTr('The inheritance must be put in order: for example the heirs changed, or a keeper no longer has the envelope.')
                       : qsTr('You made a payment.')
@@ -95,7 +95,8 @@ EhBottomSheet {
         kind: 'danger'
         showIcon: false
         fontSize: app.ehFsStrong
-        text: qsTr('<b>If you do nothing, on %1 your money goes to the heirs you removed.</b>')
+        text: qsTr('The keepers still have the envelope made before.') + ' '
+              + qsTr('<b>If you do nothing, on %1 your money goes to the heirs you removed.</b>')
                 .arg(app.ehHeirDate(root.st.delivery || 0))
     }
     EhInfoBox {
@@ -143,44 +144,72 @@ EhBottomSheet {
         text: root.error
     }
 
-    // the two ways out when there are no heirs
-    EhStitchButton {
+    // the two ways out when there are no heirs: one box each, what it does said inside (owner 22/12)
+    EhSheet {
         visible: root.noHeirs
-        kind: 'wine'
-        icon: 'eh_undo_white.svg'
-        text: qsTr('Cancel the inheritance')
-        enabled: !(root.bal && root.bal.busy)
-        onClicked: { app.ehHeirCancelNext = true; root.close() }
+        topPadding: 12
+        bottomPadding: 14
+        spacing: 6
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText
+            font.letterSpacing: 0.5
+            font.capitalization: Font.AllUppercase
+            font.bold: true
+            color: S.olive
+            text: qsTr("I don't want the inheritance any more")
+        }
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText
+            color: S.muted
+            text: qsTr('The old envelope is no longer valid. It costs like a payment.')
+        }
+        EhStitchButton {
+            Layout.topMargin: 4
+            kind: 'wine'
+            icon: 'eh_undo_white.svg'
+            text: qsTr('Cancel the inheritance')
+            enabled: !(root.bal && root.bal.busy)
+            onClicked: { app.ehHeirCancelNext = true; root.close() }
+        }
     }
-    Label {
+    EhSheet {
         visible: root.noHeirs
-        Layout.fillWidth: true
-        Layout.topMargin: -6
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        color: S.muted
-        text: qsTr('The old envelope is no longer valid. It costs like a payment.')
-    }
-    EhStitchButton {
-        visible: root.noHeirs
-        kind: 'paper'
-        icon: 'eh_pen_wine.svg'
-        text: qsTr('Choose new heirs')
-        enabled: !(root.bal && root.bal.busy)
-        onClicked: { root.close(); app.stack.push(Qt.resolvedUrl('EhHeirWhoPage.qml')) }
-    }
-    Label {
-        visible: root.noHeirs
-        Layout.fillWidth: true
-        Layout.topMargin: -6
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        color: S.muted
-        text: qsTr('The new envelope takes the place of the old one. It costs nothing.')
+        topPadding: 12
+        bottomPadding: 14
+        spacing: 6
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText
+            font.letterSpacing: 0.5
+            font.capitalization: Font.AllUppercase
+            font.bold: true
+            color: S.olive
+            text: qsTr("I want other heirs")
+        }
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText
+            color: S.muted
+            text: qsTr('The new envelope takes the place of the old one. It costs nothing.')
+        }
+        EhStitchButton {
+            Layout.topMargin: 4
+            kind: 'paper'
+            icon: 'eh_pen_wine.svg'
+            text: qsTr('Choose new heirs')
+            enabled: !(root.bal && root.bal.busy)
+            onClicked: { root.close(); app.stack.push(Qt.resolvedUrl('EhHeirWhoPage.qml')) }
+        }
     }
 
     EhInfoBox {
