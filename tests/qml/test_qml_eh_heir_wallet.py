@@ -104,6 +104,15 @@ class TestHeirsChangedOutside(TestCase):
         # no delivery date that would not be true
         self.assertIn('visible: !page.foreign && !page.spent && !page.noHeirs', s)
 
+    def test_cancel_is_a_button_with_its_box(self):
+        # owner 22/12: «il tasto è poco visibile»; removing the heirs does not cancel anything
+        s = _read('EhHeirStatusPage.qml')
+        box = s[s.index('Don\'t want the inheritance any more?'):]
+        self.assertIn('Removing the heirs is not enough', box)
+        self.assertIn('EhStitchButton', box)
+        self.assertIn("app._ehHeirOpenSheet('EhHeirCancelSheet.qml')", box)
+        self.assertIn('visible: page.canCancel && !page.noHeirs', s)
+
     def test_updated_sheet_only_when_really_covered(self):
         s = _read('EhHeirUpdateSheet.qml')
         self.assertIn("app.ehHeirUpdatedNext = root.st.phase === 'active' || root.st.phase === 'due'", s)

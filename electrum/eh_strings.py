@@ -1045,6 +1045,9 @@ STRINGS = {
         'Update with the PIN': 'Aggiorna con il PIN',
         'Update the inheritance': "Aggiorna l'eredità",
         # 22/12: the page «Inheritance» in boxes
+        "Don't want the inheritance any more?": "Non vuoi più l'eredità?",
+        'Removing the heirs is not enough: the keepers still have the envelope. Cancel it from here. It costs like a payment.': 'Togliere gli eredi non basta: i custodi hanno ancora la busta. Annullala da qui. Costa come un pagamento.',
+        'Cancel it from here: you see the cost before you confirm.': 'Annullala da qui: vedi il costo prima di confermare.',
         'No longer valid': 'Non vale più',
         'Without heirs': 'Senza eredi',
         'To put right': 'Da sistemare',
@@ -2351,6 +2354,9 @@ STRINGS = {
         'Update with the PIN': 'Agiorna col PIN',
         'Update the inheritance': "Agiorna l'eredità",
         # 22/12: the page «Inheritance» in boxes
+        "Don't want the inheritance any more?": "No te vui più l'eredità?",
+        'Removing the heirs is not enough: the keepers still have the envelope. Cancel it from here. It costs like a payment.': 'Cavar i eredi no basta: i custodi i ga ancora la busta. Scancelela da qua. Costa come un pagamento.',
+        'Cancel it from here: you see the cost before you confirm.': 'Scancelela da qua: te vedi el costo prima de confermar.',
         'No longer valid': 'No la val più',
         'Without heirs': 'Sensa eredi',
         'To put right': 'Da sistemar',

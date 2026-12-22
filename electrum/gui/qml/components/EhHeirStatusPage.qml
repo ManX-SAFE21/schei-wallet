@@ -451,23 +451,42 @@ Item {
                 text: page.bal ? app.ehHeirStepText(page.bal.step) : ''
             }
 
-            Item { Layout.fillHeight: true; Layout.minimumHeight: 4 }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: -4
-                spacing: 12
-                LinkLine {
-                    text: qsTr('How it works')
-                    onClicked: app.stack.push(Qt.resolvedUrl('EhHeirHowPage.qml'))
-                }
-                LinkLine {
-                    visible: page.canCancel && !page.noHeirs
-                    text: qsTr('Cancel the inheritance')
+            // owner 22/12 (his audio notes): the cancel was a grey link nobody saw, and people think that
+            // removing the heirs is enough. A pale button: it is not the thing to do, only easy to find
+            EhSheet {
+                visible: page.canCancel && !page.noHeirs
+                topPadding: 12
+                bottomPadding: 14
+                spacing: 6
+                Head { text: qsTr("Don't want the inheritance any more?") }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    font.family: BodyFont ? BodyFont : font.family
+                    font.pixelSize: app.ehFsText
+                    lineHeight: 1.15
                     color: S.muted
+                    // after a payment the envelope is worth nothing any more: do not say the keepers have it
+                    text: page.spent ? qsTr('Cancel it from here: you see the cost before you confirm.')
+                        : qsTr('Removing the heirs is not enough: the keepers still have the envelope. Cancel it from here. It costs like a payment.')
+                }
+                EhStitchButton {
+                    Layout.topMargin: 4
+                    kind: 'paper'
+                    icon: 'eh_undo.svg'
+                    endIcon: 'next'
+                    text: qsTr('Cancel the inheritance')
                     enabled: !(page.bal && page.bal.busy)
                     onClicked: app._ehHeirOpenSheet('EhHeirCancelSheet.qml')
                 }
+            }
+
+            Item { Layout.fillHeight: true; Layout.minimumHeight: 4 }
+
+            LinkLine {
+                Layout.topMargin: -4
+                text: qsTr('How it works')
+                onClicked: app.stack.push(Qt.resolvedUrl('EhHeirHowPage.qml'))
             }
         }
     }
