@@ -16,12 +16,48 @@ EhBottomSheet {
     readonly property var st: app.ehHeirState(bal)   // M1: only the wallet open
     property string error: ''
     property bool _mine: false
-    readonly property int bigText: Math.round(18 * app.ehFs)
     // 22/12: every heir removed: nothing to update, the old envelope is cancelled or made again
     readonly property bool noHeirs: reason === 'no_heirs'
     // 22/12: shares not at 100%: the update would fail after the PIN, so say it before
     readonly property int total: st && st.total !== undefined ? st.total : 100
     readonly property bool badTotal: !noHeirs && !!(st && st.heirs && st.heirs.length) && total !== 100
+
+    readonly property bool finishing: reason === 'unfinished'
+
+    // the title of a box, inside it (owner 22/12: one box = one subject, with its title)
+    component Head: Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        font.family: BodyFont ? BodyFont : font.family
+        font.pixelSize: app.ehFsText
+        font.letterSpacing: 0.5
+        font.capitalization: Font.AllUppercase
+        font.bold: true
+        color: S.olive
+    }
+    component Kv: RowLayout {
+        id: kv
+        property string key
+        property string value
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.max(36, implicitHeight)
+        spacing: 10
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: kv.key
+            color: S.ink
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText
+        }
+        Label {
+            text: kv.value
+            color: S.wineDark
+            font.family: SerifFont ? SerifFont : font.family
+            font.weight: Font.ExtraBold
+            font.pixelSize: app.ehFsStrong * 1.2
+        }
+    }
 
     dimOpacity: 0.32
     closable: !(bal && bal.busy && _mine)
@@ -44,49 +80,72 @@ EhBottomSheet {
 
     // owner 22/11: bigger, with a title; after a payment the risk said at once, in red
     EhTitle {
-        text: root.noHeirs ? qsTr('You removed all the heirs') : qsTr('Update the inheritance')
+        text: root.noHeirs ? qsTr('You removed all the heirs')
+              : root.finishing ? qsTr('Finish the inheritance') : qsTr('Update the inheritance')
         fontSize: app.ehFsTitle
         Layout.bottomMargin: 0
     }
-    RowLayout {
+    // owner 22/12: two boxes: above what happened and what one risks, below what to do
+    EhSheet {
         visible: !root.noHeirs
-        Layout.fillWidth: true
-        spacing: 14
-        EhIconRing {
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: 56
-            color: S.paper
-            ringColor: root.reason === 'received' ? S.olive : S.wine
-            iconSize: 32
-            icon: root.reason === 'received' ? 'eh_rx_olive.svg'
-                : root.reason === 'spent' ? 'eh_tx_wine.svg' : 'eh_will.svg'
+        topPadding: 12
+        bottomPadding: 12
+        spacing: 8
+        Head {
+            text: root.reason === 'received' ? qsTr('New money')
+                  : root.reason === 'unfinished' ? qsTr('The last step is missing')
+                  : root.reason === 'changed' ? qsTr('Something has changed')
+                  : qsTr('You made a payment')
         }
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 0
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                textFormat: Text.StyledText
-                font.family: BodyFont ? BodyFont : font.family
-                font.pixelSize: root.reason === 'received' ? app.ehFsStrong : root.bigText
-                lineHeight: 1.15
-                color: S.ink
-                text: root.reason === 'received' ? qsTr('You received')
-                      : root.reason === 'unfinished' ? qsTr('The inheritance is not finished.')
-                      : root.reason === 'changed' ? qsTr('The inheritance must be put in order: for example the heirs changed, or a keeper no longer has the envelope.')
-                      : qsTr('You made a payment.')
+            spacing: 12
+            EhIconRing {
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 50
+                color: S.paper
+                ringColor: root.reason === 'received' ? S.olive : S.wine
+                iconSize: 28
+                icon: root.reason === 'received' ? 'eh_rx_olive.svg'
+                    : root.reason === 'spent' ? 'eh_tx_wine.svg' : 'eh_will.svg'
             }
-            Label {
-                visible: root.reason === 'received'
+            ColumnLayout {
                 Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                font.family: BodyFont ? BodyFont : font.family
-                font.pixelSize: app.ehFsTitle
-                font.bold: true
-                color: S.oliveInk
-                text: app.ehHeirSats(root.st.uncoveredSats || 0)
+                spacing: 0
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.StyledText
+                    font.family: BodyFont ? BodyFont : font.family
+                    font.pixelSize: app.ehFsStrong
+                    lineHeight: 1.15
+                    color: S.ink
+                    text: root.reason === 'received' ? qsTr('You received')
+                          : root.reason === 'unfinished' ? qsTr('The keepers do not have the new envelope yet.')
+                          : root.reason === 'changed' ? qsTr('The envelope no longer matches what you chose: heirs, shares or keepers.')
+                          : '<b>' + qsTr('The inheritance is no longer valid.') + '</b>'
+                }
+                Label {
+                    visible: root.reason === 'received'
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    font.family: BodyFont ? BodyFont : font.family
+                    font.pixelSize: app.ehFsTitle
+                    font.bold: true
+                    color: S.oliveInk
+                    text: app.ehHeirSats(root.st.uncoveredSats || 0)
+                }
             }
+        }
+        EhInfoBox {
+            kind: root.reason === 'spent' ? 'danger' : 'warn'
+            showIcon: false
+            fontSize: app.ehFsStrong
+            // true in every case: also when only the shares or a keeper changed, nobody removed
+            text: root.reason === 'received' ? qsTr('If you do not update, the heirs receive everything <b>except this money</b>.')
+                  : root.reason === 'unfinished' ? qsTr('Until you finish, <b>the inheritance is not safe</b>.')
+                  : root.reason === 'changed' ? qsTr('Until you update, <b>the old envelope counts</b>, with the heirs and the shares of before.')
+                  : qsTr('If you do not update, the heirs <b>receive nothing</b>.')
         }
     }
     // 22/12: what happens if one does nothing, said at once
@@ -99,68 +158,13 @@ EhBottomSheet {
               + qsTr('<b>If you do nothing, on %1 your money goes to the heirs you removed.</b>')
                 .arg(app.ehHeirDate(root.st.delivery || 0))
     }
-    EhInfoBox {
-        visible: root.reason === 'changed'
-        kind: 'danger'
-        showIcon: false
-        fontSize: app.ehFsText
-        text: qsTr('Until you update, the old envelope still counts: a person you removed would still receive their share.')
-    }
-    Label {
-        visible: root.reason !== 'spent' && !root.noHeirs
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
-        textFormat: Text.StyledText
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: root.bigText
-        lineHeight: 1.15
-        color: S.ink
-        text: root.reason === 'received' ? qsTr('Do I update the inheritance so it covers this money too?')
-              : root.reason === 'unfinished' ? qsTr('Do I finish it now?')
-              : qsTr('Do I fix it now?')
-    }
-    EhInfoBox {
-        visible: root.reason === 'spent'
-        kind: 'danger'
-        showIcon: false
-        fontSize: app.ehFsStrong
-        text: qsTr('<b>The inheritance is no longer valid:</b> if you do not update, the heirs receive nothing.')
-    }
-
-    Label {
-        visible: root.bal !== null && root.bal.busy && root._mine
-        Layout.fillWidth: true
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        font.bold: true
-        color: S.wine
-        text: root.bal ? app.ehHeirStepText(root.bal.step) : ''
-    }
-    EhInfoBox {
-        visible: root.error !== '' && !(root.bal && root.bal.busy)
-        kind: 'danger'
-        text: root.error
-    }
-
     // the two ways out when there are no heirs: one box each, what it does said inside (owner 22/12)
     EhSheet {
         visible: root.noHeirs
         topPadding: 12
         bottomPadding: 14
         spacing: 6
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font.family: BodyFont ? BodyFont : font.family
-            font.pixelSize: app.ehFsText
-            font.letterSpacing: 0.5
-            font.capitalization: Font.AllUppercase
-            font.bold: true
-            color: S.olive
-            text: qsTr("I don't want the inheritance any more")
-        }
+        Head { text: qsTr("I don't want the inheritance any more") }
         Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
@@ -183,17 +187,7 @@ EhBottomSheet {
         topPadding: 12
         bottomPadding: 14
         spacing: 6
-        Label {
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            font.family: BodyFont ? BodyFont : font.family
-            font.pixelSize: app.ehFsText
-            font.letterSpacing: 0.5
-            font.capitalization: Font.AllUppercase
-            font.bold: true
-            color: S.olive
-            text: qsTr("I want other heirs")
-        }
+        Head { text: qsTr("I want other heirs") }
         Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
@@ -212,50 +206,81 @@ EhBottomSheet {
         }
     }
 
-    EhInfoBox {
-        visible: root.badTotal
-        kind: 'danger'
-        fontSize: app.ehFsStrong
-        text: root.total < 100
-              ? qsTr('%1 is still to be given: tap «Change heirs or period» to fix it.')
-                  .arg('<b>' + (100 - root.total) + '%</b>')
-              : qsTr('There is %1 too much: tap «Change heirs or period» to fix it.')
-                  .arg('<b>' + (root.total - 100) + '%</b>')
-    }
-    EhStitchButton {
+    // second box: what to do, with its cost and its date, or first the shares to put right
+    EhSheet {
         visible: !root.noHeirs
-        kind: 'wine'
-        icon: 'eh_lock_white.svg'
-        endIcon: 'next'
-        text: qsTr('Update with the PIN')
-        enabled: !(root.bal && root.bal.busy) && !root.badTotal
-        onClicked: app.ehAskPin(qsTr('Type the PIN to update the inheritance'), function() {
-            if (!root.bal) return
-            root.error = ''
-            root._mine = true
-            root.bal.update()
-        })
-    }
-    EhStitchButton {
-        visible: root.badTotal
-        kind: 'paper'
-        icon: 'eh_pen_wine.svg'
-        text: qsTr('Change heirs or period')
-        enabled: !(root.bal && root.bal.busy)
-        onClicked: { root.close(); app.stack.push(Qt.resolvedUrl('EhHeirWhoPage.qml')) }
-    }
-    EhInfoBox {
-        visible: !root.noHeirs && !root.badTotal
-        kind: 'tip'
-        // each free update dates the envelope one day earlier (an unfinished one keeps its date);
-        // owner 18/11: after a payment that spent the envelope's coins the old envelope is already
-        // dead: the new one starts again from today, for the whole period (newDelivery)
-        text: qsTr('It costs nothing. The delivery becomes <b>%1</b>.')
-                .arg(app.ehHeirDate(root.reason === 'spent'
-                                    // Opus review 18/11: a fixed-date will (no period) keeps its date
-                                    ? ((root.st.newDelivery || 0) > 0 ? root.st.newDelivery : (root.st.delivery || 0))
-                                    : (root.st.delivery || 0) - (root.reason === 'unfinished' ? 0 : 86400)))
-        fontSize: app.ehFsStrong
+        topPadding: 12
+        bottomPadding: 14
+        spacing: 4
+        Head {
+            text: root.badTotal ? qsTr('First put the shares right')
+                  : root.finishing ? qsTr('Finish now') : qsTr('Update now')
+        }
+        EhInfoBox {
+            visible: root.badTotal
+            Layout.topMargin: 4
+            kind: 'danger'
+            showIcon: false
+            fontSize: app.ehFsStrong
+            text: root.total < 100
+                  ? qsTr('%1 is still to be given to someone.').arg('<b>' + (100 - root.total) + '%</b>')
+                  : qsTr('There is %1 too much.').arg('<b>' + (root.total - 100) + '%</b>')
+        }
+        Kv { visible: !root.badTotal; key: qsTr('Cost'); value: qsTr('nothing') }
+        EhDotLine { visible: !root.badTotal }
+        Kv {
+            visible: !root.badTotal
+            key: qsTr('Delivery')
+            // each free update dates the envelope one day earlier (an unfinished one keeps its date);
+            // owner 18/11: after a payment that spent the envelope's coins the old envelope is already
+            // dead: the new one starts again from today, for the whole period (newDelivery)
+            value: app.ehHeirDate(root.reason === 'spent'
+                                  // Opus review 18/11: a fixed-date will (no period) keeps its date
+                                  ? ((root.st.newDelivery || 0) > 0 ? root.st.newDelivery : (root.st.delivery || 0))
+                                  : (root.st.delivery || 0) - (root.finishing ? 0 : 86400))
+        }
+        Label {
+            visible: root.bal !== null && root.bal.busy && root._mine
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            font.family: BodyFont ? BodyFont : font.family
+            font.pixelSize: app.ehFsText
+            font.bold: true
+            color: S.wine
+            text: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+        }
+        EhInfoBox {
+            visible: root.error !== '' && !(root.bal && root.bal.busy)
+            kind: 'danger'
+            text: root.error
+        }
+        EhStitchButton {
+            visible: !root.badTotal
+            Layout.topMargin: 4
+            kind: 'wine'
+            icon: 'eh_lock_white.svg'
+            endIcon: 'next'
+            text: root.finishing ? qsTr('Finish with the PIN') : qsTr('Update with the PIN')
+            enabled: !(root.bal && root.bal.busy) && !root.badTotal
+            onClicked: app.ehAskPin(root.finishing ? qsTr('Type the PIN to finish the inheritance')
+                                                   : qsTr('Type the PIN to update the inheritance'), function() {
+                if (!root.bal) return
+                root.error = ''
+                root._mine = true
+                root.bal.update()
+            })
+        }
+        EhStitchButton {
+            visible: root.badTotal
+            Layout.topMargin: 4
+            kind: 'wine'
+            icon: 'eh_pen_ivory.svg'
+            endIcon: 'next'
+            text: qsTr('Change heirs or period')
+            enabled: !(root.bal && root.bal.busy)
+            onClicked: { root.close(); app.stack.push(Qt.resolvedUrl('EhHeirWhoPage.qml')) }
+        }
     }
     Label {
         Layout.alignment: Qt.AlignHCenter

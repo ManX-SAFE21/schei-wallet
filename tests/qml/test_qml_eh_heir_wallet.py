@@ -67,11 +67,16 @@ class TestHeirsChangedOutside(TestCase):
     def test_update_sheet_has_its_own_changed_text(self):
         u = _read('EhHeirUpdateSheet.qml')
         i = u.index("root.reason === 'changed'")
-        self.assertLess(i, u.index("qsTr('You made a payment."))
+        self.assertLess(i, u.index("qsTr('You made a payment')"))
         # owner 18/11: the text says what can have changed (the heirs or a keeper)
-        # owner 22/11: the sentence and the question are two labels (the question bigger)
-        self.assertIn("qsTr('The inheritance must be put in order: for example the heirs changed, or a keeper no longer has the envelope.')", u)
-        self.assertIn("qsTr('Do I fix it now?')", u)
+        self.assertIn("qsTr('The envelope no longer matches what you chose: heirs, shares or keepers.')", u)
+        # 22/12: never «a person you removed» when maybe nobody was removed
+        self.assertNotIn('a person you removed', u)
+
+    def test_update_sheet_unfinished_says_finish(self):
+        u = _read('EhHeirUpdateSheet.qml')
+        self.assertIn("root.finishing ? qsTr('Finish with the PIN') : qsTr('Update with the PIN')", u)
+        self.assertIn('(root.st.delivery || 0) - (root.finishing ? 0 : 86400)', u)
 
     def test_update_only_with_shares_at_100(self):
         # 22/12: never ask the PIN for an update that would fail with 'percent'
@@ -80,7 +85,7 @@ class TestHeirsChangedOutside(TestCase):
             self.assertIn('badTotal: !noHeirs', s, name)
             self.assertIn('.busy) && !%s.badTotal' % page, s, name)
             self.assertIn("qsTr('%1 is still to be given", s, name)
-            self.assertIn("qsTr('There is %1 too much: tap", s, name)
+            self.assertIn("qsTr('There is %1 too much", s, name)
 
     def test_percent_error_is_a_clear_sentence(self):
         body = _body(_read('main.qml'), 'function ehHeirErrorText', '\n    }\n')

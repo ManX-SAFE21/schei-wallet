@@ -60,7 +60,7 @@ class TestTexts:
         u = _read("EhHeirUpdateSheet.qml")
         assert "? ((root.st.newDelivery || 0) > 0 ? root.st.newDelivery : (root.st.delivery || 0))" in u
         assert "Something in the inheritance was changed." not in u
-        assert "for example the heirs changed, or a keeper no longer has the envelope" in u
+        assert "The envelope no longer matches what you chose: heirs, shares or keepers." in u
 
     def test_status_after_the_envelope_was_spent(self):
         s = _read("EhHeirStatusPage.qml")
