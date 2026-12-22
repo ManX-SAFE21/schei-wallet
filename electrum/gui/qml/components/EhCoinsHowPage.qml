@@ -122,6 +122,8 @@ Item {
                 bottomPadding: 12
                 spacing: 8
                 Head { text: qsTr('An example: you send € 150') }
+                // owner 22/12: first of all, what you have
+                Txt { Layout.fillWidth: true; text: qsTr('In your wallet you have two coins: one of <b>€ 120</b> and one of <b>€ 50</b>.').replace(/€ /g, '€&nbsp;') }   // no break inside an amount
                 EhSegmented {
                     look: 'level'
                     Layout.preferredHeight: 50
@@ -201,20 +203,23 @@ Item {
                         property real ax; property real ay
                         property real bx; property real by
                         property real from           // when it leaves, inside the step
+                        property real hop: 26        // how high it flies
+                        property bool beside: false  // the value on its left, not under it
                         readonly property real p: page.ease((scene.u - from) / 0.3)
                         width: size; height: size
                         visible: scene.step === at && opacity > 0
                         x: (ax + (bx - ax) * p) * scene.sx - size / 2
-                        y: ay + (by - ay) * p - Math.sin(Math.PI * p) * 26 - size / 2
+                        y: ay + (by - ay) * p - Math.sin(Math.PI * p) * hop - size / 2
                         Image { anchors.fill: parent; source: Qt.resolvedUrl('../../icons/eh_goldcoin.svg'); sourceSize.width: 120; sourceSize.height: 120 }
                         Txt {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.top: parent.bottom
-                            anchors.topMargin: -mv.size * 0.3     // the drawing ends with an empty shadow
+                            // the drawing of the coin ends with an empty shadow: the value goes over it
+                            x: mv.beside ? -width - 1 : (mv.size - width) / 2
+                            y: mv.beside ? mv.size * 0.33 - height / 2 : mv.size * 0.7
                             wrapMode: Text.NoWrap
                             font.bold: true
                             color: S.wineDark
                             text: mv.value
+                            opacity: mv.at === 2 ? page.clamp((mv.p - 0.8) / 0.2) : 1    // coming out: said on arrival
                         }
                     }
                     // going in: they fade into the melted gold
@@ -226,7 +231,7 @@ Item {
                     // each one stops right by who gets it
                     ComesOut { size: 52; value: '€ 150'; bx: 281; by: 88; from: 0 }
                     ComesOut { size: 32; value: qsTr('€ 19.90'); bx: 42; by: 135; from: 0.12 }
-                    ComesOut { size: 20; value: qsTr('€ 0.10'); bx: 293; by: 143; from: 0.24 }
+                    ComesOut { size: 24; value: qsTr('€ 0.10'); bx: 271; by: 186; from: 0.3; hop: 8; beside: true }   // touching the pickaxe
                 }
 
                 EhDotLine {}
@@ -243,9 +248,9 @@ Item {
                         font.pixelSize: app.ehFsStrong
                         opacity: scene.step === at ? 1 : 0
                     }
-                    Cap { id: c1; at: 0; text: qsTr('No coin is enough on its own: I take two, of <b>€ 120</b> and <b>€ 50</b>.') }
+                    Cap { id: c1; at: 0; text: qsTr('Neither is enough on its own: I take them both.') }
                     Cap { id: c2; at: 1; text: qsTr('The crucible melts them together. The <b>miner</b> writes everything in the register.') }
-                    Cap { id: c3; at: 2; text: qsTr('New coins come out: <b>€ 150</b> to who receives, the <b>change</b> to you and the <b>tip</b> to the miner.') }
+                    Cap { id: c3; at: 2; text: qsTr('New coins come out: <b>€ 150</b> to who receives, the <b>change</b> to you and the <b>tip</b> to the miner.').replace(/€ /g, '€&nbsp;') }
                 }
             }
 
@@ -267,7 +272,7 @@ Item {
                 bottomPadding: 12
                 spacing: 8
                 Head { text: qsTr('Good to know') }
-                Txt { Layout.fillWidth: true; text: qsTr('The crucible, in Bitcoin, is called <b>transaction</b>. Each gold coin is called <b>UTXO</b>.') }
+                Txt { Layout.fillWidth: true; text: qsTr('The crucible, in Bitcoin, is called <b>blockchain transaction</b>. Each gold coin is called <b>UTXO</b>.') }
                 EhDotLine {}
                 Txt { Layout.fillWidth: true; text: qsTr('The melted coins disappear for ever: <b>they cannot be spent twice</b>.') }
                 EhDotLine {}
