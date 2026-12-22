@@ -150,6 +150,7 @@ Item {
 
     Flickable {
         id: flick
+        EhScrollHint { flickable: flick }
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top

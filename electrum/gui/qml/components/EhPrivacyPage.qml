@@ -125,6 +125,7 @@ Item {
 
     Flickable {
         id: pfl
+        EhScrollHint { flickable: pfl }
         anchors.fill: parent
         contentHeight: col.implicitHeight + 24
         clip: true

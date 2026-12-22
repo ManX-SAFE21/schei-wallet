@@ -65,6 +65,7 @@ WizardComponent {
     // owner 12/11: the page scrolls when the phone is short (buttons never under the keys)
     Flickable {
         id: ehFlick
+        EhScrollHint { flickable: ehFlick }
         anchors.fill: parent
         // over the side margins too, so the hills on top are not cut
         anchors.leftMargin: -22

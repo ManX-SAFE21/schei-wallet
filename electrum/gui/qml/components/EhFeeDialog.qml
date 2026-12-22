@@ -72,6 +72,7 @@ ElDialog {
 
     Flickable {
         id: fl
+        EhScrollHint { flickable: fl }
         anchors.fill: parent
         anchors.bottomMargin: app.navigationBarHeight
         flickableDirection: Flickable.VerticalFlick

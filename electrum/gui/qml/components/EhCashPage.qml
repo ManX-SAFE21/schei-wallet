@@ -114,6 +114,8 @@ Item {
                 color: S.edgeShadow
             }
             Flickable {
+                id: ehScroll
+                EhScrollHint { flickable: ehScroll; tone: S.paper }
                 anchors.fill: parent
                 anchors.margins: 10
                 clip: true

@@ -94,6 +94,7 @@ ElDialog {
 
     Flickable {
         id: flick
+        EhScrollHint { flickable: flick }
         anchors.fill: parent
         anchors.bottomMargin: app.navigationBarHeight
         contentHeight: Math.max(height, col.implicitHeight + 16)

@@ -558,6 +558,7 @@ Item {
 
         Flickable {
             id: fl
+            EhScrollHint { flickable: fl }
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentHeight: pkWrap.implicitHeight + 8

@@ -89,6 +89,7 @@ WizardComponent {
 
     Flickable {
         id: ehFlick
+        EhScrollHint { flickable: ehFlick }
         anchors.fill: parent
         anchors.leftMargin: -16
         anchors.rightMargin: -16

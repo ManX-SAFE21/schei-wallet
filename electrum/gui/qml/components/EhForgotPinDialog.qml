@@ -61,6 +61,7 @@ ElDialog {
 
     Flickable {
         id: ehFlick
+        EhScrollHint { flickable: ehFlick }
         anchors.fill: parent
         anchors.bottomMargin: app.navigationBarHeight   // nothing under the Android keys
         contentHeight: ehCol.height

@@ -87,6 +87,8 @@ Popup {
     }
 
     contentItem: Flickable {
+        id: ehScroll
+        EhScrollHint { flickable: ehScroll }
         clip: true
         contentWidth: width
         contentHeight: col.implicitHeight

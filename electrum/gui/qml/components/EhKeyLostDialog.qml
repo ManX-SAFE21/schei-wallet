@@ -34,6 +34,8 @@ ElDialog {
     background: Rectangle { color: S.parch }
 
     Flickable {
+        id: ehScroll
+        EhScrollHint { flickable: ehScroll }
         anchors.fill: parent
         anchors.bottomMargin: app.navigationBarHeight
         contentHeight: col.implicitHeight + 30

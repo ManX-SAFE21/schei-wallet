@@ -163,6 +163,7 @@ ElDialog {
 
         ListView {
             id: list
+            EhScrollHint { flickable: list; tone: S.paper }
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true

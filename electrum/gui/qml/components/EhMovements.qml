@@ -81,6 +81,7 @@ Item {
 
             ListView {
                 id: list
+                EhScrollHint { flickable: list; tone: S.paper }
                 anchors.fill: face
                 anchors.leftMargin: 12
                 anchors.rightMargin: 12

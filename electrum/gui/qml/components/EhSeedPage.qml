@@ -30,6 +30,7 @@ Item {
 
     Flickable {
         id: ehFlick
+        EhScrollHint { flickable: ehFlick }
         anchors.fill: parent
         contentHeight: ehCol.implicitHeight + 16
         boundsBehavior: Flickable.StopAtBounds
