@@ -73,6 +73,15 @@ class TestHeirsChangedOutside(TestCase):
         self.assertIn("qsTr('The inheritance must be put in order: for example the heirs changed, or a keeper no longer has the envelope.')", u)
         self.assertIn("qsTr('Do I fix it now?')", u)
 
+    def test_update_only_with_shares_at_100(self):
+        # 22/12: never ask the PIN for an update that would fail with 'percent'
+        for name, page in (('EhHeirUpdateSheet.qml', 'root'), ('EhHeirStatusPage.qml', 'page')):
+            s = _read(name)
+            self.assertIn('badTotal: !noHeirs', s, name)
+            self.assertIn('.busy) && !%s.badTotal' % page, s, name)
+            self.assertIn("qsTr('%1 is still to be given", s, name)
+            self.assertIn("qsTr('There is %1 too much: tap", s, name)
+
     def test_percent_error_is_a_clear_sentence(self):
         body = _body(_read('main.qml'), 'function ehHeirErrorText', '\n    }\n')
         self.assertIn("if (code === 'percent') return qsTr(", body)

@@ -19,6 +19,9 @@ EhBottomSheet {
     readonly property int bigText: Math.round(18 * app.ehFs)
     // 22/12: every heir removed: nothing to update, the old envelope is cancelled or made again
     readonly property bool noHeirs: reason === 'no_heirs'
+    // 22/12: shares not at 100%: the update would fail after the PIN, so say it before
+    readonly property int total: st && st.total !== undefined ? st.total : 100
+    readonly property bool badTotal: !noHeirs && !!(st && st.heirs && st.heirs.length) && total !== 100
 
     dimOpacity: 0.32
     closable: !(bal && bal.busy && _mine)
@@ -180,13 +183,23 @@ EhBottomSheet {
         text: qsTr('The new envelope takes the place of the old one. It costs nothing.')
     }
 
+    EhInfoBox {
+        visible: root.badTotal
+        kind: 'danger'
+        fontSize: app.ehFsStrong
+        text: root.total < 100
+              ? qsTr('%1 is still to be given: tap «Change heirs or period» to fix it.')
+                  .arg('<b>' + (100 - root.total) + '%</b>')
+              : qsTr('There is %1 too much: tap «Change heirs or period» to fix it.')
+                  .arg('<b>' + (root.total - 100) + '%</b>')
+    }
     EhStitchButton {
         visible: !root.noHeirs
         kind: 'wine'
         icon: 'eh_lock_white.svg'
         endIcon: 'next'
         text: qsTr('Update with the PIN')
-        enabled: !(root.bal && root.bal.busy)
+        enabled: !(root.bal && root.bal.busy) && !root.badTotal
         onClicked: app.ehAskPin(qsTr('Type the PIN to update the inheritance'), function() {
             if (!root.bal) return
             root.error = ''
@@ -194,8 +207,16 @@ EhBottomSheet {
             root.bal.update()
         })
     }
+    EhStitchButton {
+        visible: root.badTotal
+        kind: 'paper'
+        icon: 'eh_pen_wine.svg'
+        text: qsTr('Change heirs or period')
+        enabled: !(root.bal && root.bal.busy)
+        onClicked: { root.close(); app.stack.push(Qt.resolvedUrl('EhHeirWhoPage.qml')) }
+    }
     EhInfoBox {
-        visible: !root.noHeirs
+        visible: !root.noHeirs && !root.badTotal
         kind: 'tip'
         // each free update dates the envelope one day earlier (an unfinished one keeps its date);
         // owner 18/11: after a payment that spent the envelope's coins the old envelope is already

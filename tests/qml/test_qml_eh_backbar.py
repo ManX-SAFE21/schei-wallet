@@ -49,6 +49,14 @@ class TestBackBarFixed(TestCase):
             self.assertIn('bar.spacerHeight(parent.spacing)', src, name)
         self.assertGreaterEqual(found, 33)
 
+    def test_tap_on_the_bar_stops_there(self):
+        # 22/12: a tap on "Back" must not reach the row scrolled under the bar
+        bar = open(os.path.join(COMP, 'controls', 'EhBackBar.qml'), encoding='utf-8').read()
+        area = bar.index('MouseArea { anchors.fill: parent }')
+        self.assertLess(area, bar.index('id: holder'))
+        self.assertLess(area, bar.index('id: link'))
+        self.assertIn('gesturePolicy: TapHandler.ReleaseWithinBounds', bar)
+
     def test_bar_look(self):
         bar = open(os.path.join(COMP, 'controls', 'EhBackBar.qml'), encoding='utf-8').read()
         self.assertIn('font.pixelSize: app.ehFsStrong * 1.15', bar)

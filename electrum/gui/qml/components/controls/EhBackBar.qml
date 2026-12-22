@@ -48,6 +48,10 @@ Item {
         }
     }
 
+    // owner 22/12: a tap on the bar never reaches the row scrolled under it (below the header and
+    // the link, which are declared after and so stay on top)
+    MouseArea { anchors.fill: parent }
+
     ColumnLayout {
         id: holder
         x: 22
@@ -89,6 +93,7 @@ Item {
             id: tap
             enabled: root.linkEnabled
             margin: 10
+            gesturePolicy: TapHandler.ReleaseWithinBounds   // takes the tap for itself
             onTapped: root.clicked()
         }
     }

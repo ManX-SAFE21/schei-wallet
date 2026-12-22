@@ -1201,6 +1201,8 @@ STRINGS = {
         'There is %1 left to give. Add a person or tap an heir to change their share.': 'Restano %1 da dare. Aggiungi una persona o tocca un erede per cambiare la sua parte.',
         'There is %1 too much: the total must be 100%. Tap an heir to lower their share.': 'Ci sono %1 di troppo: il totale deve fare 100%. Tocca un erede per abbassare la sua parte.',
         'The total is 100%: you can go on.': 'Il totale fa 100%: puoi andare avanti.',
+        '%1 is still to be given: tap «Change heirs or period» to fix it.': 'Manca %1 da dare a qualcuno: tocca «Cambia eredi o periodo» per sistemare.',
+        'There is %1 too much: tap «Change heirs or period» to fix it.': 'Ci sono %1 di troppo: tocca «Cambia eredi o periodo» per sistemare.',
         '(already 5)': '(già 5)',
         # owner 17/11: 24 words, «Looking for your money», QWERTY
         'Write your words (SEED)': 'Scrivi le tue parole (SEED)',
@@ -2446,6 +2448,8 @@ STRINGS = {
         'There is %1 left to give. Add a person or tap an heir to change their share.': 'Resta %1 da dar. Zonta na persona o tocca un erede par cambiar la so parte.',
         'There is %1 too much: the total must be 100%. Tap an heir to lower their share.': 'Ghe xe %1 de massa: el totale el ga da far 100%. Tocca un erede par sbassar la so parte.',
         'The total is 100%: you can go on.': 'El totale el fa 100%: te pol ndar vanti.',
+        '%1 is still to be given: tap «Change heirs or period» to fix it.': 'Manca %1 da dar a qualchedun: toca «Cambia eredi o periodo» par sistemar.',
+        'There is %1 too much: tap «Change heirs or period» to fix it.': 'Ghe xe %1 de massa: toca «Cambia eredi o periodo» par sistemar.',
         '(already 5)': '(za 5)',
         # owner 17/11: 24 words, «Looking for your money», QWERTY
         'Write your words (SEED)': 'Scrivi le to parole (SEED)',
