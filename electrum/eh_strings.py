@@ -1081,7 +1081,8 @@ STRINGS = {
         'Example with your inheritance of <b>%1</b>. The earlier it reminds you, the more time you have if you forget.': 'Esempio con la tua eredità di <b>%1</b>. Prima ti avvisa, più tempo hai se te ne dimentichi.',
         'to renew': 'da rinnovare',
         'This inheritance was made with Àncòra on the computer: change it there.': 'Questa eredità è stata fatta con Àncòra sul computer: cambiala lì.',
-        "The keepers' cost is high for this wallet: %1 out of %2. You can go on anyway.": 'Il costo dei custodi è alto per questo portafoglio: %1 su %2. Puoi andare avanti lo stesso.',
+        'Who receives and when': 'Chi riceve e quando',
+        'It is high for this wallet: %1 out of %2. You can go on anyway.': 'È alto per questo portafoglio: %1 su %2. Puoi andare avanti lo stesso.',
         'If you no longer answer, on the delivery date you chose the keepers send the envelope and the heirs receive the bitcoin. Only then is one keeper paid, with a small part of the envelope. Schȅi is made for <b>pocket amounts</b>: for big sums use Àncòra (the plugin for the Electrum wallet) on the computer.': 'Se non rispondi più, alla data della consegna che hai scelto i custodi spediscono la busta e gli eredi ricevono i bitcoin. Solo allora si paga un custode, con una piccola parte della busta. Schȅi è pensato per <b>cifre da tasca</b>: per somme grandi usa Àncòra (il plugin per il portafoglio Electrum) sul computer.',
         'When you renew, Schȅi joins all the coins into one.': 'Quando rinnovi, Schȅi unisce tutte le monete in una sola.',
         # was only in Veneto (same words as 'You do not have enough schei')
@@ -2332,7 +2333,8 @@ STRINGS = {
         'Example with your inheritance of <b>%1</b>. The earlier it reminds you, the more time you have if you forget.': 'Esempio co la to eredità de <b>%1</b>. Prima el te avisa, più tempo te ghe se te te desmenteghi.',
         'to renew': 'da rinovar',
         'This inheritance was made with Àncòra on the computer: change it there.': 'Sta eredità la xe stada fata co Àncòra sul computer: cambiala là.',
-        "The keepers' cost is high for this wallet: %1 out of %2. You can go on anyway.": 'El costo dei custodi el xe alto par sto portafojo: %1 su %2. Te pol ndar vanti istesso.',
+        'Who receives and when': 'Chi riceve e quando',
+        'It is high for this wallet: %1 out of %2. You can go on anyway.': 'El xe alto par sto portafojo: %1 su %2. Te pol ndar vanti istesso.',
         'If you no longer answer, on the delivery date you chose the keepers send the envelope and the heirs receive the bitcoin. Only then is one keeper paid, with a small part of the envelope. Schȅi is made for <b>pocket amounts</b>: for big sums use Àncòra (the plugin for the Electrum wallet) on the computer.': 'Se no te rispondi più, a la data de la consegna che te ghe sielto i custodi i manda la busta e i eredi i riceve i bitcoin. Solo alora se paga un custode, co na picola parte de la busta. Schȅi el xe pensà par <b>schei da scarsela</b>: par some grande dopara Àncòra (el plugin par el portafojo Electrum) sul computer.',
         'When you renew, Schȅi joins all the coins into one.': 'Co te rinovi, Schȅi el mete insieme tute le monede in una sola.',
         # owner 15/11 (points 3, 4, 4b, 4c, 4d, 5, 7, 8): keepers, replace, cancel

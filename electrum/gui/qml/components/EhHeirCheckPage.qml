@@ -198,6 +198,19 @@ Item {
         }
     }
 
+    // the title of a sheet, inside it (owner 22/12: one box = one subject, with its title)
+    component Head: Label {
+        Layout.fillWidth: true
+        Layout.topMargin: 12
+        wrapMode: Text.WordWrap
+        color: S.olive
+        font.family: BodyFont ? BodyFont : font.family
+        font.pixelSize: app.ehFsText
+        font.bold: true
+        font.letterSpacing: 0.5
+        font.capitalization: Font.AllUppercase
+    }
+
     EhBackBar {
         id: bar
         linkEnabled: !page.busy
@@ -245,6 +258,7 @@ Item {
             }
 
             EhSheet {
+                Head { text: qsTr('Who receives and when') }
                 Repeater {
                     // before the answer: the heirs of the state, amounts "…"
                     model: page.rv && page.rv.heirs ? page.rv.heirs : (page.st && page.st.heirs ? page.st.heirs : [])
@@ -268,8 +282,9 @@ Item {
                 }
             }
 
-            EhCaption { text: qsTr('What it costs'); Layout.topMargin: 4; Layout.bottomMargin: -4 }
+            // everything about the cost in one box, the warning right under its figure (owner 22/12)
             EhSheet {
+                Head { text: qsTr('What it costs') }
                 Kv {
                     visible: !page.renewing
                     key: qsTr('Today you pay')
@@ -291,8 +306,29 @@ Item {
                     figSize: page.feeRange ? 17 : 19
                     info: true
                     value: page.keepersFee()
+                    last: true
                     onInfoTapped: app._ehHeirOpenSheet('EhHeirFeeSheet.qml')
                 }
+                EhInfoBox {
+                    visible: page.error === '' && page.rv !== null && page.rv.feeWarning === true
+                    Layout.topMargin: 2
+                    Layout.bottomMargin: 8
+                    kind: 'warn'
+                    text: page.rv ? qsTr('It is high for this wallet: %1 out of %2. You can go on anyway.')
+                                    .arg(app.ehMoney(page.rv.custodianFeeSats)).arg(app.ehMoney(page.rv.balanceSats)) : ''
+                }
+                Label {
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: 10
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.StyledText
+                    text: page.keepersText()
+                    color: S.muted
+                    font.family: BodyFont ? BodyFont : font.family
+                    font.pixelSize: app.ehFsText
+                    lineHeight: 1.1
+                }
+                EhDotLine {}
                 Kv {
                     key: qsTr('Every time you renew')
                     figure: true
@@ -300,18 +336,6 @@ Item {
                     value: page.rv ? (page.rv.renewFeeSats > 0 ? app.ehMoney(page.rv.renewFeeSats) : qsTr('as a payment')) : '…'
                     last: true
                 }
-            }
-            Label {
-                Layout.fillWidth: true
-                Layout.leftMargin: 4
-                Layout.rightMargin: 4
-                wrapMode: Text.WordWrap
-                textFormat: Text.StyledText
-                text: page.keepersText()
-                color: S.muted
-                font.family: BodyFont ? BodyFont : font.family
-                font.pixelSize: app.ehFsText
-                lineHeight: 1.1
             }
         }
     }
@@ -347,13 +371,6 @@ Item {
                     }
                 }
             }
-        }
-
-        EhInfoBox {
-            visible: page.error === '' && page.rv !== null && page.rv.feeWarning === true
-            kind: 'warn'
-            text: page.rv ? qsTr("The keepers' cost is high for this wallet: %1 out of %2. You can go on anyway.")
-                            .arg(app.ehMoney(page.rv.custodianFeeSats)).arg(app.ehMoney(page.rv.balanceSats)) : ''
         }
 
         RowLayout {
