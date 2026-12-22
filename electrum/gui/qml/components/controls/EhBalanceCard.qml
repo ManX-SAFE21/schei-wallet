@@ -697,25 +697,13 @@ Rectangle {
             sourceSize.width: 198
             sourceSize.height: 144
         }
-        Image {
+        EhNoteStamp {
             x: 2
-            y: 4
+            y: noteTap.pressed ? 5 : 4
             width: 62
             height: 39.5
-            visible: !noteTap.pressed
-            source: Qt.resolvedUrl('../../../icons/eh_note_stamp.svg')
-            sourceSize.width: 186
-            sourceSize.height: 119
-        }
-        Image {
-            x: 2
-            y: 5
-            width: 62
-            height: 39.5
-            visible: noteTap.pressed
-            source: Qt.resolvedUrl('../../../icons/eh_note_stamp_pressed.svg')
-            sourceSize.width: 186
-            sourceSize.height: 119
+            leather: root.baseColor
+            pressed: noteTap.pressed
         }
         TapHandler { id: noteTap; gesturePolicy: TapHandler.WithinBounds; onTapped: app.stack.push(Qt.resolvedUrl('../EhCashPage.qml')) }
     }
@@ -767,7 +755,7 @@ Rectangle {
             width: 20
             height: 20
             radius: 10
-            color: '#3f0f21'
+            color: Qt.darker(root.baseColor, 1.49)   // #3f0f21 on the wine wallet
             Rectangle {
                 anchors.centerIn: parent
                 width: 15

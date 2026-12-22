@@ -83,9 +83,31 @@ class TestHeirsChangedOutside(TestCase):
         for name, page in (('EhHeirUpdateSheet.qml', 'root'), ('EhHeirStatusPage.qml', 'page')):
             s = _read(name)
             self.assertIn('badTotal: !noHeirs', s, name)
-            self.assertIn('.busy) && !%s.badTotal' % page, s, name)
             self.assertIn("qsTr('%1 is still to be given", s, name)
             self.assertIn("qsTr('There is %1 too much", s, name)
+
+        self.assertIn('.busy) && !root.badTotal', _read('EhHeirUpdateSheet.qml'))
+        # 22/12: on the page the only button of that case opens the heirs, never the PIN
+        s = _read('EhHeirStatusPage.qml')
+        self.assertIn("if (todo === 'percent') app.stack.push(Qt.resolvedUrl('EhHeirWhoPage.qml'))", s)
+        self.assertNotIn('bal.update()', s)
+
+    def test_page_badge_says_the_truth(self):
+        # owner 22/12: the page said «✓ Attiva» also after a payment or without heirs
+        s = _read('EhHeirStatusPage.qml')
+        self.assertIn("badgeKind: spent || noHeirs || keepersBad ? 'red'", s)
+        self.assertIn("(todo !== '' || kst === 'low' ? 'yellow' : 'green')", s)
+        # what there is to do comes before the dates, the heirs and the keepers
+        order = [s.index(x) for x in ("page.todoTitle()", "qsTr('When it reaches the heirs')",
+                                      "qsTr('Who receives')", "qsTr('Who keeps the envelope')")]
+        self.assertEqual(sorted(order), order)
+        # no delivery date that would not be true
+        self.assertIn('visible: !page.foreign && !page.spent && !page.noHeirs', s)
+
+    def test_updated_sheet_only_when_really_covered(self):
+        s = _read('EhHeirUpdateSheet.qml')
+        self.assertIn("app.ehHeirUpdatedNext = root.st.phase === 'active' || root.st.phase === 'due'", s)
+        self.assertIn("app._ehHeirOpenSheet('EhHeirUpdatedSheet.qml')", _read('main.qml'))
 
     def test_percent_error_is_a_clear_sentence(self):
         body = _body(_read('main.qml'), 'function ehHeirErrorText', '\n    }\n')

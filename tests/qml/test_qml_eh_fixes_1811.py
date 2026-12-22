@@ -64,8 +64,10 @@ class TestTexts:
 
     def test_status_after_the_envelope_was_spent(self):
         s = _read("EhHeirStatusPage.qml")
-        i = s.index("if (phase === \x27needs_update\x27 && page.st.updateReason === \x27spent\x27) return qsTr(\x27the envelope must be made again\x27)")
-        assert i < s.index("return qsTr(\x27envelope safe\x27)")
+        # 22/12: the row says «They wait for the new envelope», never that it is safe
+        assert "keepersWait: spent || kst === ''" in s
+        assert "return keepersWait ? qsTr('They wait for the new envelope')" in s
+        assert "envelope safe'" not in s
 
     def test_back_to_home_is_the_home(self):
         assert "onClicked: { dialog.doAccept(); app.stack.pop(null) }" in _read("EhInvoiceDialog.qml")
@@ -79,7 +81,7 @@ class TestTexts:
     def test_italian(self):
         from electrum.eh_strings import STRINGS
         it = STRINGS["it_IT"]
-        assert it["the envelope must be made again"] == "la busta dell'eredità va rifatta"
+        assert it["They wait for the new envelope"] == "Aspettano la busta nuova"
         assert it["We use 1 keeper: the one you chose."] == "Usiamo 1 custode: quello che hai scelto tu."
 
 

@@ -23,6 +23,8 @@ ElDialog {
     property string dangerTitle: ''
     property string dangerText: ''
     property string footText: ''
+    property string warnTitle: ''   // owner 22/12: a yellow box between the green and the red one
+    property string warnText: ''
     property bool showBlocks: false
     // owner 13/11: an optional page to open at the bottom ("How the crucible works" ...)
     property string linkText: ''
@@ -101,6 +103,14 @@ ElDialog {
                 kind: 'tip'
                 title: dialog.tipTitle
                 text: dialog.tipText
+                fontSize: app.ehFsText
+            }
+
+            EhInfoBox {
+                visible: dialog.warnText !== ''
+                kind: 'warn'
+                title: dialog.warnTitle
+                text: dialog.warnText
                 fontSize: app.ehFsText
             }
 

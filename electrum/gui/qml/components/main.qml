@@ -277,7 +277,11 @@ ApplicationWindow
 
     ColumnLayout {
         width: parent.width
-        height: _keyboardFreeZone.height - (header.visible ? header.height : 0)  // Easy Heirs: header can be hidden
+        // Easy Heirs: header can be hidden
+        // owner 22/12 (Pixel 7, Android 15+): Qt 6.9+ moves the content of the window down by itself,
+        // below the status bar (topPadding = safe area); _keyboardFreeZone has the whole height, so
+        // the same amount went out at the bottom: the wallet ended under the Android keys
+        height: _keyboardFreeZone.height - app.topPadding - (header.visible ? header.height : 0)
         spacing: 0
 
         InfoBanner {
@@ -1730,6 +1734,7 @@ ApplicationWindow
     property string _ehHeirSeen: ''         // the needs_update already shown (reason:sats)
     property var _ehHeirSheet: null         // the sheet open now
     property bool ehHeirCancelNext: false   // when it closes, open "Cancel the inheritance"
+    property bool ehHeirUpdatedNext: false  // when it closes, open "Inheritance updated"
     property bool _ehHeirWaiting: false     // a decision waits for the home to be free
     property bool _ehHeirAny: false         // an inheritance sheet was shown in this opening (the offer then waits)
     readonly property Item _ehOverlay: Overlay.overlay   // where the open popups are
@@ -1837,6 +1842,7 @@ ApplicationWindow
             if (app._ehHeirSheet === d) app._ehHeirSheet = null
             // 22/12: "Cancel the inheritance" pressed on the sheet just closed
             if (app.ehHeirCancelNext) { app.ehHeirCancelNext = false; app._ehHeirOpenSheet('EhHeirCancelSheet.qml') }
+            if (app.ehHeirUpdatedNext) { app.ehHeirUpdatedNext = false; app._ehHeirOpenSheet('EhHeirUpdatedSheet.qml') }
         })
         d.open()
         return d
@@ -1921,6 +1927,8 @@ ApplicationWindow
         ehInfoDialog.createObject(app, {
             pageTitle: qsTr('If you do not update the inheritance'),
             bodyText: qsTr('The envelope the keepers hold is <b>signed on the coins you had when you made it</b>. On the delivery date it leaves as it is.'),
+            warnTitle: qsTr('You changed heirs, shares or keepers'),
+            warnText: qsTr('On the delivery date <b>the old envelope</b> still leaves: the money goes to the heirs of before, with the shares of before.<br>Update: the PIN is enough and it costs nothing.'),
             tipTitle: qsTr('New money arrived'),
             tipText: qsTr('The heirs still receive the inheritance, but <b>without the new money</b>: it stays in the wallet and they can take it only with your words (SEED). Nothing is lost: only the last part is missing.'),
             dangerTitle: qsTr('You made a payment'),

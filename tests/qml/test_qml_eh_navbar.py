@@ -230,3 +230,21 @@ class TestHomeNeverTallerThanSamsung(TestCase):
         qml = self._home()
         self.assertIn('anchors.bottomMargin: 14 + ehHomeSpare', qml)
         self.assertIn('mainView.ehHomeRowMax', qml.split('ehHomeSpare: ')[1][:200])
+
+
+class TestContentAboveTheKeys(TestCase):
+    def test_height_without_the_top_padding(self):
+        # owner 22/12 (Pixel 7, Android 15+): Qt moves the content below the status bar by itself; the
+        # height must lose the same amount, or the wallet ends under the Android keys
+        import os
+        d = os.path.join(os.path.dirname(qeapp.__file__), 'components')
+        with open(os.path.join(d, 'main.qml'), encoding='utf-8') as f:
+            self.assertIn('height: _keyboardFreeZone.height - app.topPadding - (header.visible', f.read())
+
+    def test_banknote_follows_the_wallet_colour(self):
+        import os
+        d = os.path.join(os.path.dirname(qeapp.__file__), 'components', 'controls')
+        with open(os.path.join(d, 'EhBalanceCard.qml'), encoding='utf-8') as f:
+            s = f.read()
+        self.assertIn('leather: root.baseColor', s)
+        self.assertNotIn('eh_note_stamp', s)

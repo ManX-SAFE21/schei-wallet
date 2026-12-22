@@ -69,6 +69,8 @@ EhBottomSheet {
         function onDone(op, result) {
             if (op !== 'update') return
             root._mine = false
+            // owner 22/12: say it is done, but only if the envelope really covers everything now
+            app.ehHeirUpdatedNext = root.st.phase === 'active' || root.st.phase === 'due'
             root.close()
         }
         function onFailed(op, code, message) {
