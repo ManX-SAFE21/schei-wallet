@@ -24,11 +24,20 @@ Item {
         && endY - (flickable.originY - flickable.topMargin) > slack
     readonly property bool more: long_ && flickable.contentY < endY - slack
 
+    // the part of the list under the fixed top of the page (EhBackBar, same parent): not readable
+    function covered() {
+        var c = flickable.parent ? flickable.parent.children : [], h = 0
+        for (var i = 0; i < c.length; i++)
+            if (c[i].spacerHeight !== undefined && c[i].visible)
+                h = Math.max(h, c[i].mapToItem(flickable, 0, c[i].height).y)
+        return h
+    }
+
     function scrollDown() {
         var f = flickable
         if (!f || !more) return
         f.cancelFlick()
-        var y = Math.min(endY, f.contentY + Math.max(f.height / 2, f.height - band))
+        var y = Math.min(endY, f.contentY + Math.max(80, f.height - band - covered()))   // no line is skipped
         if (still) { f.contentY = y; return }
         go.to = y
         go.restart()

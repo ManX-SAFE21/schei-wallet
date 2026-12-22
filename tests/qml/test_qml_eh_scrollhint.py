@@ -38,7 +38,9 @@ wait(300)
 assert hint.property("more") and hint.isVisible(), "overflow: the hint shows"
 tap()
 wait(800)
-assert abs(y() - (600 - 92)) < 2, "one tap goes down about one screen: %s" % y()
+assert abs(y() - (600 - 92 - 150)) < 2, "one tap: the first hidden line comes just under the page top: %s" % y()
+tap()
+wait(800)
 tap()
 wait(900)
 assert abs(y() - 900) < 2, "it stops at the end: %s" % y()
@@ -58,6 +60,10 @@ import QtQuick
 import "%s"
 Item {
     width: 393; height: 600
+    Item {   // the fixed top of a page, like EhBackBar
+        z: 10; width: parent.width; height: 150
+        function spacerHeight(sp) { return 128 + sp }
+    }
     Flickable {
         id: flick
         objectName: "probeFlick"
