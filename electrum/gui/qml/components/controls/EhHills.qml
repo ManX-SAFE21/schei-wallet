@@ -19,7 +19,7 @@ Item {
     property real topInset: 0
     property color skyColor: '#f8eed6'
     // big landscape (no sunTop given): the sun never goes up under the status bar / test band
-    readonly property real _safeTop: (typeof app !== 'undefined' && app) ? app.statusBarHeight + 4 : 0
+    readonly property real _safeTop: (typeof app !== 'undefined' && app) ? app.ehBarOver(root) + 4 : 0
 
     Rectangle {
         visible: root.topInset > 0

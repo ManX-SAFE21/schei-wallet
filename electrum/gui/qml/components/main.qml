@@ -22,6 +22,14 @@ ApplicationWindow
     readonly property bool ehTest: Network.isTestNet
     readonly property int ehTestBand: ehTest ? 22 : 0
     readonly property int statusBarHeight: (AppController ? AppController.getStatusBarHeight() : 0) + ehTestBand
+    // how much of the status bar really covers this item. The pages of the stack are moved down by Qt
+    // itself on Android 15+ (topPadding), dialogs are not: counting it again left an empty strip above
+    // the hills (owner 22/12, Pixel 7). It reads the parents, so a binding on it follows them.
+    function ehBarOver(item) {
+        for (var it = item; it; it = it.parent)
+            if (it === mainStackView) return Math.max(0, statusBarHeight - topPadding)
+        return statusBarHeight
+    }
     // a property (not a call): on Android 14 without edge-to-edge the Qt window can end under the
     // Android keys; AppController measures it once the window is laid out (owner 16/11, Galaxy A15)
     readonly property int navigationBarHeight: AppController ? AppController.navigationBarHeight : 0

@@ -17,6 +17,7 @@ ColumnLayout {
     property int stepNow: 1
     property bool stepsBack: true
     property int bandHeight: 62   // owner 22/11: lower on the 12-words page (all on one page)
+    readonly property real barOver: app.ehBarOver(root)
     signal stepClicked(int n)
 
     Layout.fillWidth: true
@@ -24,18 +25,19 @@ ColumnLayout {
 
     EhHills {
         band: true
+        clip: true                 // the sun's rays never go over the status bar (Pixel 7)
         fade: false                // the drawing itself ends in the parchment
         // the drawing (393 x 86) keeps its proportions under any status bar: the 24 px of sky
         // it has above the hills stay, the rest of the status bar is plain sky
-        topInset: Math.max(0, app.statusBarHeight - 24)
+        topInset: Math.max(0, root.barOver - 24)
         Layout.fillWidth: true
-        Layout.preferredHeight: (root.steps.length > 0 ? 92 : root.bandHeight) + app.statusBarHeight
+        Layout.preferredHeight: (root.steps.length > 0 ? 92 : root.bandHeight) + root.barOver
         showSun: root.steps.length === 0
         rays: true
         // T2/T5: fixed small sun right under the status bar (it was sized and placed
         // as a share of the band, so with a tall status bar it covered the battery)
         sunSize: 40
-        sunTop: app.statusBarHeight + 6
+        sunTop: root.barOver + 6
         sunRight: 38
         Layout.leftMargin: -22
         Layout.rightMargin: -22
@@ -45,7 +47,7 @@ ColumnLayout {
             anchors.right: parent.right
             anchors.leftMargin: 26
             anchors.rightMargin: 26
-            y: app.statusBarHeight + 6
+            y: root.barOver + 6
             steps: root.steps
             current: root.stepNow
             allowBack: root.stepsBack

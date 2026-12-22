@@ -241,6 +241,16 @@ class TestContentAboveTheKeys(TestCase):
         with open(os.path.join(d, 'main.qml'), encoding='utf-8') as f:
             self.assertIn('height: _keyboardFreeZone.height - app.topPadding - (header.visible', f.read())
 
+    def test_status_bar_counted_once(self):
+        # owner 22/12 (Pixel 7): an empty strip above the hills of the inner pages
+        import os
+        d = os.path.join(os.path.dirname(qeapp.__file__), 'components')
+        for name in ('EhPageTop.qml', 'EhHills.qml'):
+            with open(os.path.join(d, 'controls', name), encoding='utf-8') as f:
+                s = f.read()
+            self.assertIn('app.ehBarOver(root)', s)
+            self.assertNotIn('app.statusBarHeight', s)
+
     def test_banknote_follows_the_wallet_colour(self):
         import os
         d = os.path.join(os.path.dirname(qeapp.__file__), 'components', 'controls')
