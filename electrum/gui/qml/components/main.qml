@@ -2019,6 +2019,9 @@ ApplicationWindow
         if (code === 'too_low') return qsTr('In the wallet there is <b>%1</b>: <b>not enough</b> for the inheritance.').arg(
                 Daemon.currentWallet ? ehMoney(Daemon.currentWallet.ehTotal) : '') + ehHeirNeedText(message) + ' ' + qsTr('Receive more bitcoin, then try again.')
         if (code === 'dust') return qsTr("The shares of one or more heirs are <b>too small</b>.") + ' ' + qsTr('Change the percentages or remove someone.')
+        // owner 27/12: message = the name of the heir who would receive nothing
+        if (code === 'small_share') return qsTr('The share of <b>%1</b> is too small: the bitcoin network does not accept payments under about 550 sats, and nothing would arrive. Raise the share, receive more bitcoin or remove %1.')
+                .arg((message || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'))
         if (code === 'keeper_fee') return ehLevel() === 'esperto'
                 ? qsTr('The keepers ask more than your maximum price (%1). Raise it or choose other keepers in Settings › Inheritance.').arg(ehSatsText(ehHeirState(ehBal()).keeperMax || 50000))
                 : qsTr('The keepers today ask more than Schȅi accepts (%1). Try again later, or choose them yourself at the EXPERT level.').arg(ehSatsText(ehHeirState(ehBal()).keeperMax || 50000))

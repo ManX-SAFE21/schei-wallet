@@ -987,6 +987,8 @@ STRINGS = {
         'The shares of one or more heirs are <b>too small</b>.': 'Le quote di uno o più eredi sono <b>troppo piccole</b>.',
         'The bitcoin network does not accept payments of a few hundred sats: they are called «dust», because spending them would cost more than receiving them.': 'La rete bitcoin non accetta pagamenti di poche centinaia di sat: si chiamano «dust», cioè «polvere», perché costerebbe più spenderli che riceverli.',
         'Change the percentages or remove someone.': 'Cambia le percentuali o togli qualcuno.',
+        'The share of <b>%1</b> is too small: the bitcoin network does not accept payments under about 550 sats, and nothing would arrive. Raise the share, receive more bitcoin or remove %1.':
+            'La parte di <b>%1</b> è troppo piccola: la rete bitcoin non accetta pagamenti sotto circa 550 sat, e non riceverebbe niente. Alza la sua parte, ricevi altri bitcoin oppure togli %1.',
         'The keepers ask more than your maximum price (%1). Raise it or choose other keepers in Settings › Inheritance.': 'I custodi chiedono più del tuo prezzo massimo (%1). Alzalo o scegli altri custodi in Impostazioni › Eredità.',
         'The keepers today ask more than Schȅi accepts (%1). Try again later, or choose them yourself at the EXPERT level.': 'I custodi oggi chiedono più di quanto Schȅi accetta (%1). Riprova più tardi, oppure sceglili tu nel livello ESPERTO.',
         'Maximum price of a keeper': 'Prezzo massimo di un custode',
@@ -2317,6 +2319,8 @@ STRINGS = {
         'The shares of one or more heirs are <b>too small</b>.': 'Le quote de uno o più eredi le xe <b>massa picole</b>.',
         'The bitcoin network does not accept payments of a few hundred sats: they are called «dust», because spending them would cost more than receiving them.': 'La rete bitcoin no la aceta pagamenti de poche centinaia de sat: i se ciama «dust», cioè «polvare», parché costaria de più spenderli che riceverli.',
         'Change the percentages or remove someone.': 'Cambia le percentuali o cava qualchedun.',
+        'The share of <b>%1</b> is too small: the bitcoin network does not accept payments under about 550 sats, and nothing would arrive. Raise the share, receive more bitcoin or remove %1.':
+            'La parte de <b>%1</b> la xe massa picola: la rete bitcoin no la aceta pagamenti soto circa 550 sat, e no ghe rivaria gnente. Alsa la so parte, ricevi altri bitcoin opure cava %1.',
         'The keepers ask more than your maximum price (%1). Raise it or choose other keepers in Settings › Inheritance.': 'I custodi i domanda più del to prezzo massimo (%1). Alzilo o sielzi altri custodi in Impostazion › Eredità.',
         'The keepers today ask more than Schȅi accepts (%1). Try again later, or choose them yourself at the EXPERT level.': 'I custodi ancuo i domanda più de quel che Schȅi el aceta (%1). Riprova più tardi, opure sielzili ti nel livel ESPERTO.',
         'Maximum price of a keeper': 'Prezzo massimo de un custode',

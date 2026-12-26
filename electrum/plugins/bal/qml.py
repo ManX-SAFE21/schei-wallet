@@ -1063,10 +1063,12 @@ class QEBal(PluginQObject):
             # the reminder its prepare is refused); renew() prepares after the invalidation
             out = {'result': 'estimate'}
             heir_rows, fee_min, fee_max, miner_fee = self._estimate(heirs, keepers, balance - renew_fee, show)
+            self._shares_ready(keepers, balance - renew_fee)
         else:
             out = self._prepare()
             items = self._live_items(wallet, coins=coins)
             heir_rows, fee_min, fee_max, miner_fee = self._split(_newest(items), heirs, coins)
+            self._nobody_left_out(_newest(items), heirs)
         delivery_ = self._min_locktime(self._live_items(wallet, coins=coins)) or int(show.get('locktime') or 0)
         days = _days(show.get('threshold'))
         if change in ('renew', 'update'):
@@ -1101,7 +1103,9 @@ class QEBal(PluginQObject):
         if self._read_state(wallet).get('phase') in ('due', 'expired'):
             raise _Fail('needs_renew', 'The inheritance must be renewed.')
         self._heirs_ready()
-        self._keepers()
+        keepers = self._keepers()
+        coins = self._coins(wallet)
+        self._shares_ready(keepers, sum(coins.values()), len(coins))
         self._prepare()
         sent, total = self._sign_and_send()
         return {'delivery': self._min_locktime(self._live_items(wallet)), 'sent': sent, 'total': total}
@@ -1156,7 +1160,38 @@ class QEBal(PluginQObject):
     def _renew_precheck(self):
         """What a renewal needs before its invalidation: heirs at 100% and keepers that answer."""
         self._heirs_ready()
-        self._keepers()
+        keepers = self._keepers()
+        fee = getattr(self._local, 'inv_fee', None) or {}
+        left = sum(self._coins(self._local.wallet).values()) - int(fee.get('sats') or 0)
+        self._shares_ready(keepers, left)
+
+    def _shares_ready(self, keepers, balance, n_coins=1):
+        """27/12/2026: no heir left with nothing, seen BEFORE a new will takes the place of the old one.
+
+        The plugin leaves out an heir whose share is dust and goes on (the share goes to the
+        miners): Schȅi stops and says the name. ``balance``: what the new will can spend.
+        """
+        heirs = self._cmd('bal_heirs_list') or {}
+        show = self._cmd('bal_delivery_show') or {}
+        # _estimate counts one coin: the others cost too
+        more = int(round(68 * max(0, n_coins - 1) * float(show.get('baltx_fees') or 1)))
+        rows = self._estimate(heirs, keepers, balance - more, show)[0]
+        dust = int(self._local.wallet.dust_threshold())
+        self._fail_small([r for r in rows if r['sats'] <= dust], len(rows))
+
+    def _nobody_left_out(self, items, heirs):
+        """The same on the copies just prepared: every heir is in every keeper's copy."""
+        paid = [{o.address for o in tx_from_any(it['tx']).outputs()} for it in items]
+        self._fail_small([{'name': n, 'percent': _percent(v[1]) or 0} for n, v in heirs.items()
+                          if any(v[0] not in outs for outs in paid)], len(heirs))
+
+    @staticmethod
+    def _fail_small(left_out, n_heirs):
+        if not left_out:
+            return
+        if len(left_out) >= n_heirs:      # nobody would receive: it is the money, not the shares
+            raise _Fail('too_low', 'Not enough for the heirs.')
+        raise _Fail('small_share', min(left_out, key=lambda r: r['percent'])['name'])
 
     def _invalidate(self, wallet, on_sent=None):
         """``bal_will_invalidate`` + ``signtransaction`` + ``broadcast``, then wait (F4).
@@ -1376,6 +1411,9 @@ class QEBal(PluginQObject):
             raise _Fail('user', 'This keeper is not among the ones you chose.')
         if any(_fee_of(wes.get(u)) > cap for u in new):
             raise _Fail('keeper_fee', 'This keeper asks more than the maximum price.')
+        coins = self._coins(wallet)
+        self._shares_ready([{'feeSats': _fee_of(wes.get(u))} for u in new + selected
+                            if (pings.get(u) or {}).get('ok')], sum(coins.values()), len(coins))
         for u in selected:
             if not (pings.get(u) or {}).get('ok'):
                 self._cmd('bal_willexecutors_select', u, value=False)

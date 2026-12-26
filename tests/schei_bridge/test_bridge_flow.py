@@ -488,7 +488,7 @@ def test_too_little_money_says_so(monkeypatch, keeper_fee, heirs):
                 s.close()
                 constants.net = start_net
     # two heirs can share a few sats badly: only then «the shares are too small»
-    allowed = {'too_low'} if heirs == 1 else {'too_low', 'dust'}
+    allowed = {'too_low'} if heirs == 1 else {'too_low', 'dust', 'small_share'}
     assert set(codes.values()) <= allowed, codes
     assert codes[488] == 'too_low'
 
@@ -520,8 +520,65 @@ def test_the_money_needed_is_right(monkeypatch, keeper_fee, shares):
     assert keeper_fee < need < keeper_fee + 40000
     enough = review(need)
     assert enough[0] == 'done' and all(h['sats'] > 0 for h in enough[2]['heirs']), need
-    less = review(need * 9 // 10)      # refused, or somebody with a small share receives nothing
-    assert less[0] == 'failed' or any(h['sats'] == 0 for h in less[2]['heirs']), need
+    less = review(need * 9 // 10)
+    assert less[0] == 'failed' and less[2] in ('too_low', 'small_share', 'dust'), (need, less)
+    if less[2] == 'small_share':
+        assert less[3] == 'Heir%d' % (len(shares) - 1)      # the name of the smallest one
+
+
+def _poor_session(monkeypatch, sats, shares, keeper_fee=1000):
+    add_coin = Session.add_coin
+    monkeypatch.setattr(Session, 'add_coin', lambda self, _v: add_coin(self, sats))
+    s = Session(monkeypatch)
+    s.keepers.fees = {K0: keeper_fee, K1: keeper_fee}
+    s.ok('refresh')
+    for name, a, share in shares:
+        s.ok('heirSave', '', name, a, share)
+    s.ok('setPeriod', 24)
+    return s
+
+
+def test_an_heir_who_would_receive_nothing_stops_the_review(monkeypatch):
+    """Owner 27/12: never an inheritance that leaves somebody out without a word."""
+    net = constants.net
+    s = _poor_session(monkeypatch, 18540, [('Marco', MARCO, 95), ('Tony', GIULIA, 5)])
+    try:
+        ev, _ = s.call('review')
+        assert ev == ('failed', 'review', 'small_share', 'Tony'), ev
+        assert not any(s.keepers.held.values())      # nothing signed nor sent
+        s.ok('heirSave', 'Marco', 'Marco', MARCO, 60)
+        s.ok('heirSave', 'Tony', 'Tony', GIULIA, 40)
+        assert all(h['sats'] > 0 for h in s.ok('review')['heirs'])
+        s.ok('confirm')
+    finally:
+        s.close()
+        constants.net = net
+
+
+@pytest.mark.parametrize('job', ['update', 'renew', 'replaceKeepers'])
+def test_an_heir_who_would_receive_nothing_leaves_the_will_in_force(monkeypatch, job):
+    """The will in force stays as it is: nothing cancelled, prepared or sent."""
+    net = constants.net
+    s = _poor_session(monkeypatch, 40000, [('Marco', MARCO, 95), ('Tony', GIULIA, 5)])
+    try:
+        s.ok('review')
+        s.ok('confirm')
+        before = {u: dict(h) for u, h in s.keepers.held.items()}
+        # now the keepers ask more: with this money Tony would receive nothing
+        s.keepers.fees = {K0: 25000, K1: 25000, E1: 25000}
+        s.keepers.listed = [E1]
+        if job == 'replaceKeepers':
+            s.ok('findKeeper')
+            ev, _ = s.call(job, [E1])
+        else:
+            ev, _ = s.call(job)
+        assert ev == ('failed', job, 'small_share', 'Tony'), ev
+        assert {u: dict(h) for u, h in s.keepers.held.items()} == before
+        # «needs_update»: the keepers' new price was read; the envelope they hold is still good
+        assert s.state['phase'] in ('active', 'needs_update'), s.state['phase']
+    finally:
+        s.close()
+        constants.net = net
 
 
 def test_wrong_inputs(s):

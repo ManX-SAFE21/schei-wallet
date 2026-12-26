@@ -284,7 +284,7 @@ class TestMoneyErrorsInSchèiWords:
         # 26/12: every other code has one list of words only, in main.qml
         assert "return app.ehHeirErrorText(code, message)" in t
         m = _read('main.qml')
-        for code in ('keeper_fee', 'refused', 'unsure', 'renew_sent', 'no_fee', 'address_kind'):
+        for code in ('keeper_fee', 'small_share', 'refused', 'unsure', 'renew_sent', 'no_fee', 'address_kind'):
             assert "if (code === '%s') return" % code in m
         assert 'or choose them yourself at the EXPERT level' in m
         assert "return ehHeirPlainText(message)" in m
