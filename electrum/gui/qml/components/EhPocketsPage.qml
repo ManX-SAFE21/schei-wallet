@@ -481,8 +481,11 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: -14
             EhBackLink {
+                id: back
                 Layout.topMargin: 0
                 Layout.fillWidth: true
+                title: qsTr('Your gold coins')
+                ruleExtra: 37
                 text: '‹ ' + qsTr('Advanced privacy')
                 onClicked: app.ehPop()
             }
@@ -495,7 +498,7 @@ Item {
                 MouseArea { anchors.fill: parent; anchors.margins: -8; onClicked: page.showHelp() }
             }
         }
-        EhTitle { Layout.topMargin: -6; text: qsTr('Your gold coins') }
+        EhTitle { visible: !back.titleInRow; Layout.topMargin: -6; text: back.title }
         Label {
             Layout.fillWidth: true
             Layout.topMargin: -4

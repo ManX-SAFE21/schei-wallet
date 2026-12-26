@@ -26,6 +26,23 @@ class TestCompactTop(TestCase):
                 if f'text: {ident}.title' in src:
                     self.assertIn(f'!{ident}.titleInRow', src, path)
 
+    def test_every_page_has_its_title_on_the_row(self):
+        # owner 26/12: "this holds for every page". Only these have none: their content is the title
+        # (logo, coin, amount), or a pill already stands beside the link (the coin picker)
+        without = {'EhAboutPage', 'EhCoinDetailPage', 'EhTxDetailsPage', 'EhCoinPickerDialog'}
+        found = set()
+        for path in glob.glob(os.path.join(COMP, 'Eh*.qml')):
+            src = open(path, encoding='utf-8').read()
+            if re.search(r'EhBack(Bar|Link) \{', src) and not re.search(r'(bar|back)\.titleInRow|title: qsTr\(.Inheritance', src):
+                found.add(os.path.basename(path)[:-4])
+        self.assertLessEqual(found, without)
+
+    def test_inheritance_badge_always_somewhere(self):
+        # beside the title, or under it when there is no room: one of the two, never none
+        src = _src('EhHeirStatusPage')
+        self.assertIn('visible: !page.foreign && !topBadge.visible', src)
+        self.assertIn('implicitWidth + 16 <= bar.freeW', src)
+
     def test_receive_small_buttons_not_tied_to_each_other(self):
         # a row shown "if one of its buttons is visible" never shows: they are hidden with it
         src = _src('EhReceiveDialog')
@@ -34,6 +51,15 @@ class TestCompactTop(TestCase):
 
     def test_receive_qr_never_too_small(self):
         self.assertIn('Math.max(200, Math.min(', _src('EhReceiveDialog'))
+
+
+class TestAndroidQt(TestCase):
+
+    def test_no_accessible_properties(self):
+        # The Qt of our Android build has no accessibility: a file with "Accessible." does not load on the
+        # phone (on the computer it does). 1.0.7 first build: "Update the inheritance" did not open.
+        for path in glob.glob(os.path.join(COMP, '**', '*.qml'), recursive=True):
+            self.assertNotIn('Accessible.', open(path, encoding='utf-8').read(), path)
 
 
 class TestWaitBox(TestCase):

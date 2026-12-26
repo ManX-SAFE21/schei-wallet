@@ -23,8 +23,6 @@ Rectangle {
     color: S.ivory
     border.width: 2
     border.color: S.gold
-    Accessible.role: Accessible.StaticText
-    Accessible.name: title.text + ' ' + (done ? '' : note)
 
     RowLayout {
         id: row

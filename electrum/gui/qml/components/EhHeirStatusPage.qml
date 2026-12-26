@@ -196,13 +196,52 @@ Item {
         TapHandler { id: lkTap; margin: 8; onTapped: lk.clicked() }
     }
 
+    // the state in short: "✓ Active" / "to renew"
+    component Badge: Rectangle {
+        implicitWidth: badgeRow.implicitWidth + 20
+        implicitHeight: 30
+        radius: 12
+        color: page.badgeKind === 'red' ? S.dangerBg : (page.badgeKind === 'yellow' ? '#fbefc4' : S.tipBg)
+        border.width: 1.5
+        border.color: page.badgeKind === 'red' ? '#d99aa8' : (page.badgeKind === 'yellow' ? '#e2c46a' : S.tipEdge)
+        Row {
+            id: badgeRow
+            anchors.centerIn: parent
+            spacing: 6
+            Label {
+                visible: page.keepersAlarm || (page.todo !== 'renew' && page.todo !== 'unfinished')
+                text: page.noHeirs ? '⚠' : page.badgeKind === 'red' ? '✕' : (page.badgeKind === 'yellow' ? '⚠' : '✓')
+                color: badgeLbl.color
+                font.pixelSize: app.ehFsText
+                font.bold: true
+            }
+            Label {
+                id: badgeLbl
+                text: page.badgeText
+                color: page.badgeKind === 'red' ? S.wine : (page.badgeKind === 'yellow' ? '#7a5a00' : S.oliveInk)
+                font.family: BodyFont ? BodyFont : font.family
+                font.pixelSize: app.ehFsText
+                font.bold: true
+            }
+        }
+    }
+
     Component.onCompleted: if (bal && !bal.busy && !foreign) bal.checkCustodians()
 
     Rectangle { anchors.fill: parent; color: S.parch }
 
     EhBackBar {
         id: bar
+        title: qsTr('Inheritance')
         onClicked: app.stack.pop()
+    }
+    // owner 26/12: link, badge and title on one row
+    Badge {
+        id: topBadge
+        z: 11
+        visible: !page.foreign && implicitWidth + 16 <= bar.freeW
+        x: bar.freeX + (bar.freeW - width) / 2
+        y: bar.hillsH - 4 + (48 - height) / 2
     }
 
     Flickable {
@@ -220,63 +259,10 @@ Item {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            // title with the badge on the right ("✓ Active" / "to renew")
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 4
-                spacing: 8
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 10
-                    Image {
-                        Layout.alignment: Qt.AlignVCenter
-                        source: Qt.resolvedUrl('../../icons/eh_will.svg')
-                        sourceSize.width: 32
-                        sourceSize.height: 32
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: qsTr('Inheritance')
-                        color: S.wine
-                        font.family: SerifFont ? SerifFont : font.family
-                        font.weight: Font.ExtraBold
-                        font.pixelSize: app.ehFsBox
-                        fontSizeMode: Text.HorizontalFit     // a long badge ("✕ Not valid") at 360 px
-                        minimumPixelSize: 22
-                        elide: Text.ElideRight
-                    }
-                    Rectangle {
-                        visible: !page.foreign
-                        Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: badgeRow.implicitWidth + 20
-                        implicitHeight: 30
-                        radius: 12
-                        color: page.badgeKind === 'red' ? S.dangerBg : (page.badgeKind === 'yellow' ? '#fbefc4' : S.tipBg)
-                        border.width: 1.5
-                        border.color: page.badgeKind === 'red' ? '#d99aa8' : (page.badgeKind === 'yellow' ? '#e2c46a' : S.tipEdge)
-                        Row {
-                            id: badgeRow
-                            anchors.centerIn: parent
-                            spacing: 6
-                            Label {
-                                visible: page.keepersAlarm || (page.todo !== 'renew' && page.todo !== 'unfinished')
-                                text: page.noHeirs ? '⚠' : page.badgeKind === 'red' ? '✕' : (page.badgeKind === 'yellow' ? '⚠' : '✓')
-                                color: badgeText.color
-                                font.pixelSize: app.ehFsText
-                                font.bold: true
-                            }
-                            Label {
-                                id: badgeText
-                                text: page.badgeText
-                                color: page.badgeKind === 'red' ? S.wine : (page.badgeKind === 'yellow' ? '#7a5a00' : S.oliveInk)
-                                font.family: BodyFont ? BodyFont : font.family
-                                font.pixelSize: app.ehFsText
-                                font.bold: true
-                            }
-                        }
-                    }
-                }
-                EhRule {}
+            // no room beside the title (a long badge on a small phone): here
+            Badge {
+                visible: !page.foreign && !topBadge.visible
+                Layout.alignment: Qt.AlignRight
             }
 
             EhInfoBox {

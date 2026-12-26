@@ -9,8 +9,8 @@
 // A page with another header gives it as a child (it replaces the plain hills band):
 //   EhBackBar { id: bar; onClicked: ...; EhPageTop { title: ''; steps: app.ehSendSteps(); stepNow: 1 } }
 //   EhBackBar { id: bar; onClicked: ...; EhHeirTop { id: top; stepNow: 2 } }
-// title (owner 26/12): on the same row as the link when it fits (titleInRow), with the gold rule under the
-// row; too long for this phone and language: the page shows it under the link, as before:
+// title (owner 26/12): on the same row as the link (titleInRow; EhBarTitle makes it fit), with the gold rule
+// under the row; only a very long one stays under the link, as before:
 //   EhBackBar { id: bar; title: qsTr('Settings'); titleIcon: 'eh_gear.svg'; ... }
 //   EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 // showLink: false = band only (no link, e.g. after the payment left); linkEnabled: false = dimmed, no tap.
@@ -31,14 +31,17 @@ Item {
     property string title: ''
     property string titleIcon: ''
     property color titleColor: S.wine
-    readonly property bool titleInRow: title !== '' && showLink
-                                       && lbl.implicitWidth + rowTitle.implicitWidth + 24 <= width - 2 * sideInset - 8
+    readonly property bool titleInRow: showLink && rowTitle.level > 0
+    // the free room between the link and the title, for a badge of the page (EhHeirStatusPage)
+    readonly property real freeX: link.x + rowTitle.linkNow
+    readonly property real freeW: titleInRow ? rowTitle.x - freeX : 0
     readonly property real hillsH: holder.implicitHeight
     default property alias topData: holder.data
     signal clicked
 
     // height the Flickable's column must reserve at its top, for a column with this spacing
-    function spacerHeight(sp) { return !showLink ? hillsH : hillsH + (titleInRow ? 47 : 40) + sp }
+    // (title in the row: the column's own spacing under the rule is enough, owner 26/12)
+    function spacerHeight(sp) { return !showLink ? hillsH : titleInRow ? hillsH + 50 : hillsH + 40 + sp }
 
     z: 10
     x: 0
@@ -83,6 +86,8 @@ Item {
         text: root.title
         icon: root.titleIcon
         color: root.titleColor
+        linkText: root.text
+        room: root.width - 2 * root.sideInset - 8
     }
     ColumnLayout {
         visible: root.titleInRow
@@ -102,7 +107,7 @@ Item {
         Label {
             id: lbl
             anchors.verticalCenter: parent.verticalCenter
-            text: root.text
+            text: root.titleInRow ? rowTitle.link : root.text
             color: root.color
             font.family: BodyFont ? BodyFont : font.family
             font.pixelSize: app.ehFsStrong * 1.15

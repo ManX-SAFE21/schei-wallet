@@ -19,10 +19,11 @@ Item {
     property color color: S.wine
     property string title: ''
     property string titleIcon: ''
-    readonly property bool titleInRow: title !== '' && lbl.implicitWidth + rowTitle.implicitWidth + 24 <= width
+    readonly property bool titleInRow: rowTitle.level > 0
+    property real ruleExtra: 0             // the gold rule goes on under what the page puts at the right
     signal clicked
 
-    implicitWidth: lbl.implicitWidth
+    implicitWidth: rowTitle.linkW          // never from the label: it changes with the width
     implicitHeight: titleInRow ? 52 : 48
     Layout.topMargin: -14
     Layout.preferredHeight: implicitHeight
@@ -32,7 +33,7 @@ Item {
     Label {
         id: lbl
         y: (48 - height) / 2
-        text: root.text
+        text: root.titleInRow ? rowTitle.link : root.text
         color: root.color
         font.family: BodyFont ? BodyFont : font.family
         font.pixelSize: app.ehFsStrong * 1.15
@@ -55,11 +56,13 @@ Item {
         y: (48 - height) / 2
         text: root.title
         icon: root.titleIcon
+        linkText: root.text
+        room: root.width - 2
     }
     ColumnLayout {
         visible: root.titleInRow
         y: 49
-        width: parent.width
+        width: parent.width + root.ruleExtra
         EhRule {}
     }
     Item {                       // only the words are the link, not the title
