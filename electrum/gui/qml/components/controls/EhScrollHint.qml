@@ -61,14 +61,15 @@ Item {
         function onDraggingChanged() { if (root.flickable.dragging) go.stop() }
     }
 
+    // light (owner 26/12, choice A): the last lines stay readable, they only grow paler near the edge
     // the fade has no mouse area: taps and drags go to the content
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0) }
-            GradientStop { position: 0.14; color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0.35) }
-            GradientStop { position: 0.28; color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0.8) }
-            GradientStop { position: 0.42; color: root.tone }
+            GradientStop { position: 0.35; color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0) }
+            GradientStop { position: 0.7; color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0.45) }
+            GradientStop { position: 1.0; color: Qt.rgba(root.tone.r, root.tone.g, root.tone.b, 0.9) }
         }
     }
 
