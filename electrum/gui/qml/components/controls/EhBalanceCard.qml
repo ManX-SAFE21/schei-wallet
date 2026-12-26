@@ -53,6 +53,8 @@ Rectangle {
     property bool hasMoney: false
     property real frozenSats: 0         // coins blocked in "Le tue monete d'oro"
     property real arrivingSats: 0       // received, not confirmed yet (gold pill)
+    property bool arrivingOwn: false    // owner 26/12: it is my own money coming back: "waiting"
+    readonly property string arrivingWord: arrivingOwn ? qsTr('waiting %1') : qsTr('arriving %1')
     property real totalSats: 0
     function satsAmount(s) { return Config.unitsToSats((s / 100000000).toFixed(8)) }
     property bool showGear: false      // home: the settings button lives in the card
@@ -189,6 +191,7 @@ Rectangle {
             return
         var total = Daemon.currentWallet.ehTotal      // third review: with the money arriving
         root.arrivingSats = Daemon.currentWallet.ehArriving.satsInt
+        root.arrivingOwn = root.arrivingSats > 0 && Daemon.currentWallet.ehArrivingOwn
         root.euroText = app.ehEuro(total)
         root.btcText = app.ehBtc(total)
         root.hasMoney = total.satsInt > 0
@@ -473,7 +476,7 @@ Rectangle {
             radius: 12
             color: '#d9b25a'
             Label { id: arL; anchors.centerIn: parent; font.pixelSize: 12; font.bold: true; color: '#3f0f21'
-                    text: '⏳ ' + qsTr('arriving %1').arg(app.ehMoney(root.satsAmount(root.arrivingSats))) }
+                    text: '⏳ ' + root.arrivingWord.arg(app.ehMoney(root.satsAmount(root.arrivingSats))) }
         }
         // some coins blocked: how much can be spent and how much is blocked;
         // tapping "blocked" opens the gold coins (no PIN)
@@ -653,7 +656,7 @@ Rectangle {
                             ink: '#3f0f21'
                             wait: true
                             text: hPills.both ? app.ehMoney(root.satsAmount(root.arrivingSats))
-                                              : qsTr('arriving %1').arg(app.ehMoney(root.satsAmount(root.arrivingSats)))
+                                              : root.arrivingWord.arg(app.ehMoney(root.satsAmount(root.arrivingSats)))
                             shortText: app.ehMoney(root.satsAmount(root.arrivingSats))
                         }
                         Pill {

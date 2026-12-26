@@ -132,21 +132,22 @@ EhBottomSheet {
         kind: 'danger'
         text: root.error
     }
+    // owner 26/12: the button in evidence is the one that deletes nothing
     EhStitchButton {
         visible: root.stage === 'heirs' && !root.working
         kind: 'wine'
         icon: 'eh_lock_white.svg'
-        text: qsTr('Yes, delete them')
+        text: qsTr('No, keep them')
         enabled: !(root.bal && root.bal.busy)
-        onClicked: root.go(true)
+        onClicked: root.go(false)
     }
     EhStitchButton {
         visible: root.stage === 'heirs' && !root.working
         kind: 'paper'
         icon: 'eh_lock.svg'
-        text: qsTr('No, keep them')
+        text: qsTr('Yes, delete them')
         enabled: !(root.bal && root.bal.busy)
-        onClicked: root.go(false)
+        onClicked: root.go(true)
     }
 
     // ---- 3: done (or sent, the wallet will see it in a little while)

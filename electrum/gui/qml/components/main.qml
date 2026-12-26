@@ -1998,6 +1998,10 @@ ApplicationWindow
         if (code === 'offline') return qsTr('Internet is needed for the inheritance. Try again when you are connected.')
         if (code === 'custodians') return qsTr('No keeper answered. Your money is safe; try again later.')
         if (code === 'not_synced') return qsTr('Schȅi is still updating. Try again in a little while.')
+        // owner 26/12: the words of Àncòra for a renewal or cancellation that did not go through
+        if (code === 'refused') return qsTr('Interrupted: the network did not accept the operation, nothing has changed. Try again with a higher fee.')
+        if (code === 'unsure') return qsTr('I do not know if the operation left. Wait a few minutes and look at the Movements before trying again.')
+        if (code === 'renew_sent') return qsTr('The inheritance of before was cancelled. Schȅi may need a little time to record it. In a little while tap the INHERITANCE logo to complete the renewal.')
         if (code === 'no_heirs') return qsTr('First add at least one person.')
         if (code === 'address_kind') return qsTr('This wallet uses addresses that start with 1 or 3: the inheritance works only with addresses that start with bc1. Send the money to a new Schȅi wallet.')
         if (code === 'no_fee') return qsTr('First choose the cost of the operation.')

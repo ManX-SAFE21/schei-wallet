@@ -611,6 +611,20 @@ class QEWallet(AuthMixin, QObject, QtEventListener):
         self._eh_arriving.satsInt = max(0, self.wallet.get_balance()[1])
         return self._eh_arriving
 
+    @pyqtProperty(bool, notify=balanceChanged)
+    def ehArrivingOwn(self):
+        """Owner 26/12: True when all the money not confirmed yet comes back from my own
+        payments (change, renewal or cancellation of the inheritance)."""
+        w = self.wallet
+        if w.get_balance()[1] <= 0:
+            return False
+        waiting = [c for c in w.get_utxos() if c.block_height is not None and c.block_height <= 0]
+        for txid in {c.prevout.txid.hex() for c in waiting}:
+            tx = w.adb.db.get_transaction(txid)
+            if tx is None or not all(w.is_mine(w.adb.get_txin_address(i)) for i in tx.inputs()):
+                return False
+        return bool(waiting)
+
     @pyqtProperty(QEAmount, notify=balanceChanged)
     def ehTotal(self):
         if not hasattr(self, '_eh_total'):

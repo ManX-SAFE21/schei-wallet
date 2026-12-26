@@ -335,8 +335,8 @@ Item {
                 Kv {
                     key: qsTr('Every time you renew')
                     figure: true
-                    about: true
-                    value: page.rv ? (page.rv.renewFeeSats > 0 ? app.ehMoney(page.rv.renewFeeSats) : qsTr('as a payment')) : '…'
+                    about: !!(page.rv && page.rv.renewFeeSats > 0)
+                    value: page.rv ? (page.rv.renewFeeSats > 0 ? app.ehMoney(page.rv.renewFeeSats) : qsTr('only the network fee')) : '…'
                     last: true
                 }
             }

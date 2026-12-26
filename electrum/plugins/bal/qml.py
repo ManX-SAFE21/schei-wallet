@@ -164,6 +164,19 @@ def _fail_code(e):
     return 'user'
 
 
+def _broadcast_code(e):
+    """26/12/2026: what an error of ``broadcast`` means for the money.
+
+    ``refused``: the server answered no, the transaction is not on the network.
+    ``sent``: the server already has it (Electrum tries again when the first answer is lost).
+    ``unsure``: no answer (time out, line cut, unknown error): it may have left.
+    """
+    from electrum.interface import TxBroadcastServerReturnedError
+    if isinstance(e, TxBroadcastServerReturnedError):
+        return 'sent' if 'already' in str(e).lower() else 'refused'
+    return 'unsure'
+
+
 def _welist_order(wes):
     """Sort key of a keeper's url: its place in the public list (welist), best first.
 
@@ -630,7 +643,7 @@ class QEBal(PluginQObject):
             name_ = name.strip()
             address_ = address.strip()
             if not name_:
-                raise _Fail('user', 'Give a name.')
+                raise _Fail('user', 'Write a name for the heir.')
             if not is_address(address_):
                 raise _Fail('address', 'This is not a bitcoin address.')
             if not 1 <= int(percent) <= 100:
@@ -909,7 +922,7 @@ class QEBal(PluginQObject):
         self._step_to('sign')
         signed = self._cmd('bal_will_sign')
         if signed is None:  # the password getter gave nothing: wallet locked
-            raise _Fail('user', 'The wallet is locked.')
+            raise _Fail('user', 'The wallet is locked. Close Schȅi, open it again and try again.')
         self._step_to('send')
         try:
             out = self._cmd('bal_will_broadcast') or {}
@@ -1084,7 +1097,7 @@ class QEBal(PluginQObject):
         self._renew_precheck()
         inv = self._invalidate(wallet)
         if inv and not inv['seen']:
-            raise _Fail('not_synced', 'The renewal was sent: it is finished the next time.')
+            raise _Fail('renew_sent', 'The renewal was sent: it is finished the next time.')
         months = int((self._cmd('bal_delivery_show') or {}).get('period_months') or 0)
         if months:
             # the new will's reminder, counted on the period stored (owner 16/11, Q2)
@@ -1138,7 +1151,7 @@ class QEBal(PluginQObject):
         unsigned = self._with_fee(wallet, tx_from_any(inv['tx']), coins, fee)
         signed = self._cmd('signtransaction', unsigned)
         if not signed:
-            raise _Fail('user', 'The wallet is locked.')
+            raise _Fail('user', 'The wallet is locked. Close Schȅi, open it again and try again.')
         tx = tx_from_any(signed)
         # the chosen fee changed the txid: the label of an invalidation goes on the new one
         # (as BalController.invalidate_will), so a renewal cut in half reads "unfinished"
@@ -1151,7 +1164,15 @@ class QEBal(PluginQObject):
         try:
             txid = self._cmd('broadcast', signed) or tx.txid()
         except Exception as e:
-            raise _Fail('offline', str(e)) from None
+            code = _broadcast_code(e)
+            if code == 'refused':
+                raise _Fail('refused', str(e)) from None
+            txid = tx.txid()
+            if code == 'unsure':
+                # it may have left: if it did, a cancellation must not read as a renewal cut in half
+                if on_sent is not None:
+                    on_sent(txid)
+                raise _Fail('unsure', str(e)) from None
         if on_sent is not None:
             on_sent(txid)
         self._step_to('wait')
@@ -1321,7 +1342,7 @@ class QEBal(PluginQObject):
         pings = self._cmd('bal_willexecutors_ping', list(dict.fromkeys(selected + new))) or {}
         new = [u for u in new if (pings.get(u) or {}).get('ok')]
         if not new:
-            raise _Fail('custodians', 'This keeper does not answer.')
+            raise _Fail('user', 'The keeper does not answer.')
         # Opus review 18/11: never a keeper over the maximum price, nor one outside the chosen ones
         wes = self._cmd('bal_willexecutors_list') or {}
         cap, mine = self._keeper_max(), set(self._keepers_mine())

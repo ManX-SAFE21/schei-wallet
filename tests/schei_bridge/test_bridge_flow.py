@@ -911,7 +911,7 @@ def test_find_and_replace_keeper(s):
     # a keeper that does not answer cannot be the new one
     s.keepers.down.add(E2)
     ev, _ = s.call('replaceKeepers', [E2])
-    assert ev[:3] == ('failed', 'replaceKeepers', 'custodians')
+    assert ev[:3] == ('failed', 'replaceKeepers', 'user') and ev[3] == 'The keeper does not answer.'  # owner 26/12
     ev, _ = s.call('replaceKeepers', ['https://not.in.the.list'])
     assert ev[2] == 'user'
     ev, _ = s.call('replaceKeepers', [])
@@ -1426,3 +1426,99 @@ def test_all_heirs_removed_past_the_reminder_does_not_ask_to_renew(s):
     s.clock.now = s.state['warnAt'] + DAY
     s.ok('refresh')
     assert (s.state['phase'], s.state['updateReason']) == ('needs_update', 'no_heirs')
+
+
+# ---- 26/12/2026: the network says no, or does not answer, to a renewal or a cancellation ----
+
+def _refuse(s, monkeypatch, error, arrives=False):
+    """The next broadcasts end with ``error``; ``arrives``: the transaction left all the same."""
+    async def broadcast(tx, *, timeout=None):
+        if arrives:
+            s.network.broadcasts.append(tx.txid())
+            to_mempool(s.wallet, tx)
+        raise error
+    monkeypatch.setattr(s.network, 'broadcast_transaction', broadcast)
+
+
+def _errors():
+    from electrum.interface import (
+        RequestTimedOut, TxBroadcastHashMismatch, TxBroadcastServerReturnedError, TxBroadcastUnknownError)
+    from electrum.network import BestEffortRequestFailed
+    no = TxBroadcastServerReturnedError
+    return [(no('min relay fee not met'), 'refused'), (no('insufficient fee'), 'refused'),
+            (no('txn-mempool-conflict'), 'refused'),
+            (RequestTimedOut(), 'unsure'), (TxBroadcastUnknownError(), 'unsure'),
+            (TxBroadcastHashMismatch('x'), 'unsure'), (BestEffortRequestFailed('gave up'), 'unsure'),
+            (no('txn-already-in-mempool'), 'sent'), (no('Transaction already in block chain'), 'sent')]
+
+
+def test_what_a_broadcast_error_means():
+    for error, code in _errors():
+        assert bal_qml._broadcast_code(error) == code, repr(error)
+
+
+@pytest.mark.parametrize('op', ['renew', 'cancelWill'])
+@pytest.mark.parametrize('n,code', [(0, 'refused'), (3, 'unsure')])
+def test_refused_or_no_answer_leaves_the_will_in_force(s, monkeypatch, op, n, code):
+    delivery_before, _ = _due(s)
+    _refuse(s, monkeypatch, _errors()[n][0])
+    ev, _ = s.call(op, *([False] if op == 'cancelWill' else []))
+    assert ev[:3] == ('failed', op, code), ev
+    s.ok('refresh')
+    assert s.state['phase'] == 'due' and s.state['delivery'] == delivery_before
+    assert len(s.state['heirs']) == 2
+
+
+def test_already_known_to_the_server_goes_on(s, monkeypatch):
+    # Electrum tried twice: the first one had arrived, the second is answered «already in mempool»
+    _due(s)
+    _refuse(s, monkeypatch, _errors()[7][0], arrives=True)
+    s.ok('renew')
+    assert s.state['phase'] == 'active'
+
+
+def test_cancellation_without_an_answer_but_arrived(s, monkeypatch):
+    # it had left: the inheritance reads cancelled (draft), never «not finished, finish it?»
+    _due(s)
+    _refuse(s, monkeypatch, _errors()[3][0], arrives=True)
+    ev, _ = s.call('cancelWill', False)
+    assert ev[:3] == ('failed', 'cancelWill', 'unsure')
+    s.ok('refresh')
+    assert s.state['phase'] == 'draft'
+
+
+def test_renewal_sent_but_not_seen_yet_has_its_own_code(s, monkeypatch):
+    _due(s)
+    monkeypatch.setattr(bal_qml.QEBal, '_wait_seen', lambda self, wallet, txid, timeout=0: False)
+    ev, _ = s.call('renew')
+    assert ev[:3] == ('failed', 'renew', 'renew_sent')
+
+
+def test_every_plain_message_of_the_bridge_is_translated():
+    """The messages with the code ``user`` are shown as they are: Italian and Veneto must have them."""
+    import ast
+    import inspect
+    from electrum.eh_strings import STRINGS
+    found = set()
+    for node in ast.walk(ast.parse(inspect.getsource(bal_qml))):
+        if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == '_Fail' and len(node.args) == 2 \
+                and all(isinstance(a, ast.Constant) for a in node.args) and node.args[0].value == 'user':
+            found.add(node.args[1].value)
+    found.discard('The keepers must be 3, 5, 7 … 19.')      # a wrong call only: the page has no such choice
+    assert len(found) >= 7
+    for text in found:
+        for lang in ('it_IT', 'vec_IT'):
+            assert text in STRINGS[lang], (lang, text)
+
+
+def test_my_own_money_coming_back_is_not_arriving(s):
+    from electrum.gui.qml.qewallet import QEWallet
+    own = lambda: QEWallet.ehArrivingOwn.fget(SimpleNamespace(wallet=s.wallet))
+    _due(s)
+    s.ok('cancelWill', False)
+    assert s.wallet.get_balance()[1] > 0 and own() is True
+    # money of somebody else arrives too: «arriving» again
+    fund = funding_tx(s.wallet.get_receiving_addresses()[3], 50000, next(s.tags))
+    s.wallet.adb.add_transaction(fund)
+    s.wallet.adb.add_unverified_or_unconfirmed_tx(fund.txid(), 0)
+    assert own() is False

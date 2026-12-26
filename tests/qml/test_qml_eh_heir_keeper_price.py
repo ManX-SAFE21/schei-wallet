@@ -275,13 +275,18 @@ class TestMoneyErrorsInSchèiWords:
 
     def test_texts(self):
         t = _read('controls', 'EhHeirTop.qml')
-        for code in ('too_low', 'dust', 'keeper_fee'):
+        for code in ('too_low', 'dust'):
             assert "case '%s':" % code in t
         assert 'three post-dated cheques' in t and "they are called «dust»" in t
-        assert 'or choose them yourself at the EXPERT level' in t
         # never an English technical text
         assert 'return message || code' not in t
-        assert "return app.ehHeirPlainText(message)" in t
+        # 26/12: every other code has one list of words only, in main.qml
+        assert "return app.ehHeirErrorText(code, message)" in t
+        m = _read('main.qml')
+        for code in ('keeper_fee', 'refused', 'unsure', 'renew_sent', 'no_fee', 'address_kind'):
+            assert "if (code === '%s') return" % code in m
+        assert 'or choose them yourself at the EXPERT level' in m
+        assert "return ehHeirPlainText(message)" in m
 
     def test_italian(self):
         from electrum.eh_strings import STRINGS

@@ -14,7 +14,7 @@ EhPageTop {
         { icon: 'people', word: qsTr('Who'), title: qsTr('Who'), text: qsTr('Who receives?') },
         { icon: 'cal', word: qsTr('When'), title: qsTr('When'), text: qsTr('In how long?') },
         { icon: 'eye', word: qsTr('Check'), title: qsTr('Check'), text: qsTr('All right?') },
-        { icon: 'flag', word: qsTr('Done'), title: qsTr('Done'), text: qsTr('If you no longer answer, on the date the heirs receive.') }
+        { icon: 'flag', word: qsTr('Done'), title: qsTr('Done'), text: qsTr('If you stop renewing, from the delivery date the keepers send the envelope and the heirs receive.') }
     ]
 
     // what the bridge is doing now (bal.step), '' = nothing to say
@@ -40,24 +40,10 @@ EhPageTop {
     // a failed(op, code, message) of the bridge, in the app's words
     function failText(code, message) {
         switch (code) {
-        case 'offline':
-            return qsTr('Internet is needed for the inheritance. Try again when you are connected.')
-        case 'custodians':
-            return qsTr('No keeper answered. Your money is safe; try again later.')
         case 'percent':
             return qsTr('The total must be 100%.')
         case 'address':
             return qsTr('This is not a bitcoin address.')
-        case 'not_synced':
-            return qsTr('Schȅi is still updating. Try again in a little while.')
-        case 'no_heirs':
-            return qsTr('First add at least one person.')
-        case 'needs_renew':
-            return qsTr('First the inheritance must be renewed.')
-        case 'not_sent':
-            return qsTr('The envelope is ready but no keeper took it. Try again in a little while.')
-        case 'internal':
-            return qsTr('Something did not work. Your money is safe; try again later.')
         // owner 18/11: the money errors of the plugin, in Schȅi's words
         case 'too_low':
             return qsTr('In the wallet there is <b>%1</b>: <b>not enough</b> for the inheritance.').arg(
@@ -68,12 +54,8 @@ EhPageTop {
             return qsTr("The shares of one or more heirs are <b>too small</b>.")
                    + '<br><br>' + qsTr('The bitcoin network does not accept payments of a few hundred sats: they are called «dust», because spending them would cost more than receiving them.')
                    + '<br><br>' + qsTr('Change the percentages or remove someone.')
-        case 'keeper_fee':
-            return app.ehLevel() === 'esperto'
-                ? qsTr('The keepers ask more than your maximum price (%1). Raise it or choose other keepers in Settings › Inheritance.').arg(app.ehSatsText(app.ehHeirState(app.ehBal()).keeperMax || 50000))
-                : qsTr('The keepers today ask more than Schȅi accepts (%1). Try again later, or choose them yourself at the EXPERT level.').arg(app.ehSatsText(app.ehHeirState(app.ehBal()).keeperMax || 50000))
         }
-        // owner 18/11: never a technical English text: Schȅi's sentence when there is one, else a plain one
-        return app.ehHeirPlainText(message)     // Opus review 18/11: see main.qml
+        // every other code: the same words everywhere (main.qml)
+        return app.ehHeirErrorText(code, message)
     }
 }
