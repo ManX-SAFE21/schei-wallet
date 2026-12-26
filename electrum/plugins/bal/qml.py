@@ -141,15 +141,20 @@ KEEPERS_MINE_KEY = 'eh_heir_keepers_mine'
 def _fail_code(e):
     """owner 18/11: the plugin's money errors get their own code (said in Schȅi's words)."""
     from .core import heirs as heirs_mod, will as will_mod
-    c = e.__cause__ if e.__cause__ is not None else e
-    if isinstance(c, heirs_mod.WillExecutorFeeTooHighException):
-        return 'keeper_fee'
-    if isinstance(c, heirs_mod.HeirAmountIsDustException):
-        return 'dust'
-    if isinstance(c, will_mod.PercAmountException):     # Opus review 18/11: shares, not money
-        return 'percent'
-    if isinstance(c, (heirs_mod.BalanceTooLowException, will_mod.AmountException)):
-        return 'too_low'
+    # 26/12/2026 (phone, 488 sats): look at the whole chain. An error raised by the controller is
+    # raised again by the command «from itself»: then the plugin's own one is only in __context__
+    c, seen = e, []
+    while c is not None and c not in seen:
+        seen.append(c)
+        if isinstance(c, heirs_mod.WillExecutorFeeTooHighException):
+            return 'keeper_fee'
+        if isinstance(c, heirs_mod.HeirAmountIsDustException):
+            return 'dust'
+        if isinstance(c, will_mod.PercAmountException):     # Opus review 18/11: shares, not money
+            return 'percent'
+        if isinstance(c, (heirs_mod.BalanceTooLowException, will_mod.AmountException)):
+            return 'too_low'
+        c = c.__context__ if c.__cause__ is c else c.__cause__
     # owner 18/11 (phone test): "The will was not built (CODE)" of the plugin's build
     text = str(e)
     if '(WILLEXECUTOR_FEE_TOO_HIGH)' in text:
@@ -460,6 +465,8 @@ class QEBal(PluginQObject):
             except Exception:       # Opus review 18/11: never stuck on «busy»
                 _logger.error('QEBal _fail_code:\n%s', traceback.format_exc())
                 code = 'user'
+            if code == 'dust' and self._one_heir():
+                code = 'too_low'    # 26/12: no shares to change with one heir: it is the money
             outcome = ('failed', code, str(e))
         except Exception as e:
             _logger.error('QEBal %s failed:\n%s', op, traceback.format_exc())
@@ -470,6 +477,12 @@ class QEBal(PluginQObject):
         except Exception:
             _logger.error('QEBal state not read:\n%s', traceback.format_exc())
         self._finished.emit(op, (outcome, state))
+
+    def _one_heir(self):
+        try:
+            return len(self._cmd('bal_heirs_list') or {}) == 1
+        except Exception:
+            return False
 
     @pyqtSlot(str, object)
     def _on_finished(self, op, payload):

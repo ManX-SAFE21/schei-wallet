@@ -463,6 +463,36 @@ def test_fee_warning_never_blocks(s):
     assert review['custodianFeeSats'] == 300_000
 
 
+@pytest.mark.parametrize('heirs', [1, 2])
+@pytest.mark.parametrize('keeper_fee', [1000, 10000])
+def test_too_little_money_says_so(monkeypatch, keeper_fee, heirs):
+    """Owner 26/12 (phone, 488 sats): «not enough», never the generic sentence."""
+    add_coin = Session.add_coin
+    start_net = constants.net
+    codes = {}
+    for sats in (300, 488, 1000, 1500, 3000, 6000, keeper_fee, keeper_fee + 1000, keeper_fee + 5000):
+        with monkeypatch.context() as m:
+            m.setattr(Session, 'add_coin', lambda self, _v, sats=sats: add_coin(self, sats))
+            s = Session(m)
+            try:
+                s.keepers.fees = {K0: keeper_fee, K1: keeper_fee}
+                s.ok('refresh')
+                s.ok('heirSave', '', 'Carla', MARCO, 100 if heirs == 1 else 60)
+                if heirs == 2:
+                    s.ok('heirSave', '', 'Giulia', GIULIA, 40)
+                s.ok('setPeriod', 24)
+                ev, _ = s.call('review')
+                assert ev[0] == 'failed', (sats, ev)
+                codes[sats] = ev[2]
+            finally:
+                s.close()
+                constants.net = start_net
+    # two heirs can share a few sats badly: only then «the shares are too small»
+    allowed = {'too_low'} if heirs == 1 else {'too_low', 'dust'}
+    assert set(codes.values()) <= allowed, codes
+    assert codes[488] == 'too_low'
+
+
 def test_wrong_inputs(s):
     ev, _ = s.call('heirSave', '', 'Marco', 'not-an-address', 50)
     assert ev[2] == 'address'
