@@ -1994,16 +1994,21 @@ ApplicationWindow
         if (step === 'invalidate' || step === 'broadcast' || step === 'wait') return qsTr('I cancel the old envelope…')
         return ''
     }
+    // owner 27/12: how much the inheritance needs, only when the bridge knows it (message = sats)
+    function ehHeirNeedText(message) {
+        return /^[1-9]\d*$/.test(message || '')
+               ? ' ' + qsTr('At least about <b>%1</b> is needed.').arg(ehMoney(parseInt(message)).replace(/\s/g, '&nbsp;')) : ''
+    }
     function ehHeirErrorText(code, message) {
         if (code === 'offline') return qsTr('Internet is needed for the inheritance. Try again when you are connected.')
-        if (code === 'custodians') return qsTr('No keeper answered. Your money is safe; try again later.')
+        if (code === 'custodians') return qsTr('No keeper answers. Your money is safe. Check the internet connection and try again.')
         if (code === 'not_synced') return qsTr('Schȅi is still updating. Try again in a little while.')
         // owner 26/12: the words of Àncòra for a renewal or cancellation that did not go through
         if (code === 'refused') return qsTr('Interrupted: the network did not accept the operation, nothing has changed. Try again with a higher fee.')
         if (code === 'unsure') return qsTr('I do not know if the operation left. Wait a few minutes and look at the Movements before trying again.')
         if (code === 'renew_sent') return qsTr('The inheritance of before was cancelled. Schȅi may need a little time to record it. In a little while tap the INHERITANCE logo to complete the renewal.')
         if (code === 'no_heirs') return qsTr('First add at least one person.')
-        if (code === 'address_kind') return qsTr('This wallet uses addresses that start with 1 or 3: the inheritance works only with addresses that start with bc1. Send the money to a new Schȅi wallet.')
+        if (code === 'address_kind') return qsTr('This wallet uses addresses that start with 1 or 3: the inheritance works only with addresses that start with bc1q. Send the money to a new Schȅi wallet.')
         if (code === 'no_fee') return qsTr('First choose the cost of the operation.')
         if (code === 'percent') return qsTr('The shares of the people do not make 100%. Open the people and fix the shares.')
         if (code === 'needs_renew') return qsTr('First the inheritance must be renewed.')
@@ -2012,7 +2017,7 @@ ApplicationWindow
         if (code === 'busy') return ''
         // Opus review 18/11: the money errors here too (same words as «All right?»)
         if (code === 'too_low') return qsTr('In the wallet there is <b>%1</b>: <b>not enough</b> for the inheritance.').arg(
-                Daemon.currentWallet ? ehMoney(Daemon.currentWallet.ehTotal) : '') + ' ' + qsTr('Receive more bitcoin, then try again.')
+                Daemon.currentWallet ? ehMoney(Daemon.currentWallet.ehTotal) : '') + ehHeirNeedText(message) + ' ' + qsTr('Receive more bitcoin, then try again.')
         if (code === 'dust') return qsTr("The shares of one or more heirs are <b>too small</b>.") + ' ' + qsTr('Change the percentages or remove someone.')
         if (code === 'keeper_fee') return ehLevel() === 'esperto'
                 ? qsTr('The keepers ask more than your maximum price (%1). Raise it or choose other keepers in Settings › Inheritance.').arg(ehSatsText(ehHeirState(ehBal()).keeperMax || 50000))

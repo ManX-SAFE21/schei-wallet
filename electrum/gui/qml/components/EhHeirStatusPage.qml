@@ -123,7 +123,7 @@ Item {
         case 'received': return qsTr('If you do not update, the heirs receive everything <b>except %1</b>.').arg(app.ehHeirSats(st.uncoveredSats || 0).replace(/ /g, '&nbsp;'))
         case 'changed': return qsTr('Until you update, <b>the old envelope counts</b>, with the heirs and the shares of before.')
         case 'renew':
-            return phase === 'expired' ? qsTr('The delivery date has passed: <b>the inheritance can leave at any moment</b>.')
+            return phase === 'expired' ? qsTr('The delivery date has passed: <b>the heirs can already receive the bitcoin</b>.')
                                        : qsTr('If you do not renew, on <b>%1</b> the inheritance leaves by itself.').arg(app.ehHeirDate(st.delivery || 0))
         }
         return ''

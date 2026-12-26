@@ -270,7 +270,8 @@ class TestMoneyErrorsInSchèiWords:
         from electrum.util import UserFacingException
         assert _m()._fail_code(UserFacingException('x')) == 'user'
         src = open(_m().__file__, encoding='utf-8').read()
-        assert "code = _fail_code(e)" in src and "outcome = ('failed', code, str(e))" in src
+        assert "code = _fail_code(e)" in src and \
+            "outcome = ('failed', code, self._need_sats() if code == 'too_low' else str(e))" in src
         assert self._code(will.PercAmountException) == 'percent'   # Opus review 18/11
 
     def test_texts(self):

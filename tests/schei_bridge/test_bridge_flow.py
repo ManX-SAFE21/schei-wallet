@@ -493,6 +493,37 @@ def test_too_little_money_says_so(monkeypatch, keeper_fee, heirs):
     assert codes[488] == 'too_low'
 
 
+@pytest.mark.parametrize('shares', [(100,), (60, 40), (95, 5)])
+@pytest.mark.parametrize('keeper_fee', [1000, 50000])
+def test_the_money_needed_is_right(monkeypatch, keeper_fee, shares):
+    """Owner 27/12: «At least about X is needed»: with X every heir receives, with 9/10 of X not."""
+    add_coin = Session.add_coin
+    start_net = constants.net
+
+    def review(sats):
+        with monkeypatch.context() as m:
+            m.setattr(Session, 'add_coin', lambda self, _v: add_coin(self, sats))
+            s = Session(m)
+            try:
+                s.keepers.fees = {K0: keeper_fee, K1: keeper_fee}
+                s.ok('refresh')
+                for i, share in enumerate(shares):
+                    s.ok('heirSave', '', 'Heir%d' % i, (MARCO, GIULIA)[i], share)
+                s.ok('setPeriod', 24)
+                return s.call('review')[0]
+            finally:
+                s.close()
+                constants.net = start_net
+    ev = review(400)
+    assert ev[:3] == ('failed', 'review', 'too_low'), ev
+    need = int(ev[3])
+    assert keeper_fee < need < keeper_fee + 40000
+    enough = review(need)
+    assert enough[0] == 'done' and all(h['sats'] > 0 for h in enough[2]['heirs']), need
+    less = review(need * 9 // 10)      # refused, or somebody with a small share receives nothing
+    assert less[0] == 'failed' or any(h['sats'] == 0 for h in less[2]['heirs']), need
+
+
 def test_wrong_inputs(s):
     ev, _ = s.call('heirSave', '', 'Marco', 'not-an-address', 50)
     assert ev[2] == 'address'

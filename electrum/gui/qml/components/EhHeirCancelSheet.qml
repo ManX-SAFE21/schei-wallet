@@ -172,7 +172,7 @@ EhBottomSheet {
     }
     Para {
         visible: root.stage === 'done'
-        text: qsTr('The old envelope is no longer valid. Your money stays yours.')
+        text: qsTr('The old envelope is no longer valid. Your money stays yours, but without a new inheritance nobody will receive it.')
               + (root.deleteHeirs ? '' : ' ' + qsTr('Your heirs are still saved, ready for a new inheritance.'))
     }
     Para {

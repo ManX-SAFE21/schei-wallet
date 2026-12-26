@@ -43,11 +43,12 @@ EhPageTop {
         case 'percent':
             return qsTr('The total must be 100%.')
         case 'address':
-            return qsTr('This is not a bitcoin address.')
+            return qsTr('This is not a valid bitcoin address. Check that you copied all of it, with no characters missing or added.')
         // owner 18/11: the money errors of the plugin, in Schȅi's words
         case 'too_low':
             return qsTr('In the wallet there is <b>%1</b>: <b>not enough</b> for the inheritance.').arg(
                        Daemon.currentWallet ? app.ehMoney(Daemon.currentWallet.ehTotal).replace(/\s/g, '&nbsp;') : '')
+                   + app.ehHeirNeedText(message)
                    + '<br><br>' + qsTr('Today you pay nothing. The inheritance is like an envelope with three post-dated cheques: one for the heir, one for the miners and one for the keeper. It opens only on the day you chose.')
                    + '<br><br>' + qsTr('Receive more bitcoin, then try again.')
         case 'dust':

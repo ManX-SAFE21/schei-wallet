@@ -143,7 +143,10 @@ EhBottomSheet {
             font.family: BodyFont ? BodyFont : font.family
             font.pixelSize: app.ehFsText
             color: S.muted
-            text: qsTr('I ask you again next time you open Schȅi')
+            // owner 27/12: as Àncòra, "Later" changes nothing (not said once the date has passed)
+            text: root.st.phase === 'due'
+                  ? qsTr('Nothing changes: the inheritance of now stays valid. I ask you again next time you open Schȅi.')
+                  : qsTr('I ask you again next time you open Schȅi')
         }
     }
 }

@@ -36,7 +36,7 @@ Popup {
     }
     function body() {
         if (dot === 'ok') return qsTr('It covers all your money. You have nothing to do.')
-        if (phase === 'expired') return qsTr('It has expired. Tap the logo to make it again.')
+        if (phase === 'expired') return qsTr('The date has passed, but the envelope is still valid. Tap the logo to renew it.')
         if (phase === 'needs_update' && why === 'spent')
             return qsTr('You made a payment: <b>the inheritance is no longer valid</b>. If you do not update, the heirs receive nothing.<br>Tap the logo and press <b>Update with the PIN</b>. It costs nothing.')
         if (keepers === 'none' || keepers === 'invalid') return qsTr('No keeper has the envelope. Tap the logo to fix it.')
@@ -47,7 +47,9 @@ Popup {
         if (phase === 'needs_update') return qsTr('It must be put in order: for example the heirs changed, or a keeper no longer has the envelope. Tap the logo to fix it.')
         if (phase === 'due') return qsTr('It is time to renew it. Tap the logo to renew it.')
         if (phase === 'unfinished') return qsTr('It is not finished. Tap the logo to finish it.')
-        if (keepers === 'low') return qsTr('Few keepers have the envelope. Tap the logo to look at it.')
+        if (keepers === 'low') return heir.custodians.ok === 1
+                ? qsTr('Only <b>1 keeper of %1</b> has the envelope. Tap the logo to send it to others too.').arg(heir.custodians.total)
+                : qsTr('Only <b>%1 keepers of %2</b> have the envelope. Tap the logo to send it to others too.').arg(heir.custodians.ok).arg(heir.custodians.total)
         return qsTr('Tap the logo to look at it.')
     }
 

@@ -118,7 +118,7 @@ Item {
                 color: S.muted
                 font.family: BodyFont ? BodyFont : font.family
                 font.pixelSize: app.ehFsText
-                text: page.loading ? qsTr('I am asking the keepers their price…') : qsTr('No keeper answered. Try again later.')
+                text: page.loading ? qsTr('I am asking the keepers their price…') : qsTr('No keeper answers. Check the internet connection and try again.')
             }
             EhInfoBox {
                 visible: page.error !== ''

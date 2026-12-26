@@ -113,7 +113,7 @@ Item {
     function useAddress(s) {
         var a = addrOf(s)
         if (!bitcoin.isAddress(a)) {
-            addrError = qsTr('This is not a bitcoin address.')
+            addrError = qsTr('This is not a valid bitcoin address. Check that you copied all of it, with no characters missing or added.')
             return
         }
         if (Daemon.currentWallet && Daemon.currentWallet.isAddressMine(a)) {

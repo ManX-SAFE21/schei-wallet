@@ -471,7 +471,7 @@ class QEBal(PluginQObject):
         try:
             outcome = ('done', job() or {})
         except _Fail as f:
-            outcome = ('failed', f.code, f.message)
+            outcome = ('failed', f.code, self._need_sats() if f.code == 'too_low' else f.message)
         except UserFacingException as e:
             try:
                 code = _fail_code(e)
@@ -480,7 +480,8 @@ class QEBal(PluginQObject):
                 code = 'user'
             if code == 'dust' and self._one_heir():
                 code = 'too_low'    # 26/12: no shares to change with one heir: it is the money
-            outcome = ('failed', code, str(e))
+            # 27/12: with too little money the message is how much is needed (sats), the page says it
+            outcome = ('failed', code, self._need_sats() if code == 'too_low' else str(e))
         except Exception as e:
             _logger.error('QEBal %s failed:\n%s', op, traceback.format_exc())
             outcome = ('failed', 'internal', repr(e))
@@ -490,6 +491,29 @@ class QEBal(PluginQObject):
         except Exception:
             _logger.error('QEBal state not read:\n%s', traceback.format_exc())
         self._finished.emit(op, (outcome, state))
+
+    def _need_sats(self):
+        """About the least an inheritance needs, in sats, as text ('' when not known).
+
+        With one coin: the miner fee of the envelope, the dearest keeper that answered and
+        enough for the smallest share to be more than dust. Rounded up to 100 sats.
+        """
+        try:
+            heirs = self._cmd('bal_heirs_list') or {}
+            wes = self._cmd('bal_willexecutors_list') or {}
+            keepers = [{'feeSats': _fee_of(we)} for u, we in wes.items()
+                       if _is_keeper_url(u, we) and we.get('selected') and we.get('status') == 200]
+            shares = [_percent(v[1]) or 0 for v in heirs.values()]
+            if not keepers or not shares or min(shares) <= 0:
+                return ''
+            show = self._cmd('bal_delivery_show') or {}
+            _rows, _low, fee, miner = self._estimate(heirs, keepers, 0, show)
+            dust = int(self._local.wallet.dust_threshold()) + 1
+            need = fee + miner + int(math.ceil(dust * 100 / min(shares)))
+            return str(int(math.ceil(need / 100)) * 100)
+        except Exception:
+            _logger.error('QEBal need:\n%s', traceback.format_exc())
+            return ''
 
     def _one_heir(self):
         try:
@@ -645,7 +669,8 @@ class QEBal(PluginQObject):
             if not name_:
                 raise _Fail('user', 'Write a name for the heir.')
             if not is_address(address_):
-                raise _Fail('address', 'This is not a bitcoin address.')
+                raise _Fail('address', 'This is not a valid bitcoin address.'
+                                        ' Check that you copied all of it, with no characters missing or added.')
             if not 1 <= int(percent) <= 100:
                 raise _Fail('percent', 'The share must be from 1% to 100%.')
             old = None
