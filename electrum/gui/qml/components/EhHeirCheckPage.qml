@@ -334,8 +334,8 @@ Item {
                 EhDotLine {}
                 Kv {
                     key: qsTr('Every time you renew')
-                    figure: true
-                    about: !!(page.rv && page.rv.renewFeeSats > 0)
+                    figure: !!(page.rv && page.rv.renewFeeSats > 0)      // words are not a figure: plain text
+                    about: figure
                     value: page.rv ? (page.rv.renewFeeSats > 0 ? app.ehMoney(page.rv.renewFeeSats) : qsTr('only the network fee')) : '…'
                     last: true
                 }

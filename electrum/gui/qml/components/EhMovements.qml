@@ -27,7 +27,7 @@ Item {
         case 'lastweek': return qsTr('Last week')
         case 'thismonth': return qsTr('This month')
         case 'lastmonth': return qsTr('Last month')
-        case 'mempool': case 'local': return qsTr('Arriving')
+        case 'mempool': case 'local': return qsTr('Waiting')      // owner 27/12: money going out is here too
         default: return qsTr('Older')
         }
     }
@@ -170,7 +170,7 @@ Item {
                                 spacing: 4
                                 Label {
                                     Layout.fillWidth: true
-                                    Layout.maximumWidth: implicitWidth
+                                    Layout.maximumWidth: Math.ceil(implicitWidth) + 2   // the layout rounds down: «ieri 20:…»
                                     elide: Text.ElideRight
                                     text: app.ehWhen(row.model.timestamp, true)
                                     color: S.muted
@@ -193,6 +193,8 @@ Item {
                                 color: S.waitInk
                                 font.family: BodyFont ? BodyFont : font.family
                                 font.pixelSize: app.ehFsText
+                                fontSizeMode: Text.HorizontalFit     // a little smaller rather than cut
+                                minimumPixelSize: 11
                                 font.bold: true
                                 elide: Text.ElideRight
                             }
