@@ -43,6 +43,8 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Settings')
+        titleIcon: 'eh_gear.svg'
         onClicked: app.stack.pop()
     }
 
@@ -60,7 +62,7 @@ Item {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: qsTr('Settings'); icon: 'eh_gear.svg' }
+            EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 
             // T50: the level, at the top (BASE / MEDIO / ESPERTO)
             readonly property int lv: app.ehLevelNum()

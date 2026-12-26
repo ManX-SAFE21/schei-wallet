@@ -67,6 +67,7 @@ ElDialog {
 
     EhBackBar {
         id: bar
+        title: qsTr('How much do you pay for sending?')
         onClicked: root.doAccept()
     }
 
@@ -89,7 +90,7 @@ ElDialog {
         spacing: 10
 
         Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-        EhTitle { text: qsTr('How much do you pay for sending?') }
+        EhTitle { visible: !bar.titleInRow; text: bar.title }
         // owner 2026-12-17: moved here from the receipt of "Check carefully": what the tip is
         Label {
             Layout.fillWidth: true

@@ -53,6 +53,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Update Schȅi')
         text: '‹ ' + qsTr('Back')
         onClicked: app.stack.pop()
     }
@@ -70,7 +71,7 @@ Item {
             x: 16
             spacing: 14
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Update Schȅi') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             ColumnLayout {
                 Layout.fillWidth: true

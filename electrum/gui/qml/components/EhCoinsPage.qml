@@ -77,9 +77,13 @@ Item {
         anchors.bottomMargin: 12
         spacing: 10
 
-        EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-        EhBackLink { onClicked: app.ehPop() }
-        EhTitle { Layout.topMargin: -6; text: qsTr('Your gold coins') }
+        EhPageTop { title: ''; bandHeight: 46; Layout.leftMargin: 6; Layout.rightMargin: 6 }
+        EhBackLink {
+            id: back
+            title: qsTr('Your gold coins')
+            onClicked: app.ehPop()
+        }
+        EhTitle { visible: !back.titleInRow; Layout.topMargin: -6; text: back.title }
 
         // two tabs: coins / addresses
         EhSegmented {

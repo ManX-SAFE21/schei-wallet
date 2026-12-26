@@ -23,6 +23,8 @@ EhBottomSheet {
     property var result: ({})                  // replaceKeepers' answer
     property string error: ''
     property bool _mine: false
+    property bool sent: false                  // done: the green leaves open, then the sheet goes on
+    readonly property bool working: sent || (bal !== null && bal.busy && _mine)
 
     closable: !(bal && bal.busy && _mine)
     // the keepers that do not answer now (the title while looking)
@@ -96,7 +98,7 @@ EhBottomSheet {
             } else if (op === 'replaceKeepers') {
                 root._mine = false
                 root.result = result
-                root.stage = 'done'
+                root.sent = true
             }
         }
         function onFailed(op, code, message) {
@@ -196,28 +198,10 @@ EhBottomSheet {
         visible: root.stage === 'find' || root.stage === 'error'
         text: qsTr('I look at the public list of keepers and ask each one whether it is on.')
     }
-    RowLayout {
+    EhWaitBox {
         visible: root.stage === 'find'
-        Layout.alignment: Qt.AlignHCenter
-        spacing: 8
-        BusyIndicator { Layout.preferredWidth: 28; Layout.preferredHeight: 28; running: parent.visible }
-        Label {
-            text: root.bal && root.bal.busy ? app.ehHeirStepText(root.bal.step) || qsTr('I ask the keepers…') : qsTr('I ask the keepers…')
-            color: S.muted
-            font.family: BodyFont ? BodyFont : font.family
-            font.pixelSize: app.ehFsText
-            font.bold: true
-        }
-    }
-    Label {
-        visible: root.stage === 'find'
-        Layout.fillWidth: true
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsSmall
-        color: S.muted
-        text: qsTr('It takes a few seconds. I skip the .onion (Tor) addresses.')
+        step: root.bal && root.bal.busy ? app.ehHeirStepText(root.bal.step) || qsTr('I ask the keepers…') : qsTr('I ask the keepers…')
+        note: qsTr('It takes a few seconds. I skip the .onion (Tor) addresses.')
     }
 
     // ---- 2: found, confirm with the PIN
@@ -254,16 +238,11 @@ EhBottomSheet {
                   .arg(app.ehHeirDate(root.st.delivery))
               + ' <b>' + qsTr('Today you pay nothing.') + '</b>'
     }
-    Label {
-        visible: root.stage === 'pick' && root.bal !== null && root.bal.busy && root._mine
-        Layout.fillWidth: true
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        font.bold: true
-        color: S.wine
-        text: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+    EhWaitBox {
+        visible: root.stage === 'pick' && root.working
+        step: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+        done: root.sent
+        onFinished: { root.stage = 'done'; root.sent = false }
     }
     EhInfoBox {
         visible: root.error !== '' && !(root.bal && root.bal.busy)
@@ -271,7 +250,7 @@ EhBottomSheet {
         text: root.error
     }
     EhStitchButton {
-        visible: root.stage === 'pick'
+        visible: root.stage === 'pick' && !root.working
         kind: 'wine'
         icon: 'eh_lock_white.svg'
         text: qsTr('Send the envelope with the PIN')
@@ -293,7 +272,7 @@ EhBottomSheet {
         onClicked: root.find()
     }
     EhStitchButton {
-        visible: root.stage === 'pick' || root.stage === 'error' || root.stage === 'find'
+        visible: (root.stage === 'pick' && !root.working) || root.stage === 'error' || root.stage === 'find'
         kind: 'paper'
         text: qsTr('Cancel')
         enabled: root.closable

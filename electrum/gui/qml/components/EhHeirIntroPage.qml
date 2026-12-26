@@ -73,6 +73,8 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Inheritance')
+        titleIcon: 'eh_will.svg'
         onClicked: app.stack.pop()
     }
 
@@ -91,7 +93,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Inheritance'); icon: 'eh_will.svg' }
+            EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 
             Label {
                 Layout.fillWidth: true

@@ -40,6 +40,7 @@ ElDialog {
 
     EhBackBar {
         id: bar
+        title: dialog.pageTitle
         onClicked: dialog.doClose()
     }
 
@@ -59,7 +60,7 @@ ElDialog {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: dialog.pageTitle }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             Label {
                 Layout.fillWidth: true

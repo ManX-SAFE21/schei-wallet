@@ -122,6 +122,8 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('When to remind you')
+        titleIcon: 'eh_cal.svg'
         onClicked: app.stack.pop()
     }
 
@@ -139,7 +141,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('When to remind you'); icon: 'eh_cal.svg' }
+            EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 
             Label {
                 Layout.fillWidth: true

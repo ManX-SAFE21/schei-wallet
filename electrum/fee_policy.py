@@ -354,6 +354,20 @@ class FeeHistogram:
         # convert to sat/kbyte
         return int(fee * 1000)
 
+    def eh_fee_at_depth(self, target: int) -> float:
+        """Schȅi: sat/vB that puts a tx less than `target` vbytes from the tip; 0 if the queue
+        is shorter or unknown. A bucket holds the txs from its fee up to the fee of the bucket
+        above: we go above the whole bucket, but at most 50% over its own fee.
+        """
+        depth = 0
+        above = None
+        for fee, s in self._data or []:
+            depth += s
+            if depth > target:
+                return fee if above is None else min(above, fee * 1.5)
+            above = fee
+        return 0
+
     def depth_to_fee(self, slider_pos) -> Optional[int]:
         """Returns fee in sat/kbyte."""
         target = FeePolicy.depth_target(slider_pos)
@@ -381,10 +395,20 @@ class FeeHistogram:
         return capped_histogram, bytes_current
 
 
+# Schȅi: how deep in the mempool (vbytes from the tip) a tx may sit to be mined in N blocks.
+# Less than N full blocks, because better paying txs keep arriving while it waits.
+# Checked on the blocks of 2026-12-23 (busy evening): with 1.5 MvB for 5 blocks too many were late.
+EH_QUEUE_DEPTHS = {1: 400_000, 2: 800_000, 5: 1_000_000, 10: 4_000_000, 25: 10_000_000}
+# The histogram comes from ONE server: it can raise the fee only up to the larger of these
+EH_QUEUE_CAP_FEERATE = 10_000   # sat/kvB
+EH_QUEUE_CAP_RATIO = 3          # times the 2-block estimate
+
+
 class FeeTimeEstimates:
 
-    def __init__(self):
+    def __init__(self, mempool: Optional['FeeHistogram'] = None):
         self.data = {} # type: Dict[int, int]
+        self.mempool = mempool  # Schȅi: the queue of now, see _eh_queue_fee
 
     def get_data(self):
         return self.data
@@ -432,6 +456,19 @@ class FeeTimeEstimates:
             fee = self.eta_target_to_fee(1)
         return fee
 
+    def _eh_queue_fee(self, num_blocks: int, estimate: int) -> int:
+        """Schȅi: sat/kvB needed to pass the queue that the server reports now (0 if unknown).
+
+        Bitcoin Core's estimate looks at past blocks and is slow to follow the mempool: it
+        stays as the minimum, the queue can only raise it, within a cap.
+        """
+        depth = EH_QUEUE_DEPTHS.get(num_blocks)
+        if depth is None or self.mempool is None:
+            return 0
+        fee = self.mempool.eh_fee_at_depth(depth)
+        cap = max(EH_QUEUE_CAP_FEERATE, EH_QUEUE_CAP_RATIO * self.data.get(2, estimate))
+        return int(min(fee * 1000, cap))
+
     @impose_hard_limits_on_fee
     def eta_target_to_fee(self, num_blocks: int) -> Optional[int]:
         """Returns fee in sat/kbyte."""
@@ -444,6 +481,8 @@ class FeeTimeEstimates:
             fee = self.data.get(num_blocks)
             if fee is not None:
                 fee = int(fee)
+        if fee is not None:
+            fee = max(fee, self._eh_queue_fee(num_blocks, fee))
         # fallback for regtest
         if fee is None and constants.net is constants.BitcoinRegtest:
             return FEERATE_REGTEST_STATIC_FEE

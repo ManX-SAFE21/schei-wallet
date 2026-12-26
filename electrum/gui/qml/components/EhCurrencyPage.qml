@@ -142,6 +142,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Currency')
         text: '‹ ' + qsTr('Settings')
         onClicked: app.stack.pop()
     }
@@ -158,7 +159,7 @@ Item {
             x: 16
             spacing: 8
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Currency') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap

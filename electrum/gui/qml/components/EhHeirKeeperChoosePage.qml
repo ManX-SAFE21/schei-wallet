@@ -57,6 +57,8 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Choose the keepers')
+        titleIcon: 'eh_shield_olive.svg'
         onClicked: app.stack.pop()
     }
 
@@ -74,7 +76,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Choose the keepers'); icon: 'eh_shield_olive.svg' }
+            EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 
             Label {
                 Layout.fillWidth: true

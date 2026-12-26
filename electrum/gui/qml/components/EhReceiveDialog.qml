@@ -76,6 +76,9 @@ ElDialog {
     // owner 12/11: the page scrolls, so the last row is never under the phone keys
     EhBackBar {
         id: bar
+        title: dialog.arrived ? '' : qsTr('Receive')
+        titleIcon: 'eh_rx_olive.svg'
+        titleColor: S.oliveInk
         onClicked: dialog.doClose()
     }
 
@@ -95,18 +98,20 @@ ElDialog {
         height: Math.max(implicitHeight, flick.height - 16)
         spacing: 10
 
-        Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
+        Item { id: topGap; Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
         // ---------- QR view ----------
         EhTitle {
-            visible: !dialog.arrived
-            text: qsTr('Receive')
-            icon: 'eh_rx_olive.svg'
-            color: S.oliveInk
+            id: bigTitle
+            visible: !dialog.arrived && !bar.titleInRow
+            text: bar.title
+            icon: bar.titleIcon
+            color: bar.titleColor
         }
 
         // amount asked: up here, so it is never hidden under the phone keys
         Rectangle {
+            id: askPill
             visible: !dialog.arrived && !request.amount.isEmpty
             Layout.alignment: Qt.AlignHCenter
             Layout.maximumWidth: col.width
@@ -141,19 +146,26 @@ ElDialog {
         }
 
         Label {
+            id: scanHint
             visible: !dialog.arrived
             Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.pixelSize: app.ehFsText
             color: S.ink
-            text: qsTr('Have the person sending you bitcoin scan this QR code.')
+            text: qsTr('Have whoever pays you scan this code.')
         }
 
         // the QR stays on pure white (cameras read it well), green frame, hard green shadow
         Item {
             visible: !dialog.arrived
             Layout.alignment: Qt.AlignHCenter
-            readonly property real side: Math.min(dialog.width - 36, 300, dialog.height * 0.36)
+            // owner 26/12: the page never scrolls: the QR takes the room that is left, from 200 to 320
+            readonly property real others: topGap.height + scanHint.height + addressSheet.height + 3 * col.spacing + 10
+                                           + (bigTitle.visible ? bigTitle.height + 4 + col.spacing : 0)
+                                           + (askPill.visible ? askPill.height + col.spacing : 0)
+                                           + (moreRow.visible ? moreRow.height + 2 + col.spacing : 0) + col.spacing
+            readonly property real side: Math.max(200, Math.min(dialog.width - 36, 320, flick.height - 16 - others))
             Layout.preferredWidth: side
             Layout.preferredHeight: side + 4
             Rectangle {
@@ -172,7 +184,7 @@ ElDialog {
                 border.color: S.olive
                 Item {
                     anchors.fill: parent
-                    anchors.margins: 14
+                    anchors.margins: 9        // the QR image has its own white border
                     QRImage {
                         id: qr
                         anchors.centerIn: parent
@@ -185,19 +197,38 @@ ElDialog {
 
         // address card with its own buttons
         EhSheet {
+            id: addressSheet
             visible: !dialog.arrived
             topPadding: 12
             bottomPadding: 14
             spacing: 8
-            Label {
+            // the title and, on its right, "enlarge": the whole row (and the address) opens it big
+            Item {
                 Layout.fillWidth: true
-                text: qsTr('YOUR BITCOIN ADDRESS')
-                color: S.olive
-                font.pixelSize: app.ehFsText
-                font.bold: true
-                font.letterSpacing: 0.5
-                wrapMode: Text.WordWrap
-                TapHandler { onTapped: app.ehZoomAddress(dialog._address, true) }
+                Layout.preferredHeight: Math.max(28, zoomRow.implicitHeight)
+                RowLayout {
+                    id: zoomRow
+                    anchors.fill: parent
+                    spacing: 6
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr('YOUR ADDRESS')
+                        color: S.olive
+                        font.pixelSize: app.ehFsText
+                        font.bold: true
+                        font.letterSpacing: 0.5
+                        wrapMode: Text.WordWrap
+                    }
+                    Image { source: Qt.resolvedUrl('../../icons/eh_zoom.svg'); sourceSize.width: 20; sourceSize.height: 20 }
+                    Label {
+                        text: '<u>' + qsTr('enlarge') + '</u>'
+                        textFormat: Text.StyledText
+                        font.pixelSize: app.ehFsText
+                        font.bold: true
+                        color: S.wine
+                    }
+                }
+                TapHandler { margin: 8; onTapped: app.ehZoomAddress(dialog._address, true) }
             }
             EhDotLine { Layout.topMargin: -2 }
             Label {
@@ -211,27 +242,6 @@ ElDialog {
                 font.pixelSize: app.ehFsText
                 color: S.ink
                 lineHeight: 1.2
-                TapHandler { onTapped: app.ehZoomAddress(dialog._address, true) }
-            }
-            // under the address (it was over it)
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(32, zoomRow.implicitHeight)
-                RowLayout {
-                    id: zoomRow
-                    anchors.centerIn: parent
-                    width: Math.min(implicitWidth, parent.width)
-                    spacing: 6
-                    Image { source: Qt.resolvedUrl('../../icons/eh_zoom.svg'); sourceSize.width: 20; sourceSize.height: 20 }
-                    Label {
-                        Layout.fillWidth: true
-                        text: qsTr('tap the address to enlarge')
-                        font.pixelSize: app.ehFsText
-                        font.bold: true
-                        color: S.muted
-                        wrapMode: Text.WordWrap
-                    }
-                }
                 TapHandler { onTapped: app.ehZoomAddress(dialog._address, true) }
             }
             RowLayout {
@@ -258,39 +268,43 @@ ElDialog {
             }
         }
 
-        // second review (RN-1): expert option "Ask for an amount": the page "How much are you
-        // asking for?" makes a new request with the amount; this page closes, the new one opens
-        EhStitchButton {
-            visible: !dialog.arrived && app.ehOption('request_amount') && request.amount.isEmpty
-            Layout.topMargin: 4
-            kind: 'paper'
-            icon: 'eh_euro.svg'
-            text: qsTr('Ask for an amount')
-            onClicked: {
-                var d = app.ehAskAmountDialog.createObject(app)
-                d.accepted.connect(function() { dialog.close() })
-                d.open()
+        // two small buttons on one row (owner 26/12: the page never scrolls).
+        // "Amount" (RN-1, expert option): the page "How much are you asking for?" makes a new request
+        // with the amount; this page closes, the new one opens.
+        // "Addresses" (T8, owner 12/11: not in BASE): choose, copy or block an address
+        RowLayout {
+            id: moreRow
+            // not from the buttons' own `visible`: a child of a hidden row is hidden, so it would never show
+            readonly property bool canAsk: app.ehOption('request_amount') && request.amount.isEmpty
+            readonly property bool canList: app.ehLevelNum() > 0
+            visible: !dialog.arrived && (canAsk || canList)
+            Layout.fillWidth: true
+            Layout.topMargin: 2
+            spacing: 8
+            EhStitchButton {
+                visible: moreRow.canAsk
+                compact: true
+                kind: 'paper'
+                icon: 'eh_euro.svg'
+                text: qsTr('Amount')
+                onClicked: {
+                    var d = app.ehAskAmountDialog.createObject(app)
+                    d.accepted.connect(function() { dialog.close() })
+                    d.open()
+                }
             }
-        }
-
-        // T8: the addresses, only for who taps here (choose, copy, block an address)
-        // owner 12/11: not in BASE, only in MEDIO and ESPERTO
-        EhSheet {
-            visible: !dialog.arrived && app.ehLevelNum() > 0
-            Layout.topMargin: 4
-            EhRow {
+            EhStitchButton {
+                visible: moreRow.canList
+                compact: true
+                kind: 'paper'
                 icon: 'eh_list_olive.svg'
-                iconColor: S.olive
-                text: qsTr('Your addresses')
-                hint: qsTr('choose, copy or block an address')
-                last: true
+                text: qsTr('Addresses')
                 onClicked: {
                     dialog.close()
                     app.stack.push(Qt.resolvedUrl('EhAddressesPage.qml'))
                 }
             }
         }
-
 
         // ---------- arrived view ----------
         ColumnLayout {

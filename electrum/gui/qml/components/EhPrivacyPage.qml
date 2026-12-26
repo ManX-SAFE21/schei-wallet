@@ -119,6 +119,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Advanced privacy')
         text: '‹ ' + qsTr('Advanced settings')
         onClicked: app.stack.pop()
     }
@@ -136,7 +137,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Advanced privacy') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             // the switch that turns everything on
             EhSheet {

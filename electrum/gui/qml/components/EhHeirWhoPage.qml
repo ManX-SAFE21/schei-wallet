@@ -135,6 +135,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Who receives?')
         onClicked: app.stack.pop()
         EhHeirTop { id: top; stepNow: 1 }
     }
@@ -160,7 +161,7 @@ Item {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: qsTr('Who receives?') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             EhCaption {
                 visible: page.heirs.length > 0

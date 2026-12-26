@@ -86,7 +86,7 @@ ElDialog {
         anchors.bottomMargin: 14 + app.navigationBarHeight
         spacing: 10
 
-        EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
+        EhPageTop { title: ''; bandHeight: 46; Layout.leftMargin: 6; Layout.rightMargin: 6 }
         // the back link and, on its right, the "i" (so the title keeps the whole width)
         RowLayout {
             Layout.fillWidth: true

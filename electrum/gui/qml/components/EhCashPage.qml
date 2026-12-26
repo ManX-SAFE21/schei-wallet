@@ -70,9 +70,13 @@ Item {
         anchors.bottomMargin: 14
         spacing: 8
 
-        EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
-        EhBackLink { onClicked: app.stack.pop() }
-        EhTitle { text: qsTr('Your money') }
+        EhPageTop { title: ''; bandHeight: 46; Layout.leftMargin: 6; Layout.rightMargin: 6 }
+        EhBackLink {
+            id: back
+            title: qsTr('Your money')
+            onClicked: app.stack.pop()
+        }
+        EhTitle { visible: !back.titleInRow; text: back.title }
         Flow {
             Layout.fillWidth: true
             spacing: 10

@@ -57,6 +57,7 @@ ElDialog {
 
     EhBackBar {
         id: bar
+        title: scanDialog.pageTitle
         onClicked: scanDialog.doClose()
     }
 
@@ -79,7 +80,7 @@ ElDialog {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: scanDialog.pageTitle }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             EhCameraBox {
                 id: cam

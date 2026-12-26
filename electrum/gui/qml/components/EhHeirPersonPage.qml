@@ -141,6 +141,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: page.oldName !== '' ? page.oldName : qsTr('New person')
         onClicked: app.stack.pop()
         EhHeirTop {
             id: top
@@ -170,7 +171,7 @@ Item {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: page.oldName !== '' ? page.oldName : qsTr('New person') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             EhCaption { text: qsTr('Name'); Layout.topMargin: 0; Layout.bottomMargin: -4 }
             // the field: paper, wine border while writing

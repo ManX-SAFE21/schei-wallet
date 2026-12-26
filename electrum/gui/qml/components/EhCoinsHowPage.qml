@@ -69,6 +69,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('How do bitcoin coins work?')
         onClicked: app.ehPop()
     }
 
@@ -85,10 +86,7 @@ Item {
             spacing: 12
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle {
-                Layout.topMargin: -6
-                text: qsTr('How do bitcoin coins work?')
-            }
+            EhTitle { visible: !bar.titleInRow; Layout.topMargin: -6; text: bar.title }
 
             EhSheet {
                 topPadding: 12

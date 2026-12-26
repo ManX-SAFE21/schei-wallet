@@ -56,6 +56,8 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('PIN for big payments')
+        titleIcon: 'eh_lock.svg'
         text: '‹ ' + qsTr('Settings')
         onClicked: app.stack.pop()
     }
@@ -73,10 +75,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle {
-                text: qsTr('PIN for big payments')
-                icon: 'eh_lock.svg'
-            }
+            EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
             EhSheet {
                 bottomPadding: app.ehDoubleOn() ? 14 : 0
                 EhRow {

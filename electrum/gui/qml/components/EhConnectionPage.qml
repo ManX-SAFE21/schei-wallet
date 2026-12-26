@@ -129,6 +129,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Connection')
         text: '‹ ' + qsTr('Advanced')
         onClicked: app.stack.pop()
     }
@@ -146,7 +147,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Connection') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             // state of the connection
             EhSheet {

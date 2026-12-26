@@ -24,6 +24,9 @@ Item {
 
     EhBackBar {
         id: bar
+        title: page.words.length === 12 ? qsTr('Your 12 words (SEED)')
+               : page.words.length === 0 ? qsTr('Your words (SEED)')
+               : qsTr('Your %1 words (SEED)').arg(page.words.length)
         text: '‹ ' + qsTr('Settings')   // it opens from the settings (Security)
         onClicked: app.stack.pop()
     }
@@ -41,9 +44,7 @@ Item {
         width: ehFlick.width - 32
         spacing: 10
         Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-        EhTitle { text: page.words.length === 12 ? qsTr('Your 12 words (SEED)')
-                      : page.words.length === 0 ? qsTr('Your words (SEED)')
-                      : qsTr('Your %1 words (SEED)').arg(page.words.length) }
+        EhTitle { visible: !bar.titleInRow; text: bar.title }
         EhInfoBox {
             kind: 'danger'
             text: '<b>' + (page.words.length === 12 ? qsTr('Nobody will ever ask you for the 12 words (SEED). Whoever asks is a scammer.')

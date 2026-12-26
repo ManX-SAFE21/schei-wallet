@@ -78,8 +78,11 @@ Item {
             page.failedOp = 'confirm'
             return
         }
+        page.confirming = true
         page.bal.confirm()
     }
+    property bool confirming: false       // from the PIN to the end of the job (or its failure)
+    property bool sent: false             // done: the green leaves open, then the Status page
     function pinText() {
         if (renewing) return qsTr('Type the PIN to renew the inheritance')
         if (change === 'update') return qsTr('Type the PIN to update the inheritance')
@@ -110,15 +113,14 @@ Item {
             if (op === 'review') {
                 page.rv = result
             } else if (op === 'confirm') {
-                var stack = app.stack
-                stack.pop(null)
-                stack.push(Qt.resolvedUrl('EhHeirStatusPage.qml'))
+                page.sent = true
             }
         }
         function onFailed(op, code, message) {
             if (op !== 'review' && op !== 'confirm') return
             // controllo-mainnet 2.5: another job was running: nothing happened, the coin goes back
             // to the left so it can be pushed again (no error, it was not a failure)
+            page.confirming = false
             if (code === 'busy') { slide.reset(); return }
             page.failedOp = op
             page.error = top.failText(code, message)
@@ -213,12 +215,13 @@ Item {
 
     EhBackBar {
         id: bar
-        linkEnabled: !page.busy
+        title: qsTr('All right?')
+        linkEnabled: !page.busy && !page.sent
         onClicked: app.stack.pop()
         EhHeirTop {
             id: top
             stepNow: 3
-            stepsBack: !page.busy
+            stepsBack: !page.busy && !page.sent
             onStepClicked: (n) => { if (n === 1) app.stack.pop(); app.stack.pop() }
         }
     }
@@ -244,7 +247,7 @@ Item {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: qsTr('All right?') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             // owner 16/11 (Q2): the delivery in force and the new one, a renewal or a free update
             EhInfoBox {
@@ -373,8 +376,20 @@ Item {
             }
         }
 
+        EhWaitBox {
+            visible: page.confirming
+            Layout.bottomMargin: 10
+            step: top.stepText(page.bal ? page.bal.step : '')
+            done: page.sent
+            onFinished: {
+                var stack = app.stack
+                if (stack.currentItem !== page) return
+                stack.pop(null)
+                stack.push(Qt.resolvedUrl('EhHeirStatusPage.qml'))
+            }
+        }
         RowLayout {
-            visible: page.busy && top.stepText(page.bal ? page.bal.step : '') !== ''
+            visible: !page.confirming && page.busy && top.stepText(page.bal ? page.bal.step : '') !== ''
             Layout.alignment: Qt.AlignHCenter
             spacing: 8
             BusyIndicator { Layout.preferredWidth: 28; Layout.preferredHeight: 28; running: parent.visible }
@@ -388,7 +403,7 @@ Item {
         }
 
         Label {
-            visible: !page.busy && page.error === ''
+            visible: !page.busy && !page.confirming && page.error === ''
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -400,11 +415,11 @@ Item {
         }
         EhSlideH {
             id: slide
-            visible: page.error === ''
+            visible: page.error === '' && !page.confirming
             Layout.fillWidth: true
             Layout.preferredHeight: 70
             Layout.bottomMargin: 6
-            enabled: page.rv !== null && !page.busy && page.error === ''
+            enabled: page.rv !== null && !page.busy && !page.confirming && page.error === ''
             onReached: if (page.renewing && !cost.ensure()) slide.reset()
                        else app.ehAskPin(page.pinText(), function() { page.confirmNow() },
                                     function() { slide.reset() })   // PIN cancelled: the coin goes back at once

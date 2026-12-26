@@ -88,6 +88,8 @@ ElDialog {
     // every page scrolls: nothing under the phone keys, also with the big phone font
     EhBackBar {
         id: bar
+        title: qsTr('Who are you sending to?')
+        titleIcon: 'eh_tx_wine.svg'
         onClicked: { app._ehDraft = null; root.doClose() }
         EhPageTop { title: ''; steps: app.ehSendSteps(); stepNow: 1 }
     }
@@ -119,10 +121,7 @@ ElDialog {
             font.bold: true
         }
 
-        EhTitle {
-            text: qsTr('Who are you sending to?')
-            icon: 'eh_tx_wine.svg'
-        }
+        EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 
         Label {
             Layout.fillWidth: true

@@ -39,11 +39,16 @@ Item {
         anchors.bottomMargin: 16
         spacing: 9
 
-        EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
+        EhPageTop { title: ''; bandHeight: 46; Layout.leftMargin: 6; Layout.rightMargin: 6 }
 
-        EhBackLink { Layout.topMargin: -15; onClicked: app.stack.pop() }
+        EhBackLink {
+            id: back
+            title: qsTr('Movements')
+            Layout.topMargin: -15
+            onClicked: app.stack.pop()
+        }
 
-        EhTitle { text: qsTr('Movements') }
+        EhTitle { visible: !back.titleInRow; text: back.title }
 
         // filter
         EhSegmented {

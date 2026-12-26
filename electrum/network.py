@@ -398,7 +398,7 @@ class Network(Logger, NetworkRetryManager[ServerAddr]):
         self._was_started = False
 
         self.mempool_fees = FeeHistogram()
-        self.fee_estimates = FeeTimeEstimates()
+        self.fee_estimates = FeeTimeEstimates(self.mempool_fees)
         self.last_time_fee_estimates_requested = 0  # zero ensures immediate fees
 
     def has_internet_connection(self) -> bool:

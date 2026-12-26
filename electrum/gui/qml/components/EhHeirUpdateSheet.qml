@@ -16,6 +16,8 @@ EhBottomSheet {
     readonly property var st: app.ehHeirState(bal)   // M1: only the wallet open
     property string error: ''
     property bool _mine: false
+    property bool sent: false                  // done: the green leaves open, then the sheet goes on
+    readonly property bool working: sent || (bal !== null && bal.busy && _mine)
     // 22/12: every heir removed: nothing to update, the old envelope is cancelled or made again
     readonly property bool noHeirs: reason === 'no_heirs'
     // 22/12: shares not at 100%: the update would fail after the PIN, so say it before
@@ -71,7 +73,8 @@ EhBottomSheet {
             root._mine = false
             // owner 22/12: say it is done, but only if the envelope really covers everything now
             app.ehHeirUpdatedNext = root.st.phase === 'active' || root.st.phase === 'due'
-            root.close()
+            if (app.ehHeirUpdatedNext) root.sent = true      // the sheet closes when the leaves are open
+            else root.close()
         }
         function onFailed(op, code, message) {
             if (op !== 'update') return
@@ -241,16 +244,11 @@ EhBottomSheet {
                                   ? ((root.st.newDelivery || 0) > 0 ? root.st.newDelivery : (root.st.delivery || 0))
                                   : (root.st.delivery || 0) - (root.finishing ? 0 : 86400))
         }
-        Label {
-            visible: root.bal !== null && root.bal.busy && root._mine
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            font.family: BodyFont ? BodyFont : font.family
-            font.pixelSize: app.ehFsText
-            font.bold: true
-            color: S.wine
-            text: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+        EhWaitBox {
+            visible: root.working
+            step: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+            done: root.sent
+            onFinished: root.close()
         }
         EhInfoBox {
             visible: root.error !== '' && !(root.bal && root.bal.busy)
@@ -258,7 +256,7 @@ EhBottomSheet {
             text: root.error
         }
         EhStitchButton {
-            visible: !root.badTotal
+            visible: !root.badTotal && !root.working
             Layout.topMargin: 4
             kind: 'wine'
             icon: 'eh_lock_white.svg'

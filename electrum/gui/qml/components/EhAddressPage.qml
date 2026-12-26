@@ -53,6 +53,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: page.info.kind === 'change' ? qsTr('Change address') : qsTr('Address to receive')
         text: '‹ ' + qsTr('Your addresses')
         onClicked: app.ehPop()
     }
@@ -70,10 +71,7 @@ Item {
             spacing: 12
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle {
-                Layout.topMargin: -6
-                text: page.info.kind === 'change' ? qsTr('Change address') : qsTr('Address to receive')
-            }
+            EhTitle { visible: !bar.titleInRow; Layout.topMargin: -6; text: bar.title }
 
             // the whole address, copy and share
             EhSheet {

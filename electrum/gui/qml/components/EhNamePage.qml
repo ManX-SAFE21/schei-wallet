@@ -20,6 +20,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Name and colour')
         text: '‹ ' + qsTr('Settings')
         onClicked: app.stack.pop()
     }
@@ -39,7 +40,7 @@ Item {
             height: Math.max(implicitHeight, flick.height - 16)
             spacing: 10
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Name and colour') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             EhCaption { text: qsTr('Name'); Layout.topMargin: 4; Layout.bottomMargin: -4 }
             // the field: paper, wine border while writing, pen on the left

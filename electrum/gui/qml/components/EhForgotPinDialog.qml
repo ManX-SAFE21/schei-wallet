@@ -56,6 +56,7 @@ ElDialog {
 
     EhBackBar {
         id: bar
+        title: qsTr('Forgot the PIN?')
         onClicked: root.doReject()
     }
 
@@ -75,7 +76,7 @@ ElDialog {
         spacing: 8
 
         Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-        EhTitle { text: qsTr('Forgot the PIN?') }
+        EhTitle { visible: !bar.titleInRow; text: bar.title }
         Label {
             Layout.fillWidth: true
             text: qsTr('Write the <b>words</b> (SEED) of this wallet, the ones on the paper. If they are right, you choose a new PIN.')

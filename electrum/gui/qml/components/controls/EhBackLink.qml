@@ -4,6 +4,8 @@
 // is fixed already) and for the small links ("Prefer to write the numbers?"). It pulls itself up
 // 14 px (the old hand-made links used Layout.topMargin: -14 under EhPageTop): override it if needed.
 //   EhBackLink { onClicked: app.stack.pop() }
+// title (owner 26/12): at the right of the link when it fits (titleInRow), as in EhBackBar:
+//   EhBackLink { id: back; title: qsTr('Movements'); ... }  EhTitle { visible: !back.titleInRow; text: back.title }
 //   EhBackLink { text: '‹ ' + qsTr('Movements'); onClicked: ... }
 import QtQuick
 import QtQuick.Layouts
@@ -15,17 +17,21 @@ Item {
     id: root
     property string text: '‹ ' + qsTr('Back')
     property color color: S.wine
+    property string title: ''
+    property string titleIcon: ''
+    readonly property bool titleInRow: title !== '' && lbl.implicitWidth + rowTitle.implicitWidth + 24 <= width
     signal clicked
 
     implicitWidth: lbl.implicitWidth
-    implicitHeight: 48
+    implicitHeight: titleInRow ? 52 : 48
     Layout.topMargin: -14
-    Layout.preferredHeight: 48
+    Layout.preferredHeight: implicitHeight
+    Layout.fillWidth: title !== ''
     Layout.alignment: Qt.AlignLeft
 
     Label {
         id: lbl
-        anchors.verticalCenter: parent.verticalCenter
+        y: (48 - height) / 2
         text: root.text
         color: root.color
         font.family: BodyFont ? BodyFont : font.family
@@ -41,9 +47,28 @@ Item {
         color: root.color
         opacity: lbl.opacity
     }
-    TapHandler {
-        id: tap
-        margin: 10
-        onTapped: root.clicked()
+    EhBarTitle {
+        id: rowTitle
+        visible: root.titleInRow
+        anchors.right: parent.right
+        anchors.rightMargin: 2
+        y: (48 - height) / 2
+        text: root.title
+        icon: root.titleIcon
+    }
+    ColumnLayout {
+        visible: root.titleInRow
+        y: 49
+        width: parent.width
+        EhRule {}
+    }
+    Item {                       // only the words are the link, not the title
+        width: lbl.width
+        height: 48
+        TapHandler {
+            id: tap
+            margin: 10
+            onTapped: root.clicked()
+        }
     }
 }

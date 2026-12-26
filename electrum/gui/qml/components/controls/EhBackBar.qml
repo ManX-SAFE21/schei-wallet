@@ -9,6 +9,10 @@
 // A page with another header gives it as a child (it replaces the plain hills band):
 //   EhBackBar { id: bar; onClicked: ...; EhPageTop { title: ''; steps: app.ehSendSteps(); stepNow: 1 } }
 //   EhBackBar { id: bar; onClicked: ...; EhHeirTop { id: top; stepNow: 2 } }
+// title (owner 26/12): on the same row as the link when it fits (titleInRow), with the gold rule under the
+// row; too long for this phone and language: the page shows it under the link, as before:
+//   EhBackBar { id: bar; title: qsTr('Settings'); titleIcon: 'eh_gear.svg'; ... }
+//   EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 // showLink: false = band only (no link, e.g. after the payment left); linkEnabled: false = dimmed, no tap.
 import QtQuick
 import QtQuick.Layouts
@@ -24,12 +28,17 @@ Item {
     property bool showLink: true
     property bool linkEnabled: true
     property bool customTop: false         // the page gave its own header as a child
+    property string title: ''
+    property string titleIcon: ''
+    property color titleColor: S.wine
+    readonly property bool titleInRow: title !== '' && showLink
+                                       && lbl.implicitWidth + rowTitle.implicitWidth + 24 <= width - 2 * sideInset - 8
     readonly property real hillsH: holder.implicitHeight
     default property alias topData: holder.data
     signal clicked
 
     // height the Flickable's column must reserve at its top, for a column with this spacing
-    function spacerHeight(sp) { return showLink ? hillsH + 40 + sp : hillsH }
+    function spacerHeight(sp) { return !showLink ? hillsH : hillsH + (titleInRow ? 47 : 40) + sp }
 
     z: 10
     x: 0
@@ -60,8 +69,27 @@ Item {
         spacing: 0
         EhPageTop {
             title: ''
+            bandHeight: 46       // owner 26/12: lower landscape, more room for the page
             visible: !root.customTop
         }
+    }
+
+    EhBarTitle {
+        id: rowTitle
+        visible: root.titleInRow
+        anchors.right: parent.right
+        anchors.rightMargin: root.sideInset + 2
+        y: root.hillsH - 4 + (48 - height) / 2
+        text: root.title
+        icon: root.titleIcon
+        color: root.titleColor
+    }
+    ColumnLayout {
+        visible: root.titleInRow
+        x: root.sideInset
+        y: root.hillsH + 45
+        width: root.width - 2 * root.sideInset
+        EhRule {}
     }
 
     Item {

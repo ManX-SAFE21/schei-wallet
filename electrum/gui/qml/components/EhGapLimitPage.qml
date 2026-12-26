@@ -90,6 +90,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Look at more addresses')
         text: '‹ ' + qsTr('Advanced')
         onClicked: app.stack.pop()
     }
@@ -107,7 +108,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Look at more addresses') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             Note {
                 text: qsTr('<b>What it is for.</b> The wallet has a long row of addresses, always the same, born from the words (SEED). To find your money Schȅi looks at them <b>one after the other</b>, and stops when it finds <b>%1 empty in a row</b>: it thinks there is nothing after.').arg(20)   // always explain the normal value

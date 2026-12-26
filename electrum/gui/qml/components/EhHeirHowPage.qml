@@ -32,6 +32,8 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('How it works, calmly')
+        titleIcon: 'eh_will.svg'
         onClicked: app.stack.pop()
     }
 
@@ -48,7 +50,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('How it works, calmly'); icon: 'eh_will.svg' }
+            EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 
             ColumnLayout {
                 Layout.fillWidth: true

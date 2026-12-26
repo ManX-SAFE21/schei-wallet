@@ -15,6 +15,8 @@ EhBottomSheet {
     readonly property var st: app.ehHeirState(bal)   // M1: only the wallet open
     property string error: ''
     property bool _mine: false                 // the job running is ours (renew)
+    property bool sent: false                  // done: the green leaves open, then the sheet goes on
+    readonly property bool working: sent || (bal !== null && bal.busy && _mine)
 
     closable: !(bal && bal.busy && _mine)
 
@@ -25,7 +27,7 @@ EhBottomSheet {
         function onDone(op, result) {
             if (op !== 'renew') return
             root._mine = false
-            root.close()
+            root.sent = true
         }
         function onFailed(op, code, message) {
             if (op !== 'renew') return
@@ -69,17 +71,12 @@ EhBottomSheet {
     // owner 17/11: the cost of the renewal, chosen like a payment
     EhHeirCostRow { id: cost; heirSt: root.st }
 
-    // while it works: one line with the step; a failure: the reason
-    Label {
-        visible: root.bal !== null && root.bal.busy && root._mine
-        Layout.fillWidth: true
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        font.bold: true
-        color: S.wine
-        text: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+    // while it works: the wait in the place of the buttons; a failure: the reason
+    EhWaitBox {
+        visible: root.working
+        step: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+        done: root.sent
+        onFinished: root.close()
     }
     EhInfoBox {
         visible: root.error !== '' && !(root.bal && root.bal.busy)
@@ -88,6 +85,7 @@ EhBottomSheet {
     }
 
     EhStitchButton {
+        visible: !root.working
         kind: 'olive'
         icon: 'eh_check_white.svg'
         text: qsTr('Yes, renew')
@@ -101,6 +99,7 @@ EhBottomSheet {
         })
     }
     EhStitchButton {
+        visible: !root.working
         kind: 'paper'
         icon: 'eh_pen_wine.svg'
         text: qsTr('Change heirs or period')
@@ -113,7 +112,7 @@ EhBottomSheet {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 2
-        visible: root.closable
+        visible: root.closable && !root.working
         Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 34

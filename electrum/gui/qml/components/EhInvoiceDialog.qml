@@ -288,6 +288,7 @@ ElDialog {
     // does not move: only the middle scrolls, the two slides stay always visible.
     EhBackBar {
         id: bar
+        title: dialog.phase === 'amount' ? qsTr('How much are you sending?') : qsTr('Check carefully')
         showLink: dialog.phase !== 'sent'
         linkEnabled: !dialog.busy        // review 2026-11-11: no "Back" while the payment is leaving
         onClicked: {
@@ -337,10 +338,7 @@ ElDialog {
             font.bold: true
         }
 
-        EhTitle {
-            visible: dialog.phase !== 'sent'
-            text: dialog.phase === 'amount' ? qsTr('How much are you sending?') : qsTr('Check carefully')
-        }
+        EhTitle { visible: !bar.titleInRow && (dialog.phase !== 'sent'); text: bar.title }
 
         // ===== amount =====
         EhSegmented {

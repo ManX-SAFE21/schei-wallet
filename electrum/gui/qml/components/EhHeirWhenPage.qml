@@ -80,6 +80,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('In how long?')
         onClicked: app.stack.pop()
         EhHeirTop {
             id: top
@@ -110,7 +111,7 @@ Item {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: qsTr('In how long?') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
 
             Label {
                 Layout.fillWidth: true

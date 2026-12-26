@@ -5,6 +5,14 @@
 
 STRINGS = {
     'it_IT': {
+        # owner 26/12: «Ricevi» on one screen, the wait of the keepers
+        'Wait, do not close Schȅi.': 'Attendi, non chiudere Schȅi.',
+        'Done!': 'Fatto!',
+        'One moment…': 'Un momento…',
+        'Have whoever pays you scan this code.': 'Fai inquadrare questo codice a chi ti paga.',
+        'YOUR ADDRESS': 'IL TUO INDIRIZZO',
+        'Amount': 'Importo',
+        'enlarge': 'ingrandisci',
         # owner 20/12: the free offer for Schȅi (EhDonateSheet, About, review/sent screens)
         'Do you like Schȅi?': 'Ti piace Schȅi?',
         'Schȅi is free, without ads and without subscriptions. We keep it updated and safe with the work of SAFE21. If you want, you can help us with a free offer.': 'Schȅi è gratuito, senza pubblicità e senza abbonamenti. Lo teniamo aggiornato e sicuro con il lavoro di SAFE21. Se vuoi, puoi aiutarci con un’offerta libera.',
@@ -467,8 +475,6 @@ STRINGS = {
         'Tap RECEIVE to get your first bitcoin.': 'Tocca RICEVI per farti mandare i primi bitcoin.',
         'Back': 'Indietro',
         'Receive': 'Ricevi',
-        'Have the person sending you bitcoin scan this QR code.': 'Fai inquadrare questo codice QR a chi ti manda i bitcoin.',
-        'YOUR BITCOIN ADDRESS': 'IL TUO INDIRIZZO BITCOIN',
         'Share': 'Condividi',
         'Copy': 'Copia',
         'Copied!': 'Copiato!',
@@ -489,7 +495,6 @@ STRINGS = {
         '<b>Read them aloud</b> to the person receiving, letter by letter: they must be the same as theirs.': '<b>Leggile a voce</b> a chi riceve, lettera per lettera: devono essere uguali alle sue.',
         'Close': 'Chiudi',
         'tap to enlarge': 'tocca per ingrandire',
-        'tap the address to enlarge': "tocca l'indirizzo per ingrandirlo",
         'It is the small tip to the "miners".': 'È la piccola mancia ai "minatori".',
         '<b>Ask the person receiving</b> how their address starts and ends:': '<b>Chiedi a chi riceve</b> come comincia e come finisce il suo indirizzo:',
         'It cannot be undone.': 'Non si può annullare.',
@@ -1026,7 +1031,7 @@ STRINGS = {
         'I ask the keepers…': 'Sento i custodi…',
         'I prepare the envelope…': "Preparo la busta dell'eredità…",
         'I sign…': 'Firmo…',
-        'I send it to the keepers…': 'La mando ai custodi…',
+        'I send it to the keepers…': 'Invio ai custodi…',
         'I cancel the old envelope…': "Annullo la vecchia busta dell'eredità…",
         'Internet is needed for the inheritance. Try again when you are connected.': "Per l'eredità serve internet. Riprova quando sei collegato.",
         'No keeper answered. Your money is safe; try again later.': 'Nessun custode ha risposto. I tuoi soldi sono al sicuro; riprova più tardi.',
@@ -1330,6 +1335,14 @@ STRINGS = {
         'Type the PIN to add a wallet': 'Scrivi il PIN per aggiungere un portafoglio',
     },
     'vec_IT': {
+        # owner 26/12: «Ricevi» on one screen, the wait of the keepers
+        'Wait, do not close Schȅi.': 'Speta, no sta sarar Schȅi.',
+        'Done!': 'Fato!',
+        'One moment…': 'Un momento…',
+        'Have whoever pays you scan this code.': 'Fa inquadrar sto codice a chi che te paga.',
+        'YOUR ADDRESS': 'EL TO INDIRISSO',
+        'Amount': 'Importo',
+        'enlarge': 'ingrandissi',
         # owner 20/12: the free offer for Schȅi (EhDonateSheet, About, review/sent screens)
         'Do you like Schȅi?': 'Te piase Schȅi?',
         'Schȅi is free, without ads and without subscriptions. We keep it updated and safe with the work of SAFE21. If you want, you can help us with a free offer.': 'Schȅi el xe gratis, sensa publicità e sensa abonamenti. Lo tegnemo agiornà e sicuro col lavoro de SAFE21. Se te vol, te pol jutarne con n’oferta libera.',
@@ -2051,7 +2064,6 @@ STRINGS = {
         'spendable': 'se spende',
         'spendable %1': 'da spendar %1',
         'tap notes and coins': 'toca banconote e monede',
-        'tap the address to enlarge': "toca l'indirisso par ingrandirlo",
         'tap the letters, then the word': 'toca le letare, dopo la parola',
         'tap to change it': 'toca par cambiarlo',
         'tap to enlarge': 'toca par ingrandir',
@@ -2138,8 +2150,6 @@ STRINGS = {
         'Fee': 'Comision',
         'Back': 'Indrìo',
         'Receive': 'Ricevi',
-        'Have the person sending you bitcoin scan this QR code.': 'Fa inquadrar sto codice QR a chi che te manda i bitcoin.',
-        'YOUR BITCOIN ADDRESS': 'EL TO INDIRISSO BITCOIN',
         'Share': 'Condividi',
         'Copy': 'Copia',
         'Copied!': 'Copià!',
@@ -2335,7 +2345,7 @@ STRINGS = {
         'I ask the keepers…': 'Sento i custodi…',
         'I prepare the envelope…': "Preparo la busta de l'eredità…",
         'I sign…': 'Firmo…',
-        'I send it to the keepers…': 'La mando ai custodi…',
+        'I send it to the keepers…': 'Invio ai custodi…',
         'I cancel the old envelope…': "Scancelo la vecia busta de l'eredità…",
         'Internet is needed for the inheritance. Try again when you are connected.': "Par l'eredità serve internet. Riprova co te si colegà.",
         'No keeper answered. Your money is safe; try again later.': 'Nissun custode el ga risposto. I to schei i xe al sicuro; riprova più tardi.',

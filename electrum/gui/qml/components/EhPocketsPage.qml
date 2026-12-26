@@ -476,7 +476,7 @@ Item {
         anchors.bottomMargin: 10
         spacing: 8
 
-        EhPageTop { title: ''; Layout.leftMargin: 6; Layout.rightMargin: 6 }
+        EhPageTop { title: ''; bandHeight: 46; Layout.leftMargin: 6; Layout.rightMargin: 6 }
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: -14

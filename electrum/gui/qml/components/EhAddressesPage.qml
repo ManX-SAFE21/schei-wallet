@@ -51,6 +51,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Your addresses')
         text: '‹ ' + qsTr('Receive')
         onClicked: app.stack.pop()
     }
@@ -68,7 +69,7 @@ Item {
             spacing: 10
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { Layout.topMargin: -6; text: qsTr('Your addresses') }
+            EhTitle { visible: !bar.titleInRow; Layout.topMargin: -6; text: bar.title }
 
             // what an address is: the "i" opens the long explanation
             EhInfoBox {

@@ -152,6 +152,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Where to see the movements')
         text: '‹ ' + qsTr('Advanced')
         onClicked: app.stack.pop()
     }
@@ -169,7 +170,7 @@ Item {
             spacing: S.gap
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-            EhTitle { text: qsTr('Where to see the movements') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap

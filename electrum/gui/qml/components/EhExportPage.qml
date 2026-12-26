@@ -28,6 +28,7 @@ Item {
 
     EhBackBar {
         id: bar
+        title: qsTr('Export the movements')
         text: '‹ ' + qsTr('Movements')
         onClicked: app.stack.pop()
     }
@@ -49,7 +50,7 @@ Item {
 
             Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-            EhTitle { text: qsTr('Export the movements') }
+            EhTitle { visible: !bar.titleInRow; text: bar.title }
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap

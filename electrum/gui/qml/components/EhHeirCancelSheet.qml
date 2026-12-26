@@ -19,6 +19,7 @@ EhBottomSheet {
     property bool deleteHeirs: false
     property string error: ''
     property bool _mine: false
+    readonly property bool working: bal !== null && bal.busy && _mine
 
     closable: !(bal && bal.busy && _mine)
     onClosed: {
@@ -71,7 +72,7 @@ EhBottomSheet {
 
     // ---- 1: what it means
     EhTitle {
-        visible: root.stage === 'confirm'
+        visible: root.stage === 'confirm' || root.working
         text: qsTr('Cancel the inheritance')
         fontSize: app.ehFsBox
         Layout.bottomMargin: 0
@@ -92,7 +93,7 @@ EhBottomSheet {
         text: qsTr('It cannot be undone: to have an inheritance again you must make it again.')
     }
     EhStitchButton {
-        visible: root.stage === 'confirm'
+        visible: root.stage === 'confirm' && !root.working
         kind: 'wine'
         icon: 'eh_undo_white.svg'
         text: qsTr('Yes, cancel it')
@@ -105,7 +106,7 @@ EhBottomSheet {
         }
     }
     EhStitchButton {
-        visible: root.stage === 'confirm'
+        visible: root.stage === 'confirm' && !root.working
         kind: 'paper'
         text: qsTr('Keep it')
         onClicked: root.close()
@@ -113,25 +114,18 @@ EhBottomSheet {
 
     // ---- 2: the heirs too?
     EhTitle {
-        visible: root.stage === 'heirs'
+        visible: root.stage === 'heirs' && !root.working
         text: qsTr('Do you also want to delete the heirs?')
         fontSize: app.ehFsBox
         Layout.bottomMargin: 0
     }
     Para {
-        visible: root.stage === 'heirs'
+        visible: root.stage === 'heirs' && !root.working
         text: qsTr('If you keep them, you find them ready when you make the inheritance again.')
     }
-    Label {
-        visible: (root.stage === 'heirs' || root.stage === 'confirm') && root.bal !== null && root.bal.busy && root._mine
-        Layout.fillWidth: true
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        font.family: BodyFont ? BodyFont : font.family
-        font.pixelSize: app.ehFsText
-        font.bold: true
-        color: S.wine
-        text: root.bal ? app.ehHeirStepText(root.bal.step) : ''
+    EhWaitBox {
+        visible: (root.stage === 'heirs' || root.stage === 'confirm') && root.working
+        step: root.bal ? app.ehHeirStepText(root.bal.step) : ''
     }
     EhInfoBox {
         visible: root.error !== '' && !(root.bal && root.bal.busy)
@@ -139,7 +133,7 @@ EhBottomSheet {
         text: root.error
     }
     EhStitchButton {
-        visible: root.stage === 'heirs'
+        visible: root.stage === 'heirs' && !root.working
         kind: 'wine'
         icon: 'eh_lock_white.svg'
         text: qsTr('Yes, delete them')
@@ -147,7 +141,7 @@ EhBottomSheet {
         onClicked: root.go(true)
     }
     EhStitchButton {
-        visible: root.stage === 'heirs'
+        visible: root.stage === 'heirs' && !root.working
         kind: 'paper'
         icon: 'eh_lock.svg'
         text: qsTr('No, keep them')

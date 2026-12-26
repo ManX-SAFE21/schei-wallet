@@ -51,6 +51,9 @@ ElDialog {
     // every page scrolls: nothing under the phone keys, also with the big phone font
     EhBackBar {
         id: bar
+        title: qsTr('How much are you asking for?')
+        titleIcon: 'eh_rx_olive.svg'
+        titleColor: S.oliveInk
         onClicked: dialog.doReject()
     }
 
@@ -71,11 +74,7 @@ ElDialog {
         height: Math.max(flick.height - 16, implicitHeight)
         spacing: 9
         Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
-        EhTitle {
-            text: qsTr('How much are you asking for?')
-            icon: 'eh_rx_olive.svg'
-            color: S.oliveInk
-        }
+        EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon; color: bar.titleColor }
         Label {
             visible: !dialog.coinsMode
             Layout.alignment: Qt.AlignHCenter
