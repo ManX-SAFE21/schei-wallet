@@ -373,7 +373,7 @@ Item {
                 visible: !page.foreign
                 topPadding: 12
                 bottomPadding: 4
-                Head { text: qsTr('Who keeps the envelope') }
+                Head { text: qsTr('Who keeps the inheritance envelope') }
                 EhRow {
                     minHeight: 52
                     icon: page.keepersBad ? 'eh_shield.svg' : 'eh_shield_olive.svg'

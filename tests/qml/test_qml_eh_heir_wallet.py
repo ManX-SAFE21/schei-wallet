@@ -99,7 +99,7 @@ class TestHeirsChangedOutside(TestCase):
         self.assertIn("(todo !== '' || kst === 'low' ? 'yellow' : 'green')", s)
         # what there is to do comes before the dates, the heirs and the keepers
         order = [s.index(x) for x in ("page.todoTitle()", "qsTr('When it reaches the heirs')",
-                                      "qsTr('Who receives')", "qsTr('Who keeps the envelope')")]
+                                      "qsTr('Who receives')", "qsTr('Who keeps the inheritance envelope')")]
         self.assertEqual(sorted(order), order)
         # no delivery date that would not be true
         self.assertIn('visible: !page.foreign && !page.spent && !page.noHeirs', s)
