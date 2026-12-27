@@ -97,10 +97,14 @@ ElDialog {
         euroInput += k
     }
     function goReview(amount) {
+        // coins picked by hand were for the amount of before: with another amount Schȅi chooses again
+        var drop = !coinsLocked && finalizer.ehCoins.length > 0
+                   && (finalizer.amount.isMax !== amount.isMax || finalizer.amount.satsInt !== amount.satsInt)
         chosen = amount
         invoice.amountOverride = amount
         finalizer.address = invoice.address
         finalizer.amount = amount
+        if (drop) finalizer.ehCoins = []     // only now: a new count before could change `amount` itself
         finalizer.doUpdate()
         phase = 'review'
         Qt.callLater(dialog.maybeAskFee)

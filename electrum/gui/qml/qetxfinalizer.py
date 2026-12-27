@@ -667,6 +667,112 @@ class QETxFinalizer(TxFeeSlider):
         finally:
             self._fee_policy = saved
 
+    # ---- Schȅi 1.0.8, page «Which coins do you use?»: every number comes from Electrum's own tx ----
+    def _eh_make_with(self, coins, amount):
+        """The payment made with these coins (outpoints, [] = Electrum chooses); None if it cannot
+        be made. The choice in use is not changed."""
+        saved = self._eh_coins
+        self._eh_coins = list(coins)
+        try:
+            return self.make_tx(amount)
+        except Exception as e:   # not enough money, no fee estimate
+            self._logger.debug(f'no payment with these coins: {e!r}')
+            return None
+        finally:
+            self._eh_coins = saved
+
+    def _eh_spendable(self) -> dict:
+        return {c.prevout.to_str(): int(c.value_sats()) for c in self._wallet.wallet.get_spendable_coins(None)}
+
+    @pyqtSlot(result='QVariantList')
+    def ehCoinTray(self):
+        """The coins of the wallet, big ones first, then the blocked ones (never used to pay).
+        Coins Electrum cannot spend now for other reasons are left out."""
+        w = self._wallet.wallet
+        good = self._eh_spendable()
+        out = []
+        for c in w.get_utxos():
+            op = c.prevout.to_str()
+            held = bool(w.is_frozen_coin(c) or w.is_frozen_address(c.address))
+            if op in good or held:
+                label = w.get_label_for_outpoint(op) or w.get_label_for_txid(c.prevout.txid.hex()) or ''
+                out.append({'outpoint': op, 'sats': int(c.value_sats()), 'held': held, 'label': label})
+        return sorted(out, key=lambda d: (d['held'], -d['sats'], d['outpoint']))
+
+    @pyqtSlot(result='QStringList')
+    def ehAutoCoins(self):
+        """The coins Electrum takes when it chooses by itself, big ones first; [] if it cannot pay."""
+        tx = self._eh_make_with([], '!' if self._amount.isMax else self._amount.satsInt)
+        if tx is None:
+            self._eh_alone = []
+        else:
+            self._eh_alone = [i.prevout.to_str() for i in sorted(tx.inputs(), key=lambda i: -i.value_sats())]
+        return list(self._eh_alone)
+
+    @pyqtSlot('QStringList', result='QVariantMap')
+    def ehTry(self, coins):
+        """What happens with these coins in the crucible (sats):
+        ok, pay, fee, change, sum, need (pay + fee), missing, enoughMoney (with all the coins),
+        small (the change is too small: it goes to the miner), extra (cost of a coin that is not
+        needed, 0 = all needed)."""
+        good = self._eh_spendable()
+        coins = [str(c) for c in coins if str(c) in good]
+        total = sum(good[c] for c in coins)
+        res = {'ok': False, 'pay': 0, 'fee': 0, 'change': 0, 'sum': total, 'need': 0, 'missing': 0,
+               'enoughMoney': True, 'small': False, 'extra': 0}
+
+        def lone_fee(ops):   # the fee with no change: the least this payment can cost
+            tx = self._eh_make_with(ops, '!') if ops else None
+            return int(tx.get_fee()) if tx is not None else None
+
+        if self._amount.isMax:   # everything leaves: all the coins are needed
+            tx = self._eh_make_with([], '!')
+            res['fee'] = int(tx.get_fee()) if tx is not None else 0
+            res['need'] = sum(good.values())
+            res['pay'] = res['need'] - res['fee']
+            res['ok'] = tx is not None and bool(good) and set(coins) == set(good)
+            res['missing'] = res['need'] - total
+            res['enoughMoney'] = tx is not None
+            return res
+
+        pay = self._amount.satsInt
+        res['pay'] = pay
+        tx = None
+        if coins and set(coins) == set(getattr(self, '_eh_alone', [])):
+            # the coins Electrum takes by itself: show that very payment (it rounds the change a bit)
+            tx = self._eh_make_with([], pay)
+            if tx is not None and {i.prevout.to_str() for i in tx.inputs()} != set(coins):
+                tx = None
+        if tx is None and coins:
+            tx = self._eh_make_with(coins, pay)
+        if tx is not None:
+            res['ok'] = True
+            res['fee'] = int(tx.get_fee())
+            res['need'] = pay + res['fee']
+            res['change'] = total - res['need']
+            least = lone_fee(coins)
+            res['small'] = res['change'] == 0 and least is not None and res['fee'] > least
+            if len(coins) > 1:
+                rest = sorted(coins, key=lambda c: good[c])[1:]   # without the smallest one
+                less = lone_fee(rest)
+                if least is not None and less is not None and self._eh_make_with(rest, pay) is not None:
+                    res['extra'] = max(0, least - less)
+            return res
+        # with all the coins of the wallet: slow when they are hundreds, so asked once for each case
+        key = (tuple(sorted(good)), pay, str(self._fee_policy.get_descriptor()))
+        if getattr(self, '_eh_all', (None,))[0] != key:
+            every = self._eh_make_with([], pay)
+            enough = every is not None or self._eh_make_with(list(good), pay) is not None
+            self._eh_all = (key, enough, int(every.get_fee()) if every is not None else (lone_fee(list(good)) or 0))
+        res['enoughMoney'] = self._eh_all[1]
+        fee = lone_fee(coins)
+        if fee is None:
+            fee = self._eh_all[2]
+        res['fee'] = fee
+        res['need'] = pay + fee
+        res['missing'] = max(1, res['need'] - total)
+        return res
+
     @profiler
     def make_tx(self, amount):
         self._logger.debug(f'make_tx amount={amount}')
@@ -677,10 +783,19 @@ class QETxFinalizer(TxFeeSlider):
             # default impl
             coins = self._wallet.wallet.get_spendable_coins(None)
             must = set(self._eh_must)
-            inputs = [c for c in coins if c.prevout.to_str() in must] if must else []
             if self._eh_coins:
+                # Schȅi 1.0.8: the coins put in the crucible by hand are melted ALL, as the page shows
+                # (Electrum's chooser would leave some out)
                 chosen = set(self._eh_coins)
+                inputs = [c for c in coins if c.prevout.to_str() in chosen | must]
                 coins = [c for c in coins if c.prevout.to_str() in chosen]
+            else:
+                inputs = [c for c in coins if c.prevout.to_str() in must] if must else []
+            for c in inputs:
+                # Electrum prepares only `coins`, not the fixed `inputs`: without this the payment
+                # could not be made faster later (no RBF) and its size could be guessed wrong
+                self._wallet.wallet.add_input_info(c)
+                c.nsequence = 0xffffffff - (2 if self._rbf else 1)
             outputs = [PartialTxOutput.from_address_and_value(self.address, amount)]
             tx = self._wallet.wallet.make_unsigned_transaction(
                 coins=coins,

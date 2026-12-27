@@ -92,8 +92,9 @@ class TestScrollHint(TestCase):
             self.assertIn("OK", r.stdout)
 
     def test_on_every_long_page_and_sheet(self):
-        # every Schȅi page with a vertical list; not the keypads (the chevrons would cover keys)
-        no_hint = {"EhPinDialog", "EhChangePinDialog", "WCEasyPin", "WCEasyHaveSeed"}
+        # every Schȅi page with a vertical list; not the keypads (the chevrons would cover keys), nor
+        # the coins of a payment: that list goes sideways and has its own bar (1.0.8)
+        no_hint = {"EhPinDialog", "EhChangePinDialog", "WCEasyPin", "WCEasyHaveSeed", "EhCoinPickerDialog"}
         files = (glob.glob(os.path.join(COMP, "Eh*.qml")) + glob.glob(os.path.join(COMP, "wizard", "WCEasy*.qml"))
                  + [os.path.join(COMP, "controls", "EhBottomSheet.qml")])
         missing = []

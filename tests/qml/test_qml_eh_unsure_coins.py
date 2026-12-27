@@ -30,6 +30,9 @@ class _Wallet:
     def get_spendable_coins(self, domain=None):
         return list(self.coins)
 
+    def add_input_info(self, txin):
+        pass
+
     def make_unsigned_transaction(self, **kw):
         self.call = kw
         return SimpleNamespace(get_fee=lambda: 1, inputs=lambda: [], outputs=lambda: [])
