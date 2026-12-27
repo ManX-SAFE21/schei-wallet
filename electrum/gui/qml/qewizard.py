@@ -75,7 +75,7 @@ class QENewWalletWizard(NewWalletWizard, QEAbstractWizard):
             'have_ext': {'gui': 'WCEnterExt'},
             # Easy Heirs (owner 17/11): words of another wallet: Schȅi looks for the money by itself
             'script_and_derivation': {'gui': 'WCEasyFindFunds'},
-            'have_master_key': {'gui': 'WCHaveMasterKey'},
+            'have_master_key': {'gui': 'WCEasyWatch'},  # Schȅi: only a public key, never one that spends
             'multisig': {'gui': 'WCMultisig'},
             'multisig_cosigner_keystore': {'gui': 'WCCosignerKeystore'},
             'multisig_cosigner_key': {'gui': 'WCHaveMasterKey'},
