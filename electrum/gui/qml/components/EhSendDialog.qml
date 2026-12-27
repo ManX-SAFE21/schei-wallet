@@ -113,13 +113,6 @@ ElDialog {
 
         Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-        Label {
-            text: qsTr('STEP %1 OF %2').arg(1).arg(3)
-            visible: false   // the steps bar at the top says it now
-            color: S.olive
-            font.pixelSize: app.ehFsText
-            font.bold: true
-        }
 
         EhTitle { visible: !bar.titleInRow; text: bar.title; icon: bar.titleIcon }
 

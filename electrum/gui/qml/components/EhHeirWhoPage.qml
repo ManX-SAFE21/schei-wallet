@@ -15,7 +15,6 @@ import "controls/EhShare.js" as Share
 Item {
     id: page
     property bool ehHideHeader: true
-    property bool ehHeirPage: true
     Material.theme: Material.Light
     Material.foreground: S.ink
     Material.accent: S.wine

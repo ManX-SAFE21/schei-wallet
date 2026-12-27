@@ -330,13 +330,6 @@ ElDialog {
 
         Item { Layout.preferredHeight: bar.spacerHeight(parent.spacing) }
 
-        Label {
-            visible: false   // the steps bar at the top says it now
-            text: qsTr('STEP %1 OF %2').arg(dialog.phase === 'amount' ? 2 : 3).arg(3)
-            color: S.olive
-            font.pixelSize: app.ehFsText
-            font.bold: true
-        }
 
         EhTitle { visible: !bar.titleInRow && (dialog.phase !== 'sent'); text: bar.title }
 
@@ -480,14 +473,6 @@ ElDialog {
                 onClicked: { dialog.euroInput = ''; dialog.btcMode = true }
                 Label { anchors.centerIn: parent; text: '₿'; font.pixelSize: app.ehFsStrong; font.bold: true; color: S.wine }
             }
-        }
-        EhStitchButton {
-            visible: false     // owner 13/11: it lives in the footer now (always visible)
-            kind: 'wine'
-            endIcon: 'next'
-            enabled: dialog.inputSats() > 0 && dialog.inputSats() <= dialog.balanceSats()
-            text: qsTr('Next')
-            onClicked: dialog.goReview(dialog.satsToAmount(dialog.inputSats()))
         }
 
         // ===== review =====

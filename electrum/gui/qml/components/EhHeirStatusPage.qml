@@ -26,7 +26,6 @@ import "controls/EhStyle.js" as S
 Item {
     id: page
     property bool ehHideHeader: true
-    property bool ehHeirPage: true
     Material.theme: Material.Light
     Material.foreground: S.ink
 

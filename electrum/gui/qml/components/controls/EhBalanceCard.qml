@@ -24,7 +24,7 @@ Rectangle {
     // the second line and the bottom row are always there; the pills sit next to the cash button
     readonly property bool fixedRows: root.strapLeft
     readonly property bool showFrozen: root.frozenSats > 0 && !root.watch
-    readonly property bool showArriving: root.arrivingSats > 0 && !root.covered
+    readonly property bool showArriving: root.arrivingSats > 0
     // the width the pills have: the card's text column minus the EREDITÀ icon at the bottom right
     // (from the card, not from the pills' own column, so the layout cannot loop)
     readonly property real pillsRoom: Math.max(60, homeBox.width - (root.heirShown ? 80 : 0))
@@ -60,58 +60,6 @@ Rectangle {
     property bool showGear: false      // home: the settings button lives in the card
     property bool compact: false       // narrow card next to the slide: status on its own line
     property bool strapLeft: false     // T19 home: the slide is on the right, so the strap comes out on the left
-    // the balance is covered (only "€ 1" + little blocks) until it is tapped,
-    // so a stranger looking at the phone cannot read it; covered again after 20 s
-    property bool revealed: false
-    // T1 (owner 2026-11-09, phone test): the blurred cover looked bad -> balance always visible
-    readonly property bool covered: false
-    function euroHead(s) {
-        var m = s.match(/[0-9]/)
-        return m ? s.substring(0, m.index + 1) : s
-    }
-    // "€ 1.250,00" -> ["€ 1", ".2", "50,00"]: clear, a little blurred, blurred
-    function euroParts(s) {
-        var m = s.match(/[0-9]/)
-        if (!m) return [s, '', '']
-        var i = m.index + 1
-        var rest = s.substring(i)
-        var m2 = rest.match(/[0-9]/)
-        var j = m2 ? m2.index + 1 : rest.length
-        return [s.substring(0, i), rest.substring(0, j), rest.substring(j)]
-    }
-    // text drawn small and stretched back: soft blur, the digits cannot be read
-    // (plain QtQuick, no extra Qt module)
-    component Blurred: Item {
-        id: bz
-        property string text
-        property real k: 6            // how much: 1 = sharp, 6 = blurred
-        implicitWidth: bzL.implicitWidth + 6
-        implicitHeight: bzL.implicitHeight
-        Label {
-            id: bzL
-            x: 3
-            text: bz.text
-            color: root.watch ? root.baseColor : '#ffffff'
-            font.family: TitleFont ? TitleFont : font.family
-            font.weight: Font.Black
-            font.pixelSize: app.ehFsFigure
-        }
-        ShaderEffectSource {
-            id: pass1
-            anchors.fill: bzL
-            sourceItem: bzL
-            hideSource: true
-            smooth: true
-            visible: false
-            textureSize: Qt.size(Math.max(1, Math.round(bzL.width / bz.k)), Math.max(1, Math.round(bzL.height / bz.k)))
-        }
-        ShaderEffectSource {
-            anchors.fill: bzL
-            sourceItem: pass1
-            smooth: true
-            textureSize: Qt.size(Math.max(1, Math.round(bzL.width * 2 / bz.k)), Math.max(1, Math.round(bzL.height * 2 / bz.k)))
-        }
-    }
     component Pill: Rectangle {
         id: pl
         property string text
@@ -169,12 +117,6 @@ Rectangle {
                     width: Math.max(0, Math.min(implicitWidth, pl.width - pl.pad - pl.ic)); elide: Text.ElideRight }
         }
     }
-    Timer { id: coverTimer; interval: 20000; onTriggered: root.revealed = false }
-    Connections {
-        target: Qt.application
-        function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive) root.revealed = false }
-    }
-
     function refresh() {
         if (root.idle) {
             var s = Number(Config.ehGet('bal_' + root.idleName) || 0)
@@ -333,26 +275,6 @@ Rectangle {
                     text: Network.isConnected ? '● ' + qsTr('Up to date') : '● ' + qsTr('Not connected')
                 }
             }
-            Rectangle {
-                visible: false   // the settings button is now the snap on the strap
-                Layout.preferredWidth: 40
-                Layout.preferredHeight: 40
-                radius: 20
-                color: gearTap.pressed ? Qt.rgba(1, 1, 1, 0.35) : (root.watch ? '#ffffff' : Qt.rgba(1, 1, 1, 0.18))
-                border.width: 1.5
-                border.color: root.watch ? '#e2d7c1' : Qt.rgba(1, 1, 1, 0.5)
-                Image {
-                    anchors.centerIn: parent
-                    source: Qt.resolvedUrl(root.watch ? '../../../icons/eh_gear.svg' : '../../../icons/eh_gear_white.svg')
-                    sourceSize.width: 24
-                    sourceSize.height: 24
-                }
-                TapHandler {
-                    id: gearTap
-                    margin: 8   // bigger touch area than the drawing
-                    onTapped: app.stack.push(Qt.resolvedUrl('../EhSettings.qml'))
-                }
-            }
         }
         // T40: in the narrow card the "solo da guardare" tag goes under the name
         Rectangle {
@@ -374,33 +296,7 @@ Rectangle {
             color: Network.isConnected ? (root.bottega ? '#d6eca0' : '#cfe3a0') : '#ffd88a'
             text: Network.isConnected ? '● ' + qsTr('Up to date') : '● ' + qsTr('Not connected')
         }
-        // covered balance: "€ 1" sharp, the next digit a little blurred, the rest
-        // blurred: you can tell there is an amount, but not read it
-        Item {
-            visible: root.covered
-            Layout.fillWidth: true
-            Layout.preferredHeight: 52
-        Row {
-            id: covRow
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 0
-            transformOrigin: Item.Left
-            scale: Math.min(1, parent.width / Math.max(1, implicitWidth))
-            readonly property var parts: root.euroParts(root.euroText)
-            Label {
-                anchors.verticalCenter: parent.verticalCenter
-                text: parent.parts[0]
-                color: root.watch ? root.baseColor : '#ffffff'
-                font.family: TitleFont ? TitleFont : font.family
-                font.weight: Font.Black
-                font.pixelSize: app.ehFsFigure
-            }
-            Blurred { anchors.verticalCenter: parent.verticalCenter; text: parent.parts[1]; k: 5 }
-            Blurred { anchors.verticalCenter: parent.verticalCenter; text: parent.parts[2]; k: 11 }
-        }
-        }
         Label {
-            visible: !root.covered
             Layout.fillWidth: true
             // home: the same height with any font, the card keeps its one height (214)
             Layout.preferredHeight: root.fixedRows ? 56 : -1
@@ -419,11 +315,10 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: root.fixedRows ? 20 : -1
             verticalAlignment: Text.AlignVCenter
-            text: root.euroText === '' ? ' ' : (root.covered ? qsTr('tap to see') : root.btcText)
+            text: root.euroText === '' ? ' ' : root.btcText
             color: root.watch ? '#6b5d55' : '#ffffff'
             opacity: root.bottega ? 1 : 0.85
             font.pixelSize: root.bottega ? app.ehFsText : app.ehFsText
-            font.bold: root.covered
             elide: Text.ElideRight
         }
         RowLayout {
@@ -487,7 +382,6 @@ Rectangle {
             Layout.topMargin: 4
             spacing: 6
             Rectangle {
-                visible: !root.covered
                 width: spL.implicitWidth + 18
                 height: 24
                 radius: 12
@@ -508,7 +402,7 @@ Rectangle {
                     spacing: 4
                     Image { anchors.verticalCenter: parent.verticalCenter; source: Qt.resolvedUrl('../../../icons/eh_lock_white.svg'); sourceSize.width: 13; sourceSize.height: 13 }
                     Label { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; font.bold: true; color: '#ffffff'
-                            text: (root.covered ? qsTr('coins blocked') : qsTr('blocked %1').arg(app.ehMoney(root.satsAmount(root.frozenSats)))) + ' ›' }
+                            text: qsTr('blocked %1').arg(app.ehMoney(root.satsAmount(root.frozenSats))) + ' ›' }
                 }
                 TapHandler { id: blTap; margin: 4; gesturePolicy: TapHandler.WithinBounds; onTapped: app.ehOpenCoins() }
             }
@@ -782,15 +676,6 @@ Rectangle {
         }
     }
 
-    // tap on the card (not on its buttons) shows or covers the balance
-    TapHandler {
-        enabled: root.euroText !== ''
-        onTapped: {
-            root.revealed = !root.revealed
-            if (root.revealed) coverTimer.restart(); else coverTimer.stop()
-        }
-    }
-
     Connections {
         target: Daemon.currentWallet
         function onBalanceChanged() { root.refresh() }
@@ -802,7 +687,7 @@ Rectangle {
     }
     Connections {
         target: Daemon
-        function onWalletLoaded() { root.revealed = false; root.refresh() }
+        function onWalletLoaded() { root.refresh() }
     }
     onIdleChanged: refresh()
     Component.onCompleted: refresh()

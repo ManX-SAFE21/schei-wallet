@@ -17,7 +17,6 @@ var TABLE = {
     }
 }
 
-function hasCash(ccy) { return TABLE[ccy] !== undefined }
 function table(ccy) { return TABLE[ccy] || TABLE['EUR'] }
 function isNote(ccy, c) { return table(ccy).notes.indexOf(c) >= 0 }
 function maxNoteW(ccy) { var t = table(ccy), m = 0; for (var k in t.noteMm) m = Math.max(m, t.noteMm[k][0]); return m }

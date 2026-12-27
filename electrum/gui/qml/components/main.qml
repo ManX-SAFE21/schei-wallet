@@ -1199,11 +1199,6 @@ ApplicationWindow
     // amount for display: euro if known, else bitcoin
     function ehMoney(amount) { var e = ehEuro(amount); return e !== '' ? e : ehBtc(amount) }
 
-    function ehExpertAny() {
-        var keys = ['euro_btc', 'max', 'request_amount', 'multi', 'watch', 'buttons', 'btc_only']
-        for (var i = 0; i < keys.length; i++) if (ehOption(keys[i])) return true
-        return false
-    }
     function ehWalletKey() { return Daemon.currentWallet ? Daemon.currentWallet.name : '' }
     // the last balance seen of each wallet (only wallets open one at a time): shown on the
     // cards of the other wallets in the carousel
@@ -1224,12 +1219,6 @@ ApplicationWindow
         if (Config.ehGet('watch_' + k) !== w) { Config.ehSet('watch_' + k, w); ehBalRev++ }
     }
     function ehWalletIsWatchFor(n) { ehBalRev; return Config.ehGet('watch_' + n) === true }
-    function ehLastBalanceFor(n) {
-        ehOptRev; ehBalRev; ehFxRev
-        var s = Config.ehGet('bal_' + n)
-        if (s === undefined || s === null || s === '') return ''
-        return ehMoney(Config.unitsToSats((Number(s) / 100000000).toFixed(8)))
-    }
     Connections {
         target: Daemon.currentWallet
         function onBalanceChanged() { app.ehRememberBalance() }
@@ -1982,11 +1971,6 @@ ApplicationWindow
         if (m < 12 || (m < 24 && m % 12 !== 0)) return qsTr('in %1 months').arg(m)
         var y = Math.round(m / 12)
         return y === 1 ? qsTr('in 1 year') : qsTr('in %1 years').arg(y)
-    }
-    // "up to about 10.000 €" (scaled to the currency; 0,15 BTC with amounts only in bitcoin)
-    function ehHeirPocketLimit() {
-        if (ehBtcOnly() || !Daemon.fx.enabled) return ehBtc(Config.unitsToSats('0.15'))
-        return ehSym() + ' ' + ehGroup('' + 10000 * ehCcyMult())
     }
     function ehHeirStepText(step) {
         if (step === 'ping' || step === 'check') return qsTr('I ask the keepers…')
