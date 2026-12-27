@@ -53,6 +53,10 @@ Dialog {
     TapHandler {  // close keyboard when tapping on the empty background
         parent: abstractdialog.background
         onTapped: {
+            // Schȅi 27/12: this also fires for a tap on a row that has just opened something on top
+            // (the address, the fee): with the focus taken back, Back closed this page under it
+            if (!abstractdialog.activeFocus)
+                return
             // Release input focus so tapping the same field opens the keyboard again.
             abstractdialog.contentItem.forceActiveFocus(Qt.MouseFocusReason)
             Qt.inputMethod.hide()

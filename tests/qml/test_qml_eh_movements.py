@@ -79,3 +79,8 @@ def test_the_page_uses_it():
 def test_back_closes_the_address_page_only():
     with open(os.path.join(COMP, 'EhAddressZoom.qml'), encoding='utf-8') as f:
         assert 'focus: true' in f.read()
+    # the page under it does not take the focus back (seen on the phone, the fee sheet too)
+    with open(os.path.join(COMP, 'controls', 'ElDialog.qml'), encoding='utf-8') as f:
+        s = f.read()
+    s = s[s.index('onTapped: {'):]
+    assert s.index('if (!abstractdialog.activeFocus)') < s.index('forceActiveFocus')
