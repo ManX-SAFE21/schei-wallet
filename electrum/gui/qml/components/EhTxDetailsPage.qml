@@ -91,6 +91,7 @@ Item {
                 wrapMode: Text.WordWrap
             }
             ColumnLayout {
+                Layout.fillWidth: false      // a layout grows by itself: the key went on three lines
                 Layout.maximumWidth: kvl.valueW
                 Layout.topMargin: 6
                 Layout.bottomMargin: 6

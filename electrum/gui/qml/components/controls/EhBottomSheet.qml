@@ -30,7 +30,7 @@ Popup {
     leftPadding: 16
     rightPadding: 16
     topPadding: 10 + 5 + 14            // handle area
-    bottomPadding: 12
+    bottomPadding: 20                  // owner 27/12: the last button was too near the edge
     Material.theme: Material.Light
     Material.foreground: S.ink
 
