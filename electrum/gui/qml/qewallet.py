@@ -31,6 +31,7 @@ from .qeaddresslistmodel import QEAddressCoinListModel
 from .qechannellistmodel import QEChannelListModel
 from .qeinvoicelistmodel import QEInvoiceListModel, QERequestListModel
 from .qetransactionlistmodel import QETransactionListModel
+from .qeehmovements import QEEhMovementsModel
 from .qetypes import QEAmount
 
 if TYPE_CHECKING:
@@ -154,6 +155,7 @@ class QEWallet(AuthMixin, QObject, QtEventListener):
         self._synchronizing_progress = ''
 
         self._historyModel = None
+        self._ehMovementsModel = None
         self._addressCoinModel = None
         self._requestModel = None
         self._invoiceModel = None
@@ -395,6 +397,13 @@ class QEWallet(AuthMixin, QObject, QtEventListener):
         if self._historyModel is None:
             self._historyModel = QETransactionListModel(self.wallet, parent=self)
         return self._historyModel
+
+    @pyqtProperty(QEEhMovementsModel, notify=historyModelChanged)
+    def ehMovementsModel(self):     # Schȅi: the page of the movements, with its filter
+        if self._ehMovementsModel is None:
+            self._ehMovementsModel = QEEhMovementsModel(self)
+            self._ehMovementsModel.setSourceModel(self.historyModel)
+        return self._ehMovementsModel
 
     addressCoinModelChanged = pyqtSignal()
     @pyqtProperty(QEAddressCoinListModel, notify=addressCoinModelChanged)

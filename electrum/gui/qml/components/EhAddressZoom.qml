@@ -11,6 +11,7 @@ import "controls/EhStyle.js" as S
 
 ElDialog {
     id: dialog
+    focus: true             // Back closes this page, not the payment under it
     Material.theme: Material.Light
     Material.foreground: S.ink
     font.family: BodyFont ? BodyFont : Qt.application.font.family
