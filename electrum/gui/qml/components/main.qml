@@ -1337,7 +1337,7 @@ ApplicationWindow
         }
         // owner 18/11: no balance check (it can be wrong before the sync): always the same warning,
         // removing a wallet is for who knows that the words (SEED) bring it back
-        var detail = w.isWatchOnly ? qsTr('The bitcoin stay in the other wallet. Here you only stop seeing them.')
+        var detail = w.isWatchOnly ? qsTr('You do not lose your bitcoin: here you were only watching them.')
                    : qsTr('If you did not save the words (SEED), the money of this wallet is lost. Do you want to remove it?')
         ehAsk(qsTr('Remove «%1» from this phone?').arg(shown), detail, function() {
             ehAskPin(qsTr('Type the PIN to remove the wallet'), function() { app._ehDoRemoveWallet(name, shown) })

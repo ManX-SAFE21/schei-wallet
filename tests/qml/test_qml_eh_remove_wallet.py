@@ -120,7 +120,7 @@ class TestRemoveInThePages(TestCase):
     def test_watch_only_loses_nothing(self):
         # owner 27/12: it said «the money is lost», not true for a wallet only to watch
         m, s = _read('main.qml'), _read('EhSettings.qml')
-        self.assertIn("var detail = w.isWatchOnly ? qsTr('%s')" % "The bitcoin stay in the other wallet. Here you only stop seeing them.", m)
+        self.assertIn("var detail = w.isWatchOnly ? qsTr('%s')" % "You do not lose your bitcoin: here you were only watching them.", m)
         i = s.index("qsTr('See the words (SEED) again')")
         self.assertIn("visible: !(Daemon.currentWallet && Daemon.currentWallet.isWatchOnly)", s[i - 200:i])
 
