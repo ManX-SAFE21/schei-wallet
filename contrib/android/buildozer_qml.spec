@@ -48,15 +48,57 @@ source.exclude_dirs =
     packages/bin,
     packages/share,
     packages/pkg_resources,
-    packages/setuptools
+    packages/setuptools,
+    packages/pip,
+    packages/wheel,
+    electrum/gui/icons/src
 
+# Schȅi: also out of the APK (nothing in the app uses them): the Electrum languages except Italian
+# (a new language: take its .mo out of these patterns) and the Electrum logos and icons no page names.
+# tests/test_schei_release.py checks that no icon in use is left out.
 # (list) List of exclusions using pattern matching
 source.exclude_patterns = Makefile,setup*,
     # the android zxing scanner is built through the p4a recipe
     electrum/libZXing.*,
     # not reproducible:
     packages/aiohttp-*.dist-info/*,
-    packages/frozenlist-*.dist-info/*
+    packages/frozenlist-*.dist-info/*,
+    packages/pip-*.dist-info/*,
+    packages/wheel-*.dist-info/*,
+    RELEASE-NOTES,
+    traduzioni.csv,
+    electrum/locale/locale/[!i]*.mo,
+    electrum/locale/locale/id_ID/*,
+    electrum/gui/icons/Electrum_512.png,
+    electrum/gui/icons/Electrum_square_512.png,
+    electrum/gui/icons/android_electrum_icon_background.png,
+    electrum/gui/icons/android_electrum_icon_foreground.png,
+    electrum/gui/icons/android_electrum_icon_legacy.png,
+    electrum/gui/icons/bookmark_add.png,
+    electrum/gui/icons/bookmark_add.svg,
+    electrum/gui/icons/bookmark_remove.png,
+    electrum/gui/icons/bookmark_remove.svg,
+    electrum/gui/icons/camera_dark.png,
+    electrum/gui/icons/camera_white.png,
+    electrum/gui/icons/cloud_yes.png,
+    electrum/gui/icons/electrum_dark_icon.png,
+    electrum/gui/icons/electrum_darkblue.svg,
+    electrum/gui/icons/electrum_darkblue_1.png,
+    electrum/gui/icons/electrum_launcher.png,
+    electrum/gui/icons/electrum_lightblue.svg,
+    electrum/gui/icons/electrum_text.png,
+    electrum/gui/icons/electrumb.png,
+    electrum/gui/icons/hamburger.png,
+    electrum/gui/icons/mail_icon.png,
+    electrum/gui/icons/menu_vertical.png,
+    electrum/gui/icons/menu_vertical_white.png,
+    electrum/gui/icons/picture_in_picture.png,
+    electrum/gui/icons/qr_file.png,
+    electrum/gui/icons/revealer_c.png,
+    electrum/gui/icons/tab_coins.png,
+    electrum/gui/icons/tab_console.png,
+    electrum/gui/icons/tab_contacts.png,
+    electrum/gui/icons/tab_history.png
 
 # (str) Application versioning (method 1)
 version.regex = ELECTRUM_VERSION = '(.*)'
