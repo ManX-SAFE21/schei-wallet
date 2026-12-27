@@ -37,11 +37,13 @@ Item {
             if (op !== 'loadKeeperChoices') return
             page.rows = result.keepers || []
             page.loading = false
+            page.afterJob = false       // the answer to the page opened just before is good: do not ask twice
         }
         function onFailed(op, code, message) {
             if (op !== 'loadKeeperChoices') return
             if (code === 'busy') { page.afterJob = true; return }       // owner 27/12: no red box, it waits
             page.loading = false
+            page.afterJob = false
             page.error = app.ehHeirErrorText(code, message)
         }
     }

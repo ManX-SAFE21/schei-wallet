@@ -329,6 +329,7 @@ class TestPages:
         assert 'visible: page.loading' in w and "qsTr('It can take up to a minute.')" in w
         assert "if (code === 'busy') { page.afterJob = true; return }" in c
         assert 'running: page.afterJob && !!page.bal && !page.bal.busy' in c
+        assert c.count('page.afterJob = false') == 2      # an answer has come: it does not ask twice
         assert 'onTriggered: page.load()' in c and 'loading = true; afterJob = false' in c
 
     def test_your_keepers_says_where_to_choose(self):
