@@ -34,6 +34,7 @@ Item {
     property var rv: null              // the review() result, null until it comes
     property string error: ''
     property string failedOp: ''
+    property bool sharesWrong: false    // the shares must change: trying again would say the same
 
     function day(t) { return t > 0 ? Qt.formatDate(new Date(t * 1000), 'dd/MM/yyyy') : '…' }
     function okKeepers() {
@@ -74,6 +75,7 @@ Item {
     // owner 17/11: confirm() of a renewal gets the cost chosen on the row, right before it starts
     function confirmNow() {
         if (page.renewing && !cost.commit(page.bal)) {
+            page.sharesWrong = false
             page.error = qsTr('First choose the cost of the operation.')
             page.failedOp = 'confirm'
             return
@@ -123,6 +125,7 @@ Item {
             page.confirming = false
             if (code === 'busy') { slide.reset(); return }
             page.failedOp = op
+            page.sharesWrong = ['small_share', 'dust', 'percent'].indexOf(code) >= 0
             page.error = top.failText(code, message)
             slide.reset()
         }
@@ -361,11 +364,14 @@ Item {
             EhStitchButton {
                 kind: 'paper'
                 compact: true
-                icon: 'eh_refresh.svg'
-                text: qsTr('Try again')
+                icon: page.sharesWrong ? 'eh_pen_wine.svg' : 'eh_refresh.svg'
+                text: page.sharesWrong ? qsTr('Change the shares') : qsTr('Try again')
                 enabled: !page.busy
                 onClicked: {
-                    if (page.failedOp === 'confirm') {
+                    if (page.sharesWrong) {     // owner 27/12: back to «Chi riceve?», as the step «Chi»
+                        app.stack.pop()
+                        app.stack.pop()
+                    } else if (page.failedOp === 'confirm') {
                         page.error = ''
                         page.failedOp = ''
                         app.ehAskPin(page.pinText(), function() { page.confirmNow() })
