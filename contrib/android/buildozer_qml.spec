@@ -56,6 +56,7 @@ source.exclude_dirs =
 # Schȅi: also out of the APK (nothing in the app uses them): the Electrum languages except Italian
 # (a new language: take its .mo out of these patterns) and the Electrum logos and icons no page names.
 # tests/test_schei_release.py checks that no icon in use is left out.
+# buildozer lowers folders and patterns but not the file name: a capital letter is written "?".
 # (list) List of exclusions using pattern matching
 source.exclude_patterns = Makefile,setup*,
     # the android zxing scanner is built through the p4a recipe
@@ -69,8 +70,8 @@ source.exclude_patterns = Makefile,setup*,
     traduzioni.csv,
     electrum/locale/locale/[!i]*.mo,
     electrum/locale/locale/id_ID/*,
-    electrum/gui/icons/Electrum_512.png,
-    electrum/gui/icons/Electrum_square_512.png,
+    electrum/gui/icons/?lectrum_512.png,
+    electrum/gui/icons/?lectrum_square_512.png,
     electrum/gui/icons/android_electrum_icon_background.png,
     electrum/gui/icons/android_electrum_icon_foreground.png,
     electrum/gui/icons/android_electrum_icon_legacy.png,

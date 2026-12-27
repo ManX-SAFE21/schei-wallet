@@ -4,7 +4,7 @@ import configparser
 import importlib.util
 import os
 import re
-from fnmatch import fnmatch
+from fnmatch import fnmatchcase
 from unittest import TestCase
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -58,9 +58,11 @@ class TestLighterApk(TestCase):
         cls.dirs = [d.rstrip('/').lower() + '/' for d in get('source.exclude_dirs')]
         cls.patterns = get('source.exclude_patterns')
 
-    def left_out(self, path):       # same rules as buildozer
-        return (any((path.lower()).startswith(d) for d in self.dirs)
-                or any(fnmatch(path, p) for p in self.patterns))
+    def left_out(self, path):       # same rules as buildozer (_copy_application_sources)
+        folder, name = os.path.split(path)
+        folder = folder.lower() + '/'
+        return (any(folder.startswith(d) for d in self.dirs)
+                or any(fnmatchcase(x, p.lower()) for x in (folder, folder + name) for p in self.patterns))
 
     def test_icons_and_fonts_in_use_are_packed(self):
         gui = os.path.join(ROOT, 'electrum', 'gui')
@@ -79,6 +81,10 @@ class TestLighterApk(TestCase):
             self.assertFalse(self.left_out('electrum/gui/icons/' + f), f)
         for f in os.listdir(os.path.join(gui, 'fonts')):
             self.assertFalse(self.left_out('electrum/gui/fonts/' + f), f)
+
+    def test_the_listed_icons_are_really_left_out(self):
+        for f in ('Electrum_512.png', 'Electrum_square_512.png', 'tab_coins.png'):
+            self.assertTrue(self.left_out('electrum/gui/icons/' + f), f)
 
     def test_only_the_italian_file_of_electrum_is_packed(self):
         p = 'electrum/locale/locale/%s/LC_MESSAGES/electrum.mo'
