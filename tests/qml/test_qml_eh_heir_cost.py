@@ -33,6 +33,18 @@ class TestCostRow(TestCase):
         self.assertIn('bal.setInvalidationFee({ sats: finalizer.fee.satsInt', body)
         self.assertIn('if (!bal || !root.ready) return false', body)
 
+    def test_the_cost_paid_stays_on_the_screen(self):
+        # owner 27/12: 0,23 became 0,10 under «Done!» (the coins had changed)
+        i = self.row.index('function commit(bal)')
+        self.assertIn('root.frozen = true', self.row[i:i + 700])
+        self.assertIn('if (root.frozen ||', self.row[self.row.index('function price()'):][:120])
+        self.assertIn('text: root.frozen ? root._paid :', self.row)
+        for f in ('EhHeirCancelSheet.qml', 'EhHeirAskSheet.qml', 'EhHeirCheckPage.qml'):
+            s = _read(f)
+            fail = s[s.index('function onFailed('):][:900]
+            self.assertIn('cost.release()', fail, f)      # a failure: it can be chosen again
+            self.assertIn('|| frozen', s, f)
+
     def test_no_fixed_rate_anywhere(self):
         for f in ('EhHeirCostRow.qml', 'EhHeirCancelSheet.qml', 'EhHeirAskSheet.qml', 'EhHeirCheckPage.qml',
                   'EhHeirWhenPage.qml'):

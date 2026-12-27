@@ -23,6 +23,11 @@ Item {
     readonly property bool ready: finalizer.valid && finalizer.fee.satsInt > 0
     property bool byHand: false             // written by hand (no estimate from the servers)
     property string rateByHand: ''          // sat/vB with the dot
+    // owner 27/12: from commit() the row says what is being paid and stays so: when the operation is
+    // done the coins change, and pricing them again showed another figure under «Done!»
+    property bool frozen: false
+    property string _paid: ''
+    property string _paidHow: ''
     property bool _dlgOpen: false
     property var _sheet: null
 
@@ -42,11 +47,11 @@ Item {
     Timer {
         interval: 3000
         repeat: true
-        running: root.visible && finalizer.ehNoEstimate && !root.byHand
+        running: root.visible && finalizer.ehNoEstimate && !root.byHand && !root.frozen
         onTriggered: finalizer.doUpdate()
     }
     function price() {
-        if (root.coins.length === 0 || root.to === '') return
+        if (root.frozen || root.coins.length === 0 || root.to === '') return
         finalizer.ehCoins = root.coins
         finalizer.address = root.to
         finalizer.amount = MAX
@@ -67,7 +72,16 @@ Item {
         if (!bal || !root.ready) return false
         bal.setInvalidationFee({ sats: finalizer.fee.satsInt, rate: Number(finalizer.feeRate) || 0,
                                  coins: root.coins })
+        root._paid = app.ehMoney(finalizer.fee)
+        root._paidHow = how.text
+        root.frozen = true
         return true
+    }
+    // the operation did not go through: the cost can be chosen again
+    function release() {
+        if (!root.frozen) return
+        root.frozen = false
+        price()
     }
 
     function chooseFee() {
@@ -126,7 +140,9 @@ Item {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: root.byHand ? app.ehFeeRate(root.rateByHand + ' sat/vB')
+                id: how
+                text: root.frozen ? root._paidHow
+                      : root.byHand ? app.ehFeeRate(root.rateByHand + ' sat/vB')
                       : finalizer.userFeerate !== '' ? app.ehFeeRate(finalizer.userFeerate + ' sat/vB')
                       : finalizer.ehNoEstimate ? qsTr('to be written by hand')
                       : app.ehFeeEta(finalizer.sliderPos)
@@ -137,6 +153,7 @@ Item {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
+                opacity: root.frozen ? 0 : 1        // the room stays: nothing moves
                 text: qsTr('tap to change it')
                 font.family: BodyFont ? BodyFont : font.family
                 font.pixelSize: app.ehFsText
@@ -146,13 +163,13 @@ Item {
             }
         }
         Label {
-            text: root.ready ? app.ehMoney(finalizer.fee) : '…'
+            text: root.frozen ? root._paid : root.ready ? app.ehMoney(finalizer.fee) : '…'
             font.family: SerifFont ? SerifFont : font.family
             font.weight: Font.ExtraBold
             font.pixelSize: app.ehFsStrong
             color: S.wineDark
         }
-        Label { text: '›'; font.pixelSize: app.ehFsBox; font.bold: true; color: S.wine }
+        Label { opacity: root.frozen ? 0 : 1; text: '›'; font.pixelSize: app.ehFsBox; font.bold: true; color: S.wine }
     }
-    TapHandler { id: costTap; onTapped: root.chooseFee() }
+    TapHandler { id: costTap; enabled: !root.frozen; onTapped: root.chooseFee() }
 }

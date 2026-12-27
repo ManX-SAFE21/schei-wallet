@@ -123,6 +123,7 @@ Item {
             // controllo-mainnet 2.5: another job was running: nothing happened, the coin goes back
             // to the left so it can be pushed again (no error, it was not a failure)
             page.confirming = false
+            cost.release()
             if (code === 'busy') { slide.reset(); return }
             page.failedOp = op
             page.sharesWrong = ['small_share', 'dust', 'percent'].indexOf(code) >= 0
@@ -302,7 +303,7 @@ Item {
                 EhHeirCostRow {
                     id: cost
                     heirSt: page.st
-                    visible: page.renewing && coins.length > 0
+                    visible: page.renewing && (coins.length > 0 || frozen)
                 }
                 EhDotLine { visible: page.renewing }
                 Kv {

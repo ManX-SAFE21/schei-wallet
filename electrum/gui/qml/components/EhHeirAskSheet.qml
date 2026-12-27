@@ -13,6 +13,8 @@ EhBottomSheet {
     id: root
     readonly property var bal: AppController.plugin('bal')
     readonly property var st: app.ehHeirState(bal)   // M1: only the wallet open
+    property var kept: null                    // the state when «Yes, renew» started: the dates of the text do not change under «Done!»
+    readonly property var told: kept || st
     property string error: ''
     property bool _mine: false                 // the job running is ours (renew)
     property bool sent: false                  // done: the green leaves open, then the sheet goes on
@@ -32,6 +34,8 @@ EhBottomSheet {
         function onFailed(op, code, message) {
             if (op !== 'renew') return
             root._mine = false
+            root.kept = null
+            cost.release()
             root.error = app.ehHeirErrorText(code, message)
         }
     }
@@ -50,9 +54,9 @@ EhBottomSheet {
         lineHeight: 1.15
         color: S.ink
         text: qsTr('<b>%1 months</b> to the delivery. If you renew, the inheritance starts again from today for %2: delivery on <b>%3</b>.')
-                .arg(root.st.monthsToDelivery || 0)
-                .arg(app.ehHeirYears(root.st.months || 0))
-                .arg(app.ehHeirDate(root.st.newDelivery))
+                .arg(root.told.monthsToDelivery || 0)
+                .arg(app.ehHeirYears(root.told.months || 0))
+                .arg(app.ehHeirDate(root.told.newDelivery))
     }
     EhInfoBox {
         kind: 'warn'
@@ -69,7 +73,7 @@ EhBottomSheet {
     }
 
     // owner 17/11: the cost of the renewal, chosen like a payment
-    EhHeirCostRow { id: cost; heirSt: root.st }
+    EhHeirCostRow { id: cost; heirSt: root.st; visible: coins.length > 0 || frozen }
 
     // while it works: the wait in the place of the buttons; a failure: the reason
     EhWaitBox {
@@ -95,6 +99,7 @@ EhBottomSheet {
             root.error = ''
             if (!cost.commit(root.bal)) { root.error = qsTr('First choose the cost of the operation.'); return }
             root._mine = true
+            root.kept = root.st
             root.bal.renew()
         })
     }

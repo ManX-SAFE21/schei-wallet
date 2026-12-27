@@ -36,7 +36,9 @@ EhBottomSheet {
             root.stage = 'done'
         }
         function onFailed(op, code, message) {
-            if (op !== 'cancelWill' || code === 'busy') return
+            if (op !== 'cancelWill') return
+            cost.release()
+            if (code === 'busy') return
             root._mine = false
             if (code === 'not_synced') {
                 // sent, the wallet does not see it yet: the heirs (if asked) go when it does
@@ -85,7 +87,7 @@ EhBottomSheet {
     EhHeirCostRow {
         id: cost
         heirSt: root.st
-        visible: root.stage === 'confirm' && coins.length > 0
+        visible: root.stage === 'confirm' && (coins.length > 0 || frozen)
     }
     EhInfoBox {
         visible: root.stage === 'confirm'
