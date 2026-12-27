@@ -2089,7 +2089,7 @@ STRINGS = {
         'also those of before': 'anca quele de prima',
         'Maybe the payment before had left: look at the movements.': 'Forse el pagamento de prima el gera partìo: varda nei movimenti.',
         'If you did not save the words (SEED), the money of this wallet is lost. Do you want to remove it?': 'Se no te ga salvà le parole (SEED), i schei de sto portafojo i xe persi. Vuto cavarlo?',
-        'The bitcoin stay in the other wallet. Here you only stop seeing them.': "I bitcoin i resta ne l'altro portafojo. Qua te smeti solo de védarli.",
+        'The bitcoin stay in the other wallet. Here you only stop seeing them.': "I bitcoin i resta ne l'altro portafojo. Qua te smeti solo de vedarli.",
         'only without inheritance': 'solo sensa eredità',
         'In the wallet there is <b>%1</b>: <b>not enough</b> for the inheritance.': "Nel portafojo ghe xe <b>%1</b>: <b>no i basta</b> par l'eredità.",
         'At least about <b>%1</b> is needed.': 'Ghe vol almanco circa <b>%1</b>.',
