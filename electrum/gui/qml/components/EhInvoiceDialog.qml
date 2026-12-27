@@ -96,6 +96,14 @@ ElDialog {
         if (euroInput.replace(',', '').length >= (btcMode ? 10 : 7 + Math.round(Math.log(app.ehCcyMult()) / Math.LN10))) return
         euroInput += k
     }
+    // the euro written by the user, for the movements: € 50 stay € 50 even if the price moves meanwhile
+    property string typedEuro: ''
+    property real typedSats: 0
+    function keepTyped() { typedEuro = btcMode ? '' : euroPlain(); typedSats = inputSats() }
+    function sendEuro() {
+        return typedEuro !== '' && typedSats === finalizer.effectiveAmount.satsInt
+            ? typedEuro : Daemon.fx.enabled ? Daemon.fx.fiatValue(finalizer.effectiveAmount, true) : ''
+    }
     function goReview(amount) {
         // coins picked by hand were for the amount of before: with another amount Schȅi chooses again
         var drop = !coinsLocked && finalizer.ehCoins.length > 0
@@ -243,7 +251,9 @@ ElDialog {
     function doSend() {
         if (invoice.canSave)
             invoice.saveInvoice()
-        sentEuro = app.ehMoney(finalizer.effectiveAmount)
+        var eur = sendEuro()
+        sentEuro = app.ehEuroNumber(eur) !== '' ? app.ehEuroNumber(eur) : app.ehMoney(finalizer.effectiveAmount)
+        Daemon.currentWallet.ehSendPrice(finalizer.finalizedTxid, eur, String(finalizer.effectiveAmount.satsInt))
         sentBtc = app.ehBtc(finalizer.effectiveAmount)
         sentThanks = invoice ? EhDonate.thanksKind(invoice.address, finalizer.effectiveAmount.satsInt) : ''
         dialog.setBusy(true)
@@ -280,7 +290,7 @@ ElDialog {
             endIcon: 'next'
             enabled: dialog.inputSats() > 0 && dialog.inputSats() <= dialog.balanceSats()
             text: qsTr('Next')
-            onClicked: dialog.goReview(dialog.satsToAmount(dialog.inputSats()))
+            onClicked: { dialog.keepTyped(); dialog.goReview(dialog.satsToAmount(dialog.inputSats())) }
         }
     }
 

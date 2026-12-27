@@ -136,7 +136,7 @@ Item {
                     return (incoming ? '+' : '−') + t + ' ' + app.ehBtcUnit()
                 }
                 readonly property bool btcOnly: app.ehBtcOnly()
-                readonly property string main: btcOnly ? row.btc8() : app.ehTxAmount(row.model.value, row.model.timestamp, true)
+                readonly property string main: btcOnly ? row.btc8() : app.ehTxAmount(row.model.value, row.model.timestamp, true, row.model.txid)
                 readonly property bool euroShown: !btcOnly && main.indexOf(app.ehSym()) >= 0
                 readonly property bool waiting: row.model.confirmations < 1
                 readonly property string when: app.ehWhen(row.model.timestamp)

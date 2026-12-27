@@ -3,11 +3,14 @@ import base64
 import queue
 import threading
 import time
+from decimal import Decimal
 from typing import TYPE_CHECKING, Callable, Optional, Any, Tuple
 from functools import partial
 
 from PyQt6.QtCore import pyqtProperty, pyqtSignal, pyqtSlot, QObject, QTimer, QThread, QCoreApplication
 
+from electrum.address_synchronizer import TX_HEIGHT_FUTURE, TX_HEIGHT_LOCAL
+from electrum.bitcoin import COIN
 from electrum.i18n import _
 from electrum.invoices import InvoiceError, PR_PAID, PR_BROADCASTING, PR_BROADCAST
 from electrum.logging import get_logger
@@ -176,6 +179,8 @@ class QEWallet(AuthMixin, QObject, QtEventListener):
 
         self._otp_on_submit = None  # type: Callable[[str], None]
 
+        self._eh_fiat_pending = set()   # movements whose euro are still to be kept
+        self._eh_send_price = {}        # txid -> (currency, price) shown when the payment left
         self.tx_notification_queue = queue.Queue()
         self.tx_notification_last_time = 0
 
@@ -260,6 +265,8 @@ class QEWallet(AuthMixin, QObject, QtEventListener):
         if wallet == self.wallet:
             self._logger.debug(f'new transaction {tx.txid()}')
             self.add_tx_notification(tx)
+            self._eh_fiat_pending.add(tx.txid())
+            self._eh_keep_fiat()
             if self.wallet.is_up_to_date():
                 # don't update during sync as this recomputes the balance on each new tx, blocking the UI thread.
                 # on_event_wallet_updated emits balanceChanged once we are up-to-date.
@@ -277,8 +284,82 @@ class QEWallet(AuthMixin, QObject, QtEventListener):
     def on_event_wallet_updated(self, wallet):
         if wallet == self.wallet:
             self._logger.debug('wallet_updated')
+            self._eh_keep_fiat()
             self.balanceChanged.emit()
             self.synchronizing = not wallet.is_up_to_date()
+
+    @qt_event_listener
+    def on_event_on_quotes(self, *args):
+        self._eh_keep_fiat()      # a movement may have come before the first price
+
+    # Easy Heirs (owner 27/12): the euro of a movement are the ones of the moment it was made. The
+    # price of the day alone may show € 49 for € 50 paid. They are kept in Electrum's own place
+    # (wallet.fiat_value, total of the movement, signed); without them the price of the day is used.
+    ehFiatKept = pyqtSignal()
+
+    @staticmethod
+    def _eh_fx():
+        from .qedaemon import QEDaemon
+        fx = QEDaemon.instance.qefx.fx if QEDaemon.instance else None
+        return fx if fx and fx.is_enabled() else None
+
+    @pyqtSlot(str, str, str)
+    def ehSendPrice(self, txid, fiat, sats):
+        """the payment `txid` is about to leave: `fiat` is what the page shows for `sats`"""
+        try:
+            fx, rate = self._eh_fx(), Decimal(fiat) / Decimal(sats) * COIN
+        except ArithmeticError:
+            return
+        if txid and fx and rate.is_finite() and rate > 0:
+            self._eh_send_price[txid] = (fx.ccy, rate)
+
+    def _eh_keep_fiat(self):
+        if not self._eh_fiat_pending or not (fx := self._eh_fx()):
+            return
+        kept = False
+        for txid in list(self._eh_fiat_pending):
+            tx = self.wallet.db.get_transaction(txid)
+            if tx is None:
+                self._eh_fiat_pending.discard(txid)
+                continue
+            # not height(): it says 0 for a block not checked yet, and after a restore every old
+            # movement passes from there: it would take the price of today
+            height = self.wallet.adb.get_tx_height(txid)._height
+            ccy, rate = self._eh_send_price.get(txid, (None, None))
+            if ccy != fx.ccy:
+                if height == TX_HEIGHT_LOCAL or height == TX_HEIGHT_FUTURE:
+                    continue        # not on the network yet
+                if height > 0:      # already in a block: it was made before, the price of the day is better
+                    self._eh_fiat_pending.discard(txid)
+                    continue
+                rate = fx.exchange_rate()
+                if rate is None or not rate.is_finite() or rate <= 0:
+                    continue        # no price yet: tried again when it comes
+            self._eh_fiat_pending.discard(txid)
+            if self.wallet.get_fiat_value(txid, fx.ccy) is not None:
+                continue
+            delta = self.wallet.get_wallet_delta(tx).delta
+            if not delta:
+                continue
+            value = (Decimal(delta) / COIN * rate).quantize(Decimal('1E-8'))
+            # not set_fiat_value: it keeps nothing when the value is the one of today's price
+            if fx.ccy not in self.wallet.fiat_value:
+                self.wallet.fiat_value[fx.ccy] = {}
+            self.wallet.fiat_value[fx.ccy][txid] = str(value)
+            kept = True
+        if kept:
+            self.ehFiatKept.emit()
+
+    @pyqtSlot(str, str, str, result=str)
+    def ehKeptFiat(self, txid, part, total):
+        """the kept money of `part` sats of a movement of `total` sats, no sign; '' if not kept"""
+        fx = self._eh_fx()
+        value = self.wallet.get_fiat_value(txid, fx.ccy) if fx else None
+        try:
+            value = abs(value * Decimal(part) / Decimal(total)) if value is not None else None
+        except ArithmeticError:
+            return ''
+        return fx.ccy_amount_str(value, add_thousands_sep=False) if value is not None and value.is_finite() else ''
 
     @event_listener
     def on_event_channel(self, wallet, channel):

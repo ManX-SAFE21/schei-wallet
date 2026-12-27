@@ -23,6 +23,8 @@ Item {
     // only the cost goes out, so it reads as money out (owner 17/11)
     readonly property bool selfSend: tx.amount.satsInt === 0 && !tx.fee.isEmpty && tx.fee.satsInt > 0
     readonly property bool incoming: tx.amount.satsInt >= 0 && !selfSend
+    // the whole movement, as in the list: Electrum gives here the amount without the cost
+    readonly property real total: incoming ? tx.amount.satsInt : tx.amount.satsInt - (tx.fee.isEmpty ? 0 : tx.fee.satsInt)
     readonly property bool pluginNote: app.ehPluginLabelKind(tx.label) !== ''
     readonly property string otherAddress: {
         var outs = tx.outputs
@@ -171,8 +173,8 @@ Item {
             id: hero
             Layout.fillWidth: true
             Layout.preferredHeight: heroRow.height
-            readonly property string amount: page.selfSend ? '− ' + app.ehTxAmount(tx.fee, tx.timestamp, false)
-                                                           : app.ehTxAmount(tx.amount, tx.timestamp, true)
+            readonly property string amount: (page.incoming ? '+ ' : '− ')
+                                               + app.ehTxPart(Math.abs(page.total), page.total, tx.timestamp, page.txid)
             // the + / − sign is drawn with the body font: in the serif font it is a hairline
             readonly property string sgn: '+−-'.indexOf(amount.charAt(0)) >= 0 ? amount.charAt(0) : ''
             readonly property string rest: sgn !== '' ? amount.substring(1) : amount
@@ -206,7 +208,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: -6
             text: page.selfSend ? app.ehBtc(tx.fee) + ' · ' + qsTr('cost paid')
-                                : app.ehBtc(tx.amount).replace('-', '') + ' · ' + (page.incoming ? qsTr('received') : qsTr('sent'))
+                                : app.ehSatsBtc(Math.abs(page.total)) + ' · ' + (page.incoming ? qsTr('received') : qsTr('sent'))
             color: S.muted
             font.family: BodyFont ? BodyFont : font.family
             font.pixelSize: app.ehFsText
@@ -294,14 +296,28 @@ Item {
         EhSheet {
             id: kvSheet
             Layout.topMargin: 4
+            readonly property real paid: -tx.amount.satsInt
+            readonly property string today: app.ehEuro(String(Math.abs(page.total)))
             readonly property bool feeRow: page.incoming && tx.confirmations < 1 && app.ehFeeRate(tx.feeRateStr) !== ''
             KV { k: qsTr('When'); v: tx.timestamp ? new Date(tx.timestamp * 1000).toLocaleString(app.ehLocale(), 'd MMMM yyyy · HH:mm') : qsTr('not yet') }
+            // the big number includes the cost: here what was really paid
+            KV {
+                visible: !page.incoming && !page.selfSend && !tx.fee.isEmpty && kvSheet.paid > 0
+                k: qsTr('To who you paid')
+                v: app.ehTxPart(kvSheet.paid, page.total, tx.timestamp, page.txid)
+            }
             // one row only: the cost, and while unconfirmed the speed paid under it
             KV {
                 visible: !page.incoming && !tx.fee.isEmpty && !(page.selfSend && tx.confirmations > 0)
                 k: qsTr('Sending cost') + ' ' + qsTr('(tip to the miners)')
-                v: app.ehEuro(tx.fee) !== '' ? app.ehEuro(tx.fee) : app.ehBtc(tx.fee)
+                v: app.ehTxPart(tx.fee.satsInt, page.total, tx.timestamp, page.txid)
                 sub: tx.confirmations < 1 ? app.ehFeeRate(tx.feeRateStr) : ''
+            }
+            // not while it is the same number as the big one
+            KV {
+                visible: !page.selfSend && kvSheet.today !== '' && hero.amount.indexOf(kvSheet.today) < 0
+                k: qsTr('Worth today')
+                v: kvSheet.today
             }
             KV {
                 k: qsTr('Status')

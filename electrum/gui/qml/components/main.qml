@@ -842,11 +842,14 @@ ApplicationWindow
         return l || ''
     }
     // amount of a history item: historic euro value if known, else today's, else BTC
-    function ehTxAmount(amount, timestamp, signed) {
+    // (owner 27/12) first the euro kept when the movement was made, if any
+    function ehTxAmount(amount, timestamp, signed, txid) {
         app.ehFxRev   // re-evaluated when the rates arrive
         var e = ''
         if (Daemon.fx.enabled) {
-            if (Daemon.fx.historicRates && timestamp)
+            if (txid && Daemon.currentWallet)
+                e = ehEuroNumber(Daemon.currentWallet.ehKeptFiat(txid, String(amount.satsInt), String(amount.satsInt)))
+            if (e === '' && Daemon.fx.historicRates && timestamp)
                 e = ehEuroNumber(Daemon.fx.fiatValueHistoric(amount, timestamp, true))
             if (e === '')
                 e = ehEuroNumber(Daemon.fx.fiatValue(amount, true))
@@ -857,6 +860,26 @@ ApplicationWindow
             txt = (amount.satsInt >= 0 ? '+ ' : '− ') + txt
         }
         return txt
+    }
+
+    // a part of a movement (what was paid, the cost), at the same price as the movement; no sign
+    function ehTxPart(sats, total, timestamp, txid) {
+        app.ehFxRev
+        var e = ''
+        if (Daemon.fx.enabled) {
+            if (Daemon.currentWallet)
+                e = ehEuroNumber(Daemon.currentWallet.ehKeptFiat(txid, String(sats), String(total)))
+            if (e === '' && Daemon.fx.historicRates && timestamp)
+                e = ehEuroNumber(Daemon.fx.fiatValueHistoric(String(sats), timestamp, true))
+            if (e === '')
+                e = ehEuroNumber(Daemon.fx.fiatValue(String(sats), true))
+        }
+        return e !== '' ? e : ehSatsBtc(sats)
+    }
+    function ehSatsBtc(sats) { return ehBtc(Config.unitsToSats((sats / 100000000).toFixed(8))) }
+    Connections {
+        target: Daemon.currentWallet
+        function onEhFiatKept() { app.ehFxRev++ }
     }
 
     // Easy Heirs: 'Maggiori informazioni' pages

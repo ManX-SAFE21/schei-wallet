@@ -126,7 +126,7 @@ Item {
                     required property int index
                     readonly property bool incoming: model.value.satsInt >= 0
                     readonly property bool waiting: model.confirmations < 1
-                    readonly property string amount: app.ehTxAmount(row.model.value, row.model.timestamp, true)
+                    readonly property string amount: app.ehTxAmount(row.model.value, row.model.timestamp, true, row.model.txid)
                     // the + / − sign is drawn with the body font: in the serif font it is a hairline
                     readonly property string sgn: '+−-'.indexOf(amount.charAt(0)) >= 0 ? amount.charAt(0) : ''
                     readonly property string rest: sgn !== '' ? amount.substring(1) : amount

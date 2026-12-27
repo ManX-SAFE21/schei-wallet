@@ -118,7 +118,8 @@ class TestSelfSendDetails(TestCase):
         d = _read('EhTxDetailsPage.qml')
         self.assertIn("readonly property bool selfSend: tx.amount.satsInt === 0 && !tx.fee.isEmpty && tx.fee.satsInt > 0", d)
         self.assertIn("readonly property bool incoming: tx.amount.satsInt >= 0 && !selfSend", d)
-        self.assertIn("page.selfSend ? '− ' + app.ehTxAmount(tx.fee, tx.timestamp, false)", d)
+        self.assertIn("incoming ? tx.amount.satsInt : tx.amount.satsInt - (tx.fee.isEmpty ? 0 : tx.fee.satsInt)", d)
+        self.assertIn("(page.incoming ? '+ ' : '− ')", d)
         self.assertIn("qsTr('cost paid')", d)
 
     def test_self_send_address_is_the_own_one(self):
