@@ -230,7 +230,7 @@ ElDialog {
         if (!dialog.needsPin) { startCountdown(); return }
         var d = app.ehPinDialog.createObject(app, {
             mode: 'verify',
-            prompt: qsTr('Type the PIN to send %1').arg(app.ehMoney(dialog.reviewAmount))
+            prompt: qsTr('Type the PIN to send %1').arg(app.ehMoney(dialog.reviewAmount).replace(/ /g, '\u00a0'))   // «€ 150,00» on one line
         })
         d.verified.connect(function() { dialog.startCountdown() })
         d.rejected.connect(function() { dialog.resetBars() })

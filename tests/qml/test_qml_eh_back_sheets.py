@@ -28,3 +28,8 @@ class TestBackOnSheets(TestCase):
         body = s[i:i + 1400]
         self.assertIn("typeof _ehAsks[_ehAsks.length - 1].answer !== 'function'", body)
         self.assertLess(body.index('close.accepted = false'), body.index('.answer(false)'))
+
+    def test_the_amount_is_not_split_on_the_pin_page(self):
+        s = _read('EhInvoiceDialog.qml')
+        i = s.index("qsTr('Type the PIN to send %1')")
+        self.assertIn("ehMoney(dialog.reviewAmount).replace(/ /g, '\\u00a0')", s[i:i + 140])
