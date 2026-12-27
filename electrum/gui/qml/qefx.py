@@ -229,9 +229,11 @@ class QEFX(QObject, QtEventListener):
             except InvalidOperation:
                 amount = Decimal(0)
             kind = _('Received') if amount >= 0 else _('Sent')
+            txid = r.get('oc_transaction_hash', '')
+            note = _('Inheritance renewal') if qewallet.ehIsRenewal(txid) else r.get('label', '')
             w.writerow([date, kind, num(r.get('amount_chain_bc')), num(r.get('fiat_value')),
-                        num(r.get('fiat_fee')) if amount < 0 else '', r.get('label', ''),
-                        r.get('confirmations', ''), r.get('oc_transaction_hash', '')])
+                        num(r.get('fiat_fee')) if amount < 0 else '', note,
+                        r.get('confirmations', ''), txid])
         return out.getvalue()
 
     @pyqtSlot(str, result=bool)

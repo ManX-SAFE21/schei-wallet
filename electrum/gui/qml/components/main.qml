@@ -829,9 +829,11 @@ ApplicationWindow
         if (l.indexOf('BitcoinAfterLife inheritance transaction') === 0) return 'envelope'
         return ''
     }
-    function ehTxNote(l) {
+    // owner 27/12: a renewal has the label of a cancellation: the wallet knows which ones are renewals
+    function ehTxNote(l, txid) {
         var k = ehPluginLabelKind(l)
-        if (k === 'cancel') return qsTr('Inheritance cancellation')
+        if (k === 'cancel') return Daemon.currentWallet && Daemon.currentWallet.ehIsRenewal(txid || '')
+                ? qsTr('Inheritance renewal') : qsTr('Inheritance cancellation')
         if (k === 'backup') return qsTr('Inheritance backup copy')
         if (k === 'envelope') return qsTr('Inheritance envelope')
         return l || ''

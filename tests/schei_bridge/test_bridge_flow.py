@@ -1582,6 +1582,27 @@ def test_renewal_sent_but_not_seen_yet_has_its_own_code(s, monkeypatch):
     assert ev[:3] == ('failed', 'renew', 'renew_sent')
 
 
+def test_the_movements_know_a_renewal_from_a_cancellation(s):
+    """Owner 27/12: «Rinnovo eredità» for a renewal, «Annullamento eredità» only when cancelled."""
+    from types import SimpleNamespace
+    from electrum.gui.qml.qewallet import QEWallet
+    from electrum.plugins.bal.core.will_versions import INVALIDATION_LABEL
+    is_renewal = lambda txid: QEWallet.ehIsRenewal(SimpleNamespace(wallet=s.wallet), txid)
+    _due(s)
+    s.ok('renew')
+    first = s.network.broadcasts[-1]
+    s.ok('setPeriod', 60)
+    assert s.ok('review')['change'] == 'renew'
+    s.ok('confirm')
+    second = s.network.broadcasts[-1]
+    cancelled = s.ok('cancelWill', False)['txid']
+    assert len({first, second, cancelled}) == 3
+    assert is_renewal(first) and is_renewal(second)
+    assert not is_renewal(cancelled) and not is_renewal('')
+    # the label stays the plugin's one: Àncòra reads it
+    assert {s.wallet.get_label_for_txid(t) for t in (first, second, cancelled)} == {INVALIDATION_LABEL}
+
+
 def test_every_plain_message_of_the_bridge_is_translated():
     """The messages with the code ``user`` are shown as they are: Italian and Veneto must have them."""
     import ast

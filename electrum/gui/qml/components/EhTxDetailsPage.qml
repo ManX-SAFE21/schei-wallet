@@ -241,7 +241,7 @@ Item {
                         id: noteField
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        text: app.ehTxNote(tx.label)
+                        text: app.ehTxNote(tx.label, page.txid)
                         readOnly: app.ehPluginLabelKind(tx.label) !== ''
                         activeFocusOnPress: !page.pluginNote     // nothing to write: no frame, no Save
                         placeholderText: ''          // no Material floating label: our own hint below

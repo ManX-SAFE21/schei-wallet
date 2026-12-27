@@ -72,6 +72,9 @@ KEEPERS_CHOICES = tuple(range(3, 20, 2))
 CHECKS_KEY = 'eh_heir_keeper_checks'
 CHECKS_KEEP = 60
 CANCEL_KEY = 'eh_heir_cancel_txid'
+#: The txids of the renewals (owner 27/12): their label is the plugin's one of a cancellation (Àncòra
+#: reads it), the movements call them «Inheritance renewal» (QEWallet.ehIsRenewal).
+RENEWALS_KEY = 'eh_heir_renew_txids'
 #: "Non valida" (point 4d): no keeper answered at any check for this long, at least this many checks.
 INVALID_DAYS = 7
 INVALID_CHECKS = 3
@@ -1124,7 +1127,9 @@ class QEBal(PluginQObject):
         # undone) check what the new will needs: heirs at 100% and keepers that answer. If not,
         # nothing is touched and the will in force stays.
         self._renew_precheck()
-        inv = self._invalidate(wallet)
+        # written before it leaves: the movement has the right name as soon as it appears
+        inv = self._invalidate(wallet, on_ready=lambda txid: self._db_put(
+            wallet, RENEWALS_KEY, list(wallet.db.get(RENEWALS_KEY) or []) + [txid]))
         if inv and not inv['seen']:
             raise _Fail('renew_sent', 'The renewal was sent: it is finished the next time.')
         months = int((self._cmd('bal_delivery_show') or {}).get('period_months') or 0)
@@ -1193,12 +1198,12 @@ class QEBal(PluginQObject):
             raise _Fail('too_low', 'Not enough for the heirs.')
         raise _Fail('small_share', min(left_out, key=lambda r: r['percent'])['name'])
 
-    def _invalidate(self, wallet, on_sent=None):
+    def _invalidate(self, wallet, on_sent=None, on_ready=None):
         """``bal_will_invalidate`` + ``signtransaction`` + ``broadcast``, then wait (F4).
 
         Returns ``None`` when there is nothing to invalidate, else
         ``{txid, feeSats, seen}`` (``seen``: the wallet has the transaction).
-        ``on_sent(txid)`` is called right after the broadcast.
+        ``on_sent(txid)`` is called right after the broadcast, ``on_ready(txid)`` right before it.
         """
         self._step_to('invalidate')
         fee, self._local.inv_fee = getattr(self._local, 'inv_fee', None), None
@@ -1218,6 +1223,8 @@ class QEBal(PluginQObject):
         from .engine.invalidate import INVALIDATION_LABEL
         if tx.txid():
             wallet.set_label(tx.txid(), INVALIDATION_LABEL)
+            if on_ready is not None:
+                on_ready(tx.txid())
         fee = sum(coins.get(i.prevout.to_str(), 0) for i in tx.inputs()) \
             - sum(o.value for o in tx.outputs())
         self._step_to('broadcast')

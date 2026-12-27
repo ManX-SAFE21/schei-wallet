@@ -95,8 +95,8 @@ class TestPluginLabelsInMovements(TestCase):
             self.assertIn(k, m)
 
     def test_rows_use_the_mapped_note(self):
-        self.assertIn('app.ehTxNote(row.model.label)', _read('controls', 'EhHistoryPanel.qml'))
-        self.assertIn('app.ehTxNote(row.model.label)', _read('EhMovements.qml'))
+        self.assertIn('app.ehTxNote(row.model.label, row.model.txid)', _read('controls', 'EhHistoryPanel.qml'))
+        self.assertIn('app.ehTxNote(row.model.label, row.model.txid)', _read('EhMovements.qml'))
 
     def test_details_never_overwrite_the_plugin_label(self):
         d = _read('EhTxDetailsPage.qml')

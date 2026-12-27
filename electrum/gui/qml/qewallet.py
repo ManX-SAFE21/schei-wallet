@@ -611,6 +611,11 @@ class QEWallet(AuthMixin, QObject, QtEventListener):
         self._eh_arriving.satsInt = max(0, self.wallet.get_balance()[1])
         return self._eh_arriving
 
+    @pyqtSlot(str, result=bool)
+    def ehIsRenewal(self, txid):
+        """Owner 27/12: this transaction renewed the inheritance (RENEWALS_KEY of plugins/bal/qml.py)."""
+        return bool(txid) and txid in (self.wallet.db.get('eh_heir_renew_txids') or [])
+
     @pyqtProperty(bool, notify=balanceChanged)
     def ehArrivingOwn(self):
         """Owner 26/12: True when all the money not confirmed yet comes back from my own
