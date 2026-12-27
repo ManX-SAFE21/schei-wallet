@@ -29,6 +29,9 @@ Item {
         filterModel.showAddressesCoins = page.showAddresses ? 1 : 2
     }
     onShowAddressesChanged: applyFilter()
+    // the wallet has one filter for everybody: give it back as coins, or «Quali monete fondere?», open
+    // under this page, was left empty after the tab of the addresses (27/12)
+    Component.onDestruction: if (filterModel) filterModel.showAddressesCoins = 2
 
     // coin size from its value: 1 000 sat -> 26 px ... 1 BTC -> 52 px
     function coinSize(sats) {

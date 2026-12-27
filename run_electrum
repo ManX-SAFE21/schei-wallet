@@ -284,6 +284,13 @@ def sys_exit(i):
     if loop:
         loop.call_soon_threadsafe(stop_loop.set_result, 1)
         loop_thread.join(timeout=1)
+    if is_android:
+        # Schȅi 27/12: here the wallets are saved and the network is closed. Python's own ending also takes
+        # the graphics apart, and at times it never came back: the app stayed half alive and opening it
+        # again showed only the logo. Nothing is left to save: end the process at once
+        import logging
+        logging.shutdown()
+        os._exit(i)
     sys.exit(i)
 
 
