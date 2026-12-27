@@ -135,8 +135,18 @@ Item {
         width: Math.min(root.width, 290)
         padding: 12
         modal: false
-        focus: true         // Back closes this box, not the page under it
+        // no focus: it would take the keyboard away from the name field under it (EhHeirPersonPage).
+        // Back closes this box through app._ehAsks, as the sheets
+        focus: false
         closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+        function answer(yes) { close() }
+        function _forget() {
+            var i = app._ehAsks.indexOf(bubble)
+            if (i >= 0) app._ehAsks.splice(i, 1)
+        }
+        onOpened: { _forget(); app._ehAsks.push(bubble) }
+        onAboutToHide: _forget()
+        Component.onDestruction: _forget()
         background: Item {
             Rectangle { anchors.fill: parent; radius: 14; color: S.ink }
             Rectangle {

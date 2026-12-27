@@ -16,11 +16,20 @@ def _read(*p):
 class TestBackOnSheets(TestCase):
 
     def test_sheets_and_boxes_take_the_focus(self):
-        for p in (('controls', 'EhBottomSheet.qml'), ('EhAskDialog.qml',), ('EhHeirDotTip.qml',),
-                  ('controls', 'EhStepsBar.qml')):
+        for p in (('controls', 'EhBottomSheet.qml'), ('EhAskDialog.qml',), ('EhHeirDotTip.qml',)):
             s = _read(*p)
             i = s.index('closePolicy:')
             self.assertIn('focus: true', s[max(0, i - 250):i], p)
+
+    def test_the_steps_box_leaves_the_keyboard_alone(self):
+        # with the focus, the keyboard of the heir's name closed and came back by itself
+        s = _read('controls', 'EhStepsBar.qml')
+        s = s[s.index('id: bubble'):]
+        self.assertIn('focus: false', s)
+        self.assertNotIn('focus: true', s)
+        self.assertIn('function answer(yes) { close() }', s)
+        self.assertIn('app._ehAsks.push(bubble)', s)
+        self.assertIn('onAboutToHide: _forget()', s)
 
     def test_an_error_never_closes_the_app(self):
         s = _read('main.qml')
