@@ -11,6 +11,7 @@ import QtQml
 import org.electrum 1.0
 
 import "controls"
+import "controls/EhStyle.js" as S
 
 ApplicationWindow
 {
@@ -1148,6 +1149,20 @@ ApplicationWindow
         }
         var e = Number(Daemon.fx.fiatValue(amount, true))
         return isNaN(e) ? true : e >= ehDoubleEur()
+    }
+    // satoshi (a number) as an amount
+    function ehSatsAmount(s) { return Config.unitsToSats((s / 100000000).toFixed(8)) }
+    // a coin (txid:n) short: first 4 … last 4, then :n
+    function ehShortUtxo(outpoint) {
+        var i = outpoint.indexOf(':')
+        var txid = i > 0 ? outpoint.substring(0, i) : outpoint
+        return txid.substring(0, 4) + '…' + txid.slice(-4) + (i > 0 ? outpoint.substring(i) : '')
+    }
+    // short address: prefix, first 4 … last 4, the two groups of 4 highlighted
+    function ehShortAddressRich(a) {
+        var p = app.ehAddressParts(a)
+        var hl = function (s) { return '<span style="background-color:' + S.highlight + '"><font color="' + S.wineDark + '">' + s + '</font></span>' }
+        return (p.prefix !== '' ? p.prefix + ' ' : '') + hl(p.first) + ' … ' + hl(p.last)
     }
     // address checks: prefix (bc1q / tb1q ...), first 4 after it, last 4
     function ehAddressParts(a) {

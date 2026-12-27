@@ -256,38 +256,10 @@ Item {
     }
 
     // the foot: always in view, above the Android keys; the page scrolls above it
-    ColumnLayout {
+    EhHeirFoot {
         id: foot
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: S.margin
-        anchors.rightMargin: S.margin
-        spacing: 10
+        stepText: page.busy ? top.stepText(page.bal ? page.bal.step : '') : ''
 
-        // busy: what the bridge is doing
-        RowLayout {
-            visible: page.busy && top.stepText(page.bal ? page.bal.step : '') !== ''
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 8
-            BusyIndicator { Layout.preferredWidth: 28; Layout.preferredHeight: 28; running: parent.visible }
-            Label {
-                text: top.stepText(page.bal ? page.bal.step : '')
-                color: S.muted
-                font.family: BodyFont ? BodyFont : font.family
-                font.pixelSize: app.ehFsText
-                font.bold: true
-            }
-        }
-
-        // the foot: a line over the whole width, then the button
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.leftMargin: -S.margin
-            Layout.rightMargin: -S.margin
-            Layout.preferredHeight: 1.5
-            color: S.edge
-        }
         EhStitchButton {
             Layout.bottomMargin: 6
             kind: 'wine'

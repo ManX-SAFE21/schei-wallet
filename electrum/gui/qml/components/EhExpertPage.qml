@@ -27,33 +27,6 @@ Item {
     // (the old local Nav / Sw / Group components were not used any more: the other
     // expert rows live in Settings; rows here are EhRow, captions EhCaption)
 
-    // a choice of the threshold: paper tab, the chosen one in wine leather
-    component Chip: Rectangle {
-        id: ch
-        property bool on: false
-        property alias text: chL.text
-        signal picked
-        width: Math.max(64, chL.implicitWidth + 32)
-        height: 48
-        radius: 14
-        border.width: on ? 0 : 1.5
-        border.color: S.edge
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: ch.on ? S.leatherWine1 : (chTap.pressed ? S.sand : S.paper) }
-            GradientStop { position: 0.7; color: ch.on ? S.leatherWine2 : (chTap.pressed ? S.sand : S.paper) }
-            GradientStop { position: 1.0; color: ch.on ? S.leatherWine3 : (chTap.pressed ? S.sand : S.paper) }
-        }
-        Label {
-            id: chL
-            anchors.centerIn: parent
-            font.family: BodyFont ? BodyFont : font.family
-            font.pixelSize: app.ehFsText
-            font.bold: true
-            color: ch.on ? S.ivory : S.ink
-        }
-        TapHandler { id: chTap; onTapped: ch.picked() }
-    }
-
     EhBackBar {
         id: bar
         title: qsTr('PIN for big payments')
@@ -109,7 +82,7 @@ Item {
                         spacing: 8
                         Repeater {
                             model: [50, 100, 200, 500].map(function(x) { return x * app.ehCcyMult() })
-                            delegate: Chip {
+                            delegate: EhChip {
                                 required property int modelData
                                 on: app.ehDoubleEur() === modelData
                                 text: app.ehGroup('' + modelData) + ' ' + app.ehSym()

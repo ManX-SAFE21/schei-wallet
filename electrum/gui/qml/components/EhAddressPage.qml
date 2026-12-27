@@ -24,12 +24,6 @@ Item {
     function reload() { if (Daemon.currentWallet && page.address) page.info = Daemon.currentWallet.ehAddressInfo(page.address) }
     Component.onCompleted: reload()
 
-    function satsAmount(s) { return Config.unitsToSats((s / 100000000).toFixed(8)) }
-    function shortUtxo(outpoint) {
-        var i = outpoint.indexOf(':')
-        var txid = i > 0 ? outpoint.substring(0, i) : outpoint
-        return txid.substring(0, 4) + '…' + txid.slice(-4) + (i > 0 ? outpoint.substring(i) : '')
-    }
     function showBlockInfo() {
         app.ehInfoDialog.createObject(app, {
             pageTitle: qsTr('Blocking an address'),
@@ -201,7 +195,7 @@ Item {
                                 spacing: 1
                                 Label {
                                     Layout.fillWidth: true
-                                    text: app.ehMoney(page.satsAmount(cr.modelData.sats))
+                                    text: app.ehMoney(app.ehSatsAmount(cr.modelData.sats))
                                     color: S.wineDark
                                     font.family: SerifFont ? SerifFont : font.family
                                     font.weight: Font.ExtraBold
@@ -214,7 +208,7 @@ Item {
                                     font.family: BodyFont ? BodyFont : font.family
                                     font.pixelSize: app.ehFsText
                                     color: S.muted
-                                    text: 'UTXO ' + page.shortUtxo(cr.modelData.outpoint) + ' · '
+                                    text: 'UTXO ' + app.ehShortUtxo(cr.modelData.outpoint) + ' · '
                                           + (page.info.held ? qsTr('blocked (with the address)')
                                              : (cr.modelData.held ? qsTr('blocked') : (cr.modelData.height > 0 ? qsTr('confirmed') : qsTr('arriving'))))
                                 }

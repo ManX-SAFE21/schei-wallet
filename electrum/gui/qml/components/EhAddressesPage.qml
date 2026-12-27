@@ -25,18 +25,6 @@ Item {
     // coming back from one address: its note or block may have changed
     StackView.onActivated: reload()
 
-    function satsAmount(s) { return Config.unitsToSats((s / 100000000).toFixed(8)) }
-    function shortUtxo(outpoint) {
-        var i = outpoint.indexOf(':')
-        var txid = i > 0 ? outpoint.substring(0, i) : outpoint
-        return txid.substring(0, 4) + '…' + txid.slice(-4) + (i > 0 ? outpoint.substring(i) : '')
-    }
-    // short address: prefix, first 4 … last 4, the two groups of 4 highlighted
-    function shortAddr(a) {
-        var p = app.ehAddressParts(a)
-        var hl = function (s) { return '<span style="background-color:' + S.highlight + '"><font color="' + S.wineDark + '">' + s + '</font></span>' }
-        return (p.prefix !== '' ? p.prefix + ' ' : '') + hl(p.first) + ' … ' + hl(p.last)
-    }
     function showBlockInfo() {
         app.ehInfoDialog.createObject(app, {
             pageTitle: qsTr('Blocking an address'),
@@ -156,11 +144,11 @@ Item {
                                                 font.pixelSize: app.ehFsText
                                                 font.bold: true
                                                 color: S.ink
-                                                text: page.shortAddr(ad.modelData.address)
+                                                text: app.ehShortAddressRich(ad.modelData.address)
                                             }
                                             Label {
                                                 Layout.fillWidth: true
-                                                text: app.ehMoney(page.satsAmount(ad.modelData.sats))
+                                                text: app.ehMoney(app.ehSatsAmount(ad.modelData.sats))
                                                 font.family: SerifFont ? SerifFont : font.family
                                                 font.weight: Font.ExtraBold
                                                 font.pixelSize: app.ehFsStrong
@@ -249,7 +237,7 @@ Item {
                                                 spacing: 0
                                                 Label {
                                                     Layout.fillWidth: true
-                                                    text: app.ehMoney(page.satsAmount(cr.modelData.sats))
+                                                    text: app.ehMoney(app.ehSatsAmount(cr.modelData.sats))
                                                     font.family: BodyFont ? BodyFont : font.family
                                                     font.pixelSize: app.ehFsText; font.bold: true; color: S.ink
                                                     wrapMode: Text.WrapAnywhere
@@ -261,7 +249,7 @@ Item {
                                                     font.pixelSize: app.ehFsText
                                                     color: S.muted
                                                     text: ad.modelData.held ? qsTr('blocked (with the address)')
-                                                          : (cr.modelData.held ? qsTr('blocked') : 'UTXO ' + page.shortUtxo(cr.modelData.outpoint))
+                                                          : (cr.modelData.held ? qsTr('blocked') : 'UTXO ' + app.ehShortUtxo(cr.modelData.outpoint))
                                                 }
                                             }
                                         }

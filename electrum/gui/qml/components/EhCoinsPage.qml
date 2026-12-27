@@ -30,17 +30,6 @@ Item {
     }
     onShowAddressesChanged: applyFilter()
 
-    function shortUtxo(outpoint) {
-        var i = outpoint.indexOf(':')
-        var txid = i > 0 ? outpoint.substring(0, i) : outpoint
-        return txid.substring(0, 4) + '…' + txid.slice(-4) + (i > 0 ? outpoint.substring(i) : '')
-    }
-    // short address: prefix, first 4 … last 4, the two groups of 4 highlighted
-    function shortAddrRich(a) {
-        var p = app.ehAddressParts(a)
-        var hl = function (s) { return '<span style="background-color:' + S.highlight + '"><font color="' + S.wineDark + '">' + s + '</font></span>' }
-        return (p.prefix !== '' ? p.prefix + ' ' : '') + hl(p.first) + ' … ' + hl(p.last)
-    }
     // coin size from its value: 1 000 sat -> 26 px ... 1 BTC -> 52 px
     function coinSize(sats) {
         var l = Math.log(Math.max(1000, sats)) / Math.LN10
@@ -248,7 +237,7 @@ Item {
                                     Label {
                                         height: 28
                                         verticalAlignment: Text.AlignVCenter
-                                        text: page.shortUtxo(ld.model.outpoint)
+                                        text: app.ehShortUtxo(ld.model.outpoint)
                                         font.family: FixedFont
                                         font.pixelSize: app.ehFsText
                                         font.bold: true
@@ -338,7 +327,7 @@ Item {
                                     font.bold: true
                                     color: S.ink
                                     wrapMode: Text.WordWrap
-                                    text: page.shortAddrRich(ld.model.address)
+                                    text: app.ehShortAddressRich(ld.model.address)
                                 }
                                 Label {
                                     Layout.fillWidth: true

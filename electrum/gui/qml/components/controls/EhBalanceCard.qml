@@ -56,7 +56,6 @@ Rectangle {
     property bool arrivingOwn: false    // owner 26/12: it is my own money coming back: "waiting"
     readonly property string arrivingWord: arrivingOwn ? qsTr('waiting %1') : qsTr('arriving %1')
     property real totalSats: 0
-    function satsAmount(s) { return Config.unitsToSats((s / 100000000).toFixed(8)) }
     property bool showGear: false      // home: the settings button lives in the card
     property bool compact: false       // narrow card next to the slide: status on its own line
     property bool strapLeft: false     // T19 home: the slide is on the right, so the strap comes out on the left
@@ -120,7 +119,7 @@ Rectangle {
     function refresh() {
         if (root.idle) {
             var s = Number(Config.ehGet('bal_' + root.idleName) || 0)
-            var a = root.satsAmount(s)
+            var a = app.ehSatsAmount(s)
             root.arrivingSats = 0
             root.frozenSats = 0
             root.euroText = app.ehEuro(a)
@@ -371,7 +370,7 @@ Rectangle {
             radius: 12
             color: '#d9b25a'
             Label { id: arL; anchors.centerIn: parent; font.pixelSize: 12; font.bold: true; color: '#3f0f21'
-                    text: '⏳ ' + root.arrivingWord.arg(app.ehMoney(root.satsAmount(root.arrivingSats))) }
+                    text: '⏳ ' + root.arrivingWord.arg(app.ehMoney(app.ehSatsAmount(root.arrivingSats))) }
         }
         // some coins blocked: how much can be spent and how much is blocked;
         // tapping "blocked" opens the gold coins (no PIN)
@@ -387,7 +386,7 @@ Rectangle {
                 radius: 12
                 color: Qt.rgba(1, 1, 1, 0.18)
                 Label { id: spL; anchors.centerIn: parent; font.pixelSize: 12; font.bold: true; color: '#ffffff'
-                        text: '● ' + qsTr('spendable %1').arg(app.ehMoney(root.satsAmount(Math.max(0, root.totalSats - root.frozenSats)))) }
+                        text: '● ' + qsTr('spendable %1').arg(app.ehMoney(app.ehSatsAmount(Math.max(0, root.totalSats - root.frozenSats)))) }
             }
             Rectangle {
                 width: blRow.implicitWidth + 18
@@ -402,7 +401,7 @@ Rectangle {
                     spacing: 4
                     Image { anchors.verticalCenter: parent.verticalCenter; source: Qt.resolvedUrl('../../../icons/eh_lock_white.svg'); sourceSize.width: 13; sourceSize.height: 13 }
                     Label { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; font.bold: true; color: '#ffffff'
-                            text: qsTr('blocked %1').arg(app.ehMoney(root.satsAmount(root.frozenSats))) + ' ›' }
+                            text: qsTr('blocked %1').arg(app.ehMoney(app.ehSatsAmount(root.frozenSats))) + ' ›' }
                 }
                 TapHandler { id: blTap; margin: 4; gesturePolicy: TapHandler.WithinBounds; onTapped: app.ehOpenCoins() }
             }
@@ -549,9 +548,9 @@ Rectangle {
                             fill: root.bottega ? '#fbeccb' : '#d9b25a'
                             ink: '#3f0f21'
                             wait: true
-                            text: hPills.both ? app.ehMoney(root.satsAmount(root.arrivingSats))
-                                              : root.arrivingWord.arg(app.ehMoney(root.satsAmount(root.arrivingSats)))
-                            shortText: app.ehMoney(root.satsAmount(root.arrivingSats))
+                            text: hPills.both ? app.ehMoney(app.ehSatsAmount(root.arrivingSats))
+                                              : root.arrivingWord.arg(app.ehMoney(app.ehSatsAmount(root.arrivingSats)))
+                            shortText: app.ehMoney(app.ehSatsAmount(root.arrivingSats))
                         }
                         Pill {
                             visible: root.showFrozen
@@ -561,9 +560,9 @@ Rectangle {
                             ink: root.bottega ? '#3f0f21' : '#ffffff'
                             edge: true
                             lock: true
-                            text: (hPills.both ? app.ehMoney(root.satsAmount(root.frozenSats))
-                                               : qsTr('blocked %1').arg(app.ehMoney(root.satsAmount(root.frozenSats)))) + ' ›'
-                            shortText: app.ehMoney(root.satsAmount(root.frozenSats)) + ' ›'
+                            text: (hPills.both ? app.ehMoney(app.ehSatsAmount(root.frozenSats))
+                                               : qsTr('blocked %1').arg(app.ehMoney(app.ehSatsAmount(root.frozenSats)))) + ' ›'
+                            shortText: app.ehMoney(app.ehSatsAmount(root.frozenSats)) + ' ›'
                             tinyText: '›'
                             // the blocked coins open with a tap (no PIN)
                             TapHandler { id: blTap2; margin: 8; gesturePolicy: TapHandler.WithinBounds; onTapped: app.ehOpenCoins() }

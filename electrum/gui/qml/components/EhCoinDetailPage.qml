@@ -33,12 +33,6 @@ Item {
     readonly property string nPart: outpoint.indexOf(':') > 0 ? outpoint.substring(outpoint.indexOf(':')) : ''
     function grouped(s) { return (s.match(/.{1,4}/g) || []).join(' ') }
     readonly property int arrived: Daemon.currentWallet ? Daemon.currentWallet.ehTxTimestamp(txid) : 0
-    // short address: prefix, first 4 … last 4, the two groups of 4 highlighted
-    function shortAddrRich(a) {
-        var p = app.ehAddressParts(a)
-        var hl = function (s) { return '<span style="background-color:' + S.highlight + '"><font color="' + S.wineDark + '">' + s + '</font></span>' }
-        return (p.prefix !== '' ? p.prefix + ' ' : '') + hl(p.first) + ' … ' + hl(p.last)
-    }
 
     Rectangle { anchors.fill: parent; color: S.parch }
 
@@ -292,7 +286,7 @@ Item {
                     font.bold: true
                     color: S.ink
                     wrapMode: Text.WordWrap
-                    text: page.shortAddrRich(page.address)
+                    text: app.ehShortAddressRich(page.address)
                 }
                 Body {
                     text: page.arrived > 0 ? new Date(page.arrived * 1000).toLocaleDateString(app.ehLocale(), 'd MMMM yyyy')

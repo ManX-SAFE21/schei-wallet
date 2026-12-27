@@ -144,13 +144,7 @@ Item {
         page.items = its
     }
 
-    function satsAmount(s) { return Config.unitsToSats((s / 100000000).toFixed(8)) }
-    function money(s) { return app.ehMoney(page.satsAmount(s)) }
-    function shortUtxo(outpoint) {
-        var i = outpoint.indexOf(':')
-        var txid = i > 0 ? outpoint.substring(0, i) : outpoint
-        return txid.substring(0, 4) + '…' + txid.slice(-4) + (i > 0 ? outpoint.substring(i) : '')
-    }
+    function money(s) { return app.ehMoney(app.ehSatsAmount(s)) }
     function shortAddr(a) {
         var p = app.ehAddressParts(a)
         return (p.prefix !== '' ? p.prefix + ' ' : '') + p.first + ' … ' + p.last
@@ -249,7 +243,7 @@ Item {
                             font.bold: tl.cat.id !== ''
                             font.italic: tl.cat.id === '' && tl.coin.label !== ''
                             color: tl.cat.id !== '' ? tl.cat.color : (tl.coin.label !== '' ? S.wine : S.muted)
-                            text: tl.cat.id !== '' ? tl.cat.name : (tl.coin.label !== '' ? tl.coin.label : page.shortUtxo(tl.coin.outpoint)) }
+                            text: tl.cat.id !== '' ? tl.cat.name : (tl.coin.label !== '' ? tl.coin.label : app.ehShortUtxo(tl.coin.outpoint)) }
                 }
             }
         }
@@ -673,7 +667,7 @@ Item {
                     var c = page.picked[0]
                     if (page.demo) return
                     app.ehPush(Qt.resolvedUrl('EhCoinDetailPage.qml'), {
-                        outpoint: c.outpoint, txid: c.txid, address: c.address, amount: page.satsAmount(c.sats),
+                        outpoint: c.outpoint, txid: c.txid, address: c.address, amount: app.ehSatsAmount(c.sats),
                         blockHeight: c.height, held: c.held, addrHeld: c.af, note: c.label })
                 }
             }

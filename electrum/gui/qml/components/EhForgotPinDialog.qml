@@ -89,79 +89,11 @@ ElDialog {
         }
 
         // ---- the words, one by one with their number ----
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: 56
-            radius: 16
-            color: S.paper
-            border.width: 2
-            border.color: root.hint !== '' ? S.wine : S.edge
-            Flickable {
-                id: wordsFlick
-                anchors.fill: parent
-                anchors.margins: 8
-                clip: true
-                contentHeight: wordsFlow.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
-                onContentHeightChanged: contentY = Math.max(0, contentHeight - height)
-                Flow {
-                    id: wordsFlow
-                    width: parent.width
-                    spacing: 5
-                    Repeater {
-                        model: root.tokens
-                        // a word tile (number in brass, word in bold); the word being typed is
-                        // underlined in wine; a word not in the list is rose with a wine border
-                        delegate: Rectangle {
-                            id: chip
-                            required property string modelData
-                            required property int index
-                            readonly property bool current: root.typing && index === root.tokens.length - 1
-                            readonly property bool bad: !current && !root.isWord(modelData)
-                            width: chipRow.implicitWidth + 16
-                            height: 34
-                            radius: current ? 0 : 10
-                            color: current ? 'transparent' : (bad ? S.dangerBg : S.parch)
-                            border.width: current ? 0 : 1.5
-                            border.color: bad ? S.wine : S.edge
-                            Row {
-                                id: chipRow
-                                anchors.centerIn: parent
-                                spacing: 4
-                                Label {
-                                    text: (chip.index + 1)
-                                    color: S.brassRing
-                                    font.family: SerifFont ? SerifFont : font.family
-                                    font.weight: Font.ExtraBold
-                                    font.pixelSize: app.ehFsText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                                Label {
-                                    text: chip.modelData
-                                    color: chip.bad ? S.wine : S.ink
-                                    font.family: BodyFont ? BodyFont : font.family
-                                    font.pixelSize: app.ehFsText
-                                    font.bold: true
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
-                            Rectangle { visible: chip.current; anchors.bottom: parent.bottom; width: parent.width; height: 3; color: S.wine }
-                        }
-                    }
-                }
-            }
-            Label {
-                visible: root.seedText === ''
-                anchors.centerIn: parent
-                width: parent.width - 20
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                text: qsTr('tap the letters, then the word')
-                color: S.muted
-                font.family: BodyFont ? BodyFont : font.family
-                font.pixelSize: app.ehFsText
-            }
+        EhWordTiles {
+            tokens: root.tokens
+            typing: root.typing
+            error: root.hint !== ''
+            isWord: root.isWord
         }
 
         EhInfoBox {
@@ -172,44 +104,7 @@ ElDialog {
 
         // ---- big suggestions ----
         // paper keys, 48 high; the first (best) one has a wine border
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 51
-            spacing: 6
-            Repeater {
-                model: root.suggestions
-                delegate: Item {
-                    id: sg
-                    required property string modelData
-                    required property int index
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 51
-                    Rectangle { visible: !st.pressed; y: 3; width: parent.width; height: parent.height - 3; radius: 16; color: S.edgeShadow }
-                    Rectangle {
-                        y: st.pressed ? 2 : 0
-                        width: parent.width
-                        height: parent.height - 3
-                        radius: 16
-                        color: st.pressed ? S.sand : S.paper
-                        border.width: sg.index === 0 ? 2.5 : 1.5
-                        border.color: sg.index === 0 ? S.wine : S.edge
-                        Label {
-                            anchors.centerIn: parent
-                            width: parent.width - 10
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            text: sg.modelData
-                            color: S.wineDark
-                            font.family: BodyFont ? BodyFont : font.family
-                            font.pixelSize: app.ehFsText
-                            font.bold: true
-                        }
-                    }
-                    TapHandler { id: st; onTapped: root.pick(sg.modelData) }
-                }
-            }
-            Item { visible: root.suggestions.length === 0; Layout.fillWidth: true; Layout.preferredHeight: 51 }
-        }
+        EhWordSuggestions { suggestions: root.suggestions; onPicked: (word) => root.pick(word) }
 
         // ---- the keyboard: QWERTY like the phone (owner 17/11), shared control ----
         EhLetterKeyboard {

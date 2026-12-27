@@ -32,7 +32,6 @@ ElDialog {
     needsSystemBarPadding: false
     background: Rectangle { color: S.parch }
 
-    function satsAmount(s) { return Config.unitsToSats((s / 100000000).toFixed(8)) }
     function toggle(outpoint, sats) {
         var c = Object.assign({}, chosen)
         if (c[outpoint] !== undefined) delete c[outpoint]; else c[outpoint] = sats
@@ -122,12 +121,12 @@ ElDialog {
             RowLayout {
                 Layout.fillWidth: true
                 Key { text: qsTr('Needed') }
-                Money { text: app.ehMoney(root.satsAmount(root.needSats)) }
+                Money { text: app.ehMoney(app.ehSatsAmount(root.needSats)) }
             }
             RowLayout {
                 Layout.fillWidth: true
                 Key { text: qsTr('You chose') }
-                Money { text: app.ehMoney(root.satsAmount(root.chosenSats)) + (root.enough ? ' ✓' : '')
+                Money { text: app.ehMoney(app.ehSatsAmount(root.chosenSats)) + (root.enough ? ' ✓' : '')
                         color: root.enough ? S.oliveInk : S.wineDark }
             }
             Rectangle {
@@ -151,13 +150,13 @@ ElDialog {
                 font.family: BodyFont ? BodyFont : font.family
                 font.pixelSize: app.ehFsText
                 color: S.ink
-                text: root.enough ? qsTr('The change, <b>%1</b>, comes back to you as a new coin.').arg(app.ehMoney(root.satsAmount(root.chosenSats - root.needSats))) : ''
+                text: root.enough ? qsTr('The change, <b>%1</b>, comes back to you as a new coin.').arg(app.ehMoney(app.ehSatsAmount(root.chosenSats - root.needSats))) : ''
             }
             EhInfoBox {
                 visible: !root.enough
                 Layout.topMargin: 2
                 kind: 'danger'
-                text: !root.enough ? qsTr('Still missing: <b>%1</b>').arg(app.ehMoney(root.satsAmount(root.needSats - root.chosenSats))) : ''
+                text: !root.enough ? qsTr('Still missing: <b>%1</b>').arg(app.ehMoney(app.ehSatsAmount(root.needSats - root.chosenSats))) : ''
             }
         }
 

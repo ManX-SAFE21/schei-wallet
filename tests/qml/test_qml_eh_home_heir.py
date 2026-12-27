@@ -71,7 +71,9 @@ class TestSwitchAndQuestion(TestCase):
         self.assertIn('readonly property real ehHeirOfferEvery: 90 * 24 * 3600 * 1000', m)
         sheet = _read('EhHeirOfferSheet.qml')
         self.assertIn("qsTr(\"Yes, let's make it\")", sheet)
-        self.assertIn("qsTr('Later')", sheet)
+        self.assertIn('EhLaterLink { onClicked: root.close() }', sheet)
+        self.assertIn('EhLaterLink { onClicked: root.close() }', _read('EhHeirAskSheet.qml'))
+        self.assertIn("qsTr('Later')", _read('controls/EhLaterLink.qml'))
 
 
 class TestTexts(TestCase):
