@@ -134,23 +134,51 @@ Item {
                 spacing: 8
                 Head { text: qsTr('An example: you send € 150') }
                 // owner 22/12: first of all, what you have
-                Txt { Layout.fillWidth: true; text: qsTr('In your wallet you have two coins: one of <b>€ 120</b> and one of <b>€ 50</b>.').replace(/€ /g, '€&nbsp;') }   // no break inside an amount
+                RowLayout {
+                    id: purse
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Txt { Layout.fillWidth: true; text: qsTr('In your wallet you have two coins: one of <b>€ 120</b> and one of <b>€ 50</b>.').replace(/€ /g, '€&nbsp;') }   // no break inside an amount
+                    // owner 27/12: the two coins are seen from the start; from here they fly in the crucible
+                    Item {
+                        id: slots
+                        Layout.preferredWidth: 124
+                        Layout.preferredHeight: 54
+                        Repeater {
+                            model: [52, 42]
+                            delegate: EhDashedBorder {
+                                required property int modelData
+                                required property int index
+                                visible: scene.step > 0 || scene.u > [0.5, 0.24][index]
+                                x: 31 + 62 * index - width / 2
+                                y: 36 - height / 2
+                                width: modelData; height: modelData * 0.62
+                                radius: height / 2
+                                inset: 1
+                                lineWidth: 1.3
+                                color: S.switchOff
+                            }
+                        }
+                    }
+                }
                 // ---------------- the crucible and the press (the same as in the payment) ----------------
                 Item {
                     id: scene
                     Layout.fillWidth: true
+                    Layout.topMargin: -16        // the drawing has empty room at its top
                     Layout.preferredHeight: mint.height + 4 + who.height
                     readonly property bool still: !!app.ehOption('no_anim')
                     property int step: 0
                     property real run: 0            // 0..1 inside the step
                     // no animations: one still picture for each step, changed only with a tap
-                    readonly property real u: still ? [0.6, 0.68, 0.97][step] : run
+                    readonly property real u: still ? [0.1, 0.68, 0.97][step] : run
                     function seg(a, b) { return page.clamp((u - a) / (b - a)) }
                     function go(i) { step = i; run = 0 }
-                    Timer {
-                        interval: 40; repeat: true; running: page.visible && !scene.still
+                    // at every frame of the screen (it was 25 times a second: seen as jerks, owner 27/12)
+                    FrameAnimation {
+                        running: page.visible && !scene.still
                         onTriggered: {
-                            var n = scene.run + interval / [4500, 5500, 8500][scene.step]
+                            var n = scene.run + Math.min(0.1, frameTime) / [6, 5.5, 8.5][scene.step]
                             if (n < 1) scene.run = n
                             else scene.go((scene.step + 1) % 3)
                         }
@@ -159,7 +187,7 @@ Item {
                         id: mint
                         // owner 27/12: a bit smaller, so that the words under it are seen without scrolling
                         x: (parent.width - width) / 2
-                        width: parent.width * 0.8
+                        width: parent.width * 0.76
                         caption: scene.still ? qsTr('tap to go on') : qsTr('crucible')
                         height: width * 200 / 361
                         hot: scene.step === 1 && scene.u < 0.9
@@ -168,9 +196,6 @@ Item {
                         flow: scene.step === 1 ? scene.seg(0.5, 0.66) + scene.seg(0.78, 0.88) : 0
                         full: (scene.step === 1 && scene.u > 0.66) || (scene.step === 2 && scene.u < 0.68)
                         blow: scene.step === 2 ? scene.hit(0.02) + scene.hit(0.34) + scene.hit(0.64) : 0
-                        // going in: they come down over the pot, then sink in the melted gold
-                        GoesIn { value: '€ 120'; at: 0; from: 0.35; size: 56 }
-                        GoesIn { value: '€ 50'; at: 1; from: 0.08; size: 48 }
                     }
                     // a tap goes on: the only way when the animations are off
                     TapHandler { onTapped: scene.go((scene.step + 1) % 3) }
@@ -181,22 +206,28 @@ Item {
                         radius: 9; color: S.paper; border.width: 1.5; border.color: S.edge
                         Label { id: valueT; anchors.centerIn: parent; color: S.wineDark; font.family: SerifFont ? SerifFont : font.family; font.weight: Font.ExtraBold; font.pixelSize: app.ehFsText }
                     }
+                    // going in: from the purse over the pot, then they sink in the melted gold
                     component GoesIn: Item {
                         id: gi
                         property string value
                         property int at
                         property real from
                         property real size
-                        readonly property real p: page.ease(scene.seg(from, from + 0.25))
-                        readonly property real down: page.ease(scene.seg(0.8, 1))
+                        readonly property real k: mint.width / 361
+                        readonly property real x0: purse.x + slots.x + 31 + 62 * at
+                        readonly property real y0: purse.y + slots.y + 34 - scene.y
+                        readonly property real p: page.ease(scene.seg(from, from + 0.26))
+                        readonly property real down: page.ease(scene.seg(0.84, 1))
                         visible: scene.step === 0
-                        x: 98 + (at - 0.5) * 66
-                        y: 56 - 30 * (1 - p) + 26 * down
-                        opacity: p * (1 - down)
-                        scale: 1 - 0.5 * down
+                        x: x0 + (mint.x + (98 + (at - 0.5) * 66) * k - x0) * p
+                        y: y0 + (56 * k - y0) * p + 24 * down
+                        opacity: 1 - down
+                        scale: (1 - 0.15 * p) * (1 - 0.5 * down)
                         Image { x: -gi.size / 2; y: -gi.size / 2; width: gi.size; height: gi.size; source: Qt.resolvedUrl('../../icons/eh_goldcoin.svg'); sourceSize.width: 120; sourceSize.height: 120 }
-                        Value { x: -width / 2; y: -gi.size / 2 - height + 8; text: gi.value }
+                        Value { x: -width / 2; y: -gi.size / 2 - height + 10; text: gi.value }
                     }
+                    GoesIn { value: '€ 120'; at: 0; from: 0.5; size: 52 }
+                    GoesIn { value: '€ 50'; at: 1; from: 0.24; size: 42 }
                     // who gets the new coins
                     Row {
                         id: who

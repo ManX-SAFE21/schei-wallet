@@ -211,3 +211,11 @@ class TestCoinsPage(ElectrumTestCase):
         body = body[:body.index('phase = ')]
         self.assertLess(body.index('finalizer.amount = amount'), body.index('finalizer.ehCoins = []'))
         self.assertIn('var drop = !coinsLocked', body)
+
+    def test_back_works(self):
+        # Samsung 27/12: with Popup.NoAutoClose the Android Back did nothing, the page never closed
+        src = _read('EhCoinPickerDialog.qml')
+        self.assertNotIn('NoAutoClose', src)
+        catcher = src[src.index('id: backCatcher'):]
+        self.assertIn('focus: true', catcher[:300])
+        self.assertIn('if (root.previewing) root.backToCoins()', catcher[:500])

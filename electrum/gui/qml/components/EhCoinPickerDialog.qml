@@ -35,7 +35,7 @@ ElDialog {
     property int shown: 3              // in the preview: how many of the new coins have arrived
     property real sink: 0              // the coins going down in the gold
     readonly property bool still: !!app.ehOption('no_anim')
-    readonly property bool tight: height < 800
+    readonly property bool tight: height - app.statusBarHeight - app.navigationBarHeight < 730   // small phones (360 x 740)
     readonly property bool hasNotes: coins.some(function(c) { return c.label !== '' })
 
     width: parent.width
@@ -47,6 +47,8 @@ ElDialog {
     background: Rectangle { color: S.parch }
 
     function money(n) { return app.ehMoney(app.ehSatsAmount(n)) }
+    // on a coin there is little room: with bitcoin amounts only the number (the unit is said everywhere else)
+    function onCoin(n) { return twoLines ? money(n) : money(n).replace(' ' + app.ehBtcUnit(), '') }
     function btc(n) { return app.ehBtc(app.ehSatsAmount(n)) }
     readonly property bool twoLines: money(100000) !== btc(100000)   // euro, and bitcoin under it
     function coinIcon(n) { return Qt.resolvedUrl('../../icons/eh_goldcoin_' + (n < 100000 ? 1 : (n < 1000000 ? 2 : 3)) + '.svg') }
@@ -169,9 +171,22 @@ ElDialog {
         finalizer.ehCoins = asAlone() ? [] : chosen
         doAccept()
     }
-    // Back during the preview returns to the coins, it does not leave the page
-    function doClose() { if (phase === 'melt' || phase === 'done') backToCoins(); else doReject() }
-    closePolicy: Popup.NoAutoClose
+    // Back during the preview returns to the coins, it does not leave the page: Android gives Back
+    // to the popup with the focus, so while the preview is on this empty one takes it
+    readonly property bool previewing: phase === 'melt' || phase === 'done'
+    onPreviewingChanged: if (previewing) backCatcher.open(); else backCatcher.close()
+    function doClose() { if (previewing) backToCoins(); else doReject() }
+    closePolicy: Popup.CloseOnEscape
+    Popup {
+        id: backCatcher
+        width: 1; height: 1; padding: 0
+        focus: true
+        modal: false
+        background: null
+        enter: null; exit: null
+        closePolicy: Popup.CloseOnEscape
+        onClosed: if (root.previewing) root.backToCoins()
+    }
     NumberAnimation { id: sinkAnim; target: root; property: 'sink'; from: 0; to: 1; duration: 1000; easing.type: Easing.InQuad }
 
     Component.onCompleted: {
@@ -354,7 +369,7 @@ ElDialog {
                         y: 58
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: root.money(cell.modelData.sats)
+                        text: root.onCoin(cell.modelData.sats)
                         font.bold: true
                         color: cell.modelData.held ? S.muted : S.wineDark
                         opacity: cell.inside ? 0.5 : 1
@@ -452,7 +467,7 @@ ElDialog {
                             sourceSize.width: 136; sourceSize.height: 136
                             source: root.coinIcon(inCoin.n)
                         }
-                        Tag { anchors.horizontalCenter: parent.horizontalCenter; y: 6; text: root.money(inCoin.n); scale: Math.min(1, 64 / width) }
+                        Tag { anchors.horizontalCenter: parent.horizontalCenter; y: 6; text: root.onCoin(inCoin.n); scale: Math.min(1, (inCoin.of === 1 ? 120 : 64) / width) }
                         TapHandler { onTapped: root.tapped(inCoin.modelData) }
                         DragHandler {
                             target: null
