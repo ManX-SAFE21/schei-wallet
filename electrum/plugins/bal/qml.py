@@ -167,6 +167,12 @@ def _fail_code(e):
     return 'user'
 
 
+# the answers of a server that has the transaction already. Not just «already»: the refusal for a low fee
+# says, in English, «The mempool is already full» (review 27/12)
+_ALREADY_SENT = ('txn-already-in-mempool', 'txn-already-known', 'transaction already in block chain',
+                 'transaction outputs already in utxo set')
+
+
 def _broadcast_code(e):
     """26/12/2026: what an error of ``broadcast`` means for the money.
 
@@ -176,7 +182,8 @@ def _broadcast_code(e):
     """
     from electrum.interface import TxBroadcastServerReturnedError
     if isinstance(e, TxBroadcastServerReturnedError):
-        return 'sent' if 'already' in str(e).lower() else 'refused'
+        text = str(e).lower()
+        return 'sent' if any(a in text for a in _ALREADY_SENT) else 'refused'
     return 'unsure'
 
 

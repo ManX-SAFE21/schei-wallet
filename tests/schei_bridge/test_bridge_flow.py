@@ -1540,6 +1540,35 @@ def _errors():
             (no('txn-already-in-mempool'), 'sent'), (no('Transaction already in block chain'), 'sent')]
 
 
+def test_the_long_texts_of_electrum_are_read_right():
+    # review 27/12: «The mempool is already full...» (fee too low) was read as «already sent»
+    from electrum.interface import TxBroadcastServerReturnedError as Error, sanitize_tx_broadcast_response as clean
+    full = clean('mempool min fee not met')
+    assert 'already' in full.lower()        # the trap, in English
+    for answer in ('mempool min fee not met', 'min relay fee not met', 'insufficient fee', 'txn-mempool-conflict',
+                   'bad-txns-inputs-missingorspent', 'dust', 'something never seen'):
+        assert bal_qml._broadcast_code(Error(clean(answer))) == 'refused', answer
+    for answer in ('txn-already-in-mempool', 'txn-already-known', 'transaction already in block chain',
+                   'Transaction already in block chain', 'Transaction outputs already in utxo set'):
+        assert bal_qml._broadcast_code(Error(clean(answer))) == 'sent', answer
+
+
+def test_the_language_never_decides(monkeypatch):
+    # owner 27/12: many languages, so never decide on a sentence. An invented language that puts
+    # misleading words in every translated text: the codes must stay the same
+    import electrum.interface as interface
+    trap = 'already sent, already known, in mempool, in block chain, refused, offline '
+    monkeypatch.setattr(interface, '_', lambda text, *a, **k: trap + text)
+    error, clean = interface.TxBroadcastServerReturnedError, interface.sanitize_tx_broadcast_response
+    assert clean('mempool min fee not met').count(trap)      # the invented language is really in use
+    for answer in ('mempool min fee not met', 'min relay fee not met', 'insufficient fee', 'txn-mempool-conflict',
+                   'bad-txns-inputs-missingorspent', 'dust', 'version', 'something never seen'):
+        assert bal_qml._broadcast_code(error(clean(answer))) == 'refused', answer
+    for answer in ('txn-already-in-mempool', 'txn-already-known', 'transaction already in block chain',
+                   'Transaction already in block chain', 'Transaction outputs already in utxo set'):
+        assert bal_qml._broadcast_code(error(clean(answer))) == 'sent', answer
+
+
 def test_what_a_broadcast_error_means():
     for error, code in _errors():
         assert bal_qml._broadcast_code(error) == code, repr(error)
