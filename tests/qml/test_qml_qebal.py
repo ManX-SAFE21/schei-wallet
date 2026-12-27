@@ -36,7 +36,7 @@ def plugins():
         util.get_asyncio_loop()
         stop = None
     except Exception:
-        _loop, stop, _thread = util.create_and_start_event_loop()
+        loop, stop, thread = util.create_and_start_event_loop()
     tmp = tempfile.mkdtemp(prefix='qebal-')
     config = SimpleConfig({'electrum_path': tmp}, read_user_config_function=lambda path: {})
     from electrum.plugin import Plugins
@@ -46,7 +46,11 @@ def plugins():
     p.join(timeout=5)
     shutil.rmtree(tmp, ignore_errors=True)
     if stop is not None:
-        stop.set_result(1)
+        # from this thread, the loop has to be woken up: without it the loop sometimes stayed on, the
+        # next tests failed and pytest never ended (27/12)
+        loop.call_soon_threadsafe(stop.set_result, 1)
+        thread.join(timeout=10)
+        assert not thread.is_alive()
 
 
 class FakeApp(QObject):
