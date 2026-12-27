@@ -23,6 +23,7 @@ Popup {
     width: Math.min(parent ? parent.width - 32 : 300, 300)
     padding: 12
     modal: false
+    focus: true             // Back closes this box, not the page under it
     closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
     onClosed: destroy()
 

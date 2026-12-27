@@ -135,6 +135,7 @@ Item {
         width: Math.min(root.width, 290)
         padding: 12
         modal: false
+        focus: true         // Back closes this box, not the page under it
         closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
         background: Item {
             Rectangle { anchors.fill: parent; radius: 14; color: S.ink }

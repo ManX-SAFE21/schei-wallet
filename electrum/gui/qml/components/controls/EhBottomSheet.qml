@@ -21,6 +21,9 @@ Popup {
     parent: Overlay.overlay
     modal: true
     dim: true
+    // Android Back goes to the popup with the focus: without this the PAGE UNDER the sheet closed
+    // and the sheet stayed alone (27/12)
+    focus: true
     closePolicy: closable ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.NoAutoClose
     x: 0
     width: parent ? parent.width : 393

@@ -688,9 +688,11 @@ ApplicationWindow
             return
         }
         // a yes / no question is open (EhAskDialog): Back = "No", nothing else
+        // one left alone (its page is gone) cannot answer: drop it, or the error would close the app
+        while (_ehAsks.length > 0 && typeof _ehAsks[_ehAsks.length - 1].answer !== 'function') _ehAsks.pop()
         if (_ehAsks.length > 0) {
-            _ehAsks[_ehAsks.length - 1].answer(false)
             close.accepted = false
+            _ehAsks[_ehAsks.length - 1].answer(false)
             return
         }
         if (activeDialogs.length > 0) {

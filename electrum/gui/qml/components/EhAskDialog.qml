@@ -22,6 +22,7 @@ Popup {
 
     modal: true
     dim: true
+    focus: true             // Back answers this question, not the page under it
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     anchors.centerIn: Overlay.overlay
     width: Math.min(parent ? parent.width - 40 : 320, 360)
