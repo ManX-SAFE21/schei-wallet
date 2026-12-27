@@ -42,12 +42,9 @@ ElDialog {
     property bool coinsMode: app.ehOption('coins') && !app.ehBtcOnly() && app.ehHasCash()
     readonly property bool useCoins: coinsMode && !btcMode
     onBtcModeChanged: if (!btcMode && coinsMode) coinPad.clear()
-    // big amounts need two coins pushed up (expert option, on by default at 500 euro)
-    // big payment: one coin as always, then the PIN (like a contactless card).
-    // The old double-coin screen is kept in the file but never shown.
+    // every payment: two coins to push to the right; a big one also asks the PIN (like a contactless card)
     readonly property var reviewAmount: finalizer.valid ? finalizer.effectiveAmount : (chosen ? chosen : finalizer.amount)
     readonly property bool needsPin: phase === 'review' && (useMax || app.ehNeedsDouble(reviewAmount))
-    readonly property bool needsDouble: false
 
     width: parent.width
     height: parent.height
@@ -476,73 +473,6 @@ ElDialog {
         }
 
         // ===== review =====
-        // double confirmation: amount on one line and the address across the
-        // whole width; the two bars start below them (kept, never shown: needsDouble is false)
-        EhSheet {
-            visible: dialog.phase === 'review' && dialog.needsDouble
-            topPadding: 8
-            bottomPadding: 8
-            ColumnLayout {
-                id: dsCol
-                Layout.fillWidth: true
-                spacing: 0
-                RowLayout {
-                    Layout.fillWidth: true
-                    Label { text: qsTr('You send'); font.pixelSize: app.ehFsText; color: S.ink }
-                    Item { Layout.fillWidth: true }
-                    Label {
-                        text: app.ehMoney(finalizer.valid ? finalizer.effectiveAmount : (dialog.chosen ? dialog.chosen : finalizer.amount))
-                        font.family: SerifFont ? SerifFont : font.family
-                        font.weight: Font.ExtraBold
-                        font.pixelSize: app.ehFsStrong
-                        color: S.wine
-                    }
-                }
-                Label {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignRight
-                    wrapMode: Text.WordWrap
-                    font.pixelSize: app.ehFsText
-                    color: S.muted
-                    text: qsTr('Sending cost') + ' ' + (finalizer.valid ? app.ehMoney(finalizer.fee) : '…') + ' · ' + qsTr('Total') + ' '
-                          + (finalizer.valid ? app.ehMoney(dialog.satsToAmount(finalizer.effectiveAmount.satsInt + finalizer.fee.satsInt)) : '…')
-                    TapHandler { onTapped: app.ehShowFeeInfo() }
-                }
-            }
-        }
-        EhSheet {
-            visible: dialog.phase === 'review' && dialog.needsDouble
-            topPadding: 8
-            bottomPadding: 8
-            ColumnLayout {
-                id: daCol
-                Layout.fillWidth: true
-                spacing: 2
-                RowLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: 6
-                    Label { text: qsTr('TO THIS ADDRESS'); font.pixelSize: app.ehFsText; font.bold: true; color: S.wine }
-                    Image { source: Qt.resolvedUrl('../../icons/eh_zoom.svg'); sourceSize.width: 20; sourceSize.height: 20 }
-                }
-                Label {
-                    id: dAddr
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    textFormat: Text.RichText
-                    text: app.ehAddressRich(dialog.invoice ? dialog.invoice.address : '', S.wineDark, S.highlight,
-                                            Math.max(1, Math.floor((width + dFm.averageCharacterWidth) / (dFm.averageCharacterWidth * 5))))
-                    font.family: FixedFont
-                    font.bold: true
-                    font.pixelSize: app.ehFsText
-                    color: S.ink
-                    lineHeight: 1.2
-                    FontMetrics { id: dFm; font: dAddr.font }
-                }
-                TapHandler { onTapped: app.ehZoomAddress(dialog.invoice.address, false) }
-            }
-        }
-
         // T24: the first slide on top, the second at the bottom; the middle scrolls,
         // the two slides stay always visible
         ColumnLayout {
@@ -577,7 +507,6 @@ ElDialog {
 
                 // the receipt: You send / sending cost / Total on one paper sheet
                 EhSheet {
-                    visible: !dialog.needsDouble
                     ColumnLayout {
                         id: sumCol
                         Layout.fillWidth: true
@@ -791,13 +720,6 @@ ElDialog {
                     visible: dialog.useMax
                     kind: 'warn'
                     text: qsTr('You send <b>everything you have</b>. The sending cost is already taken off: the wallet will be left at zero.')
-                }
-
-                EhInfoBox {
-                    id: dblL
-                    visible: dialog.needsDouble
-                    kind: 'danger'
-                    text: '<b>' + qsTr('It is a big amount.') + '</b> ' + qsTr('Push <b>both coins to the right together</b>, with two fingers.')
                 }
 
             }

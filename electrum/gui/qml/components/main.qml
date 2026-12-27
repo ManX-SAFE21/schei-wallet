@@ -1096,7 +1096,7 @@ ApplicationWindow
         for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]
         return { 'id': '', 'name': qsTr('I do not know'), 'color': '#8a7d70' }
     }
-    // double confirmation: on by default, from 500 euro
+    // the PIN for big payments: on by default, from 100 euro
     // T50: outside ESPERTO its row cannot be seen, so the PIN for big payments is always on
     // at the standard threshold (also for users who turned it off before the levels)
     function ehDoubleOn() {
@@ -1141,7 +1141,7 @@ ApplicationWindow
         if (amount.isMax) return true      // T50: "Send all the balance" always asks the PIN
         if (!ehDoubleOn()) return false
         if (ehBtcOnly() || !Daemon.fx.enabled) {
-            // only bitcoin: double confirmation from 20% of what is in the wallet
+            // only bitcoin: the PIN from 20% of what is in the wallet
             var w = Daemon.currentWallet
             var total = w ? Math.max(0, w.ehTotal.satsInt - w.frozenBalance.satsInt) : 0
             return amount.satsInt >= Math.ceil(total * 0.2)
