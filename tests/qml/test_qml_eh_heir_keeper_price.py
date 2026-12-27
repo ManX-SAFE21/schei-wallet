@@ -321,6 +321,16 @@ class TestPages:
         assert "keeperChoices()" not in c
         assert "page.bal.setKeepersMine(page.mine)" in c
 
+    def test_choose_page_waits(self):
+        # owner 27/12: up to 45 s, say it; busy with the inheritance = it waits and asks by itself
+        c = _read('EhHeirKeeperChoosePage.qml')
+        w = c[c.index('EhWaitBox {'):]
+        w = w[:w.index('}\n')]
+        assert 'visible: page.loading' in w and "qsTr('It can take up to a minute.')" in w
+        assert "if (code === 'busy') { page.afterJob = true; return }" in c
+        assert 'running: page.afterJob && !!page.bal && !page.bal.busy' in c
+        assert 'onTriggered: page.load()' in c and 'loading = true; afterJob = false' in c
+
     def test_your_keepers_says_where_to_choose(self):
         assert "visible: app.ehLevel() !== 'esperto'" in _read('EhHeirKeeperListSheet.qml')
 

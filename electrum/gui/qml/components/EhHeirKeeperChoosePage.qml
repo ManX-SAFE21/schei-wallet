@@ -21,12 +21,13 @@ Item {
     readonly property int cap: st.keeperMax || 50000
     property var rows: []
     property bool loading: true
+    property bool afterJob: false     // Schȅi was working on the inheritance: ask when it has finished
     property string error: ''
     property var mine: (st.keepersMine || []).slice()
 
     function load() {
         if (!bal) return
-        loading = true; error = ''
+        loading = true; afterJob = false; error = ''
         bal.loadKeeperChoices()
     }
     Component.onCompleted: load()
@@ -39,10 +40,15 @@ Item {
         }
         function onFailed(op, code, message) {
             if (op !== 'loadKeeperChoices') return
+            if (code === 'busy') { page.afterJob = true; return }       // owner 27/12: no red box, it waits
             page.loading = false
-            page.error = code === 'busy' ? qsTr('Schȅi is busy with the inheritance. Try again in a moment.')
-                                         : app.ehHeirErrorText(code, message)
+            page.error = app.ehHeirErrorText(code, message)
         }
+    }
+    Timer {
+        interval: 500
+        running: page.afterJob && !!page.bal && !page.bal.busy
+        onTriggered: page.load()
     }
 
     function isOn(url) { return mine.indexOf(url) >= 0 }
@@ -110,14 +116,19 @@ Item {
                     }
                 }
             }
+            EhWaitBox {       // owner 27/12: the answers can take 45 s
+                visible: page.loading
+                step: qsTr('I am asking the keepers their price…')
+                note: qsTr('It can take up to a minute.')
+            }
             Label {
-                visible: page.loading || (page.rows.length === 0 && page.error === '')
+                visible: !page.loading && page.rows.length === 0 && page.error === ''
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 color: S.muted
                 font.family: BodyFont ? BodyFont : font.family
                 font.pixelSize: app.ehFsText
-                text: page.loading ? qsTr('I am asking the keepers their price…') : qsTr('No keeper answers. Check the internet connection and try again.')
+                text: qsTr('No keeper answers. Check the internet connection and try again.')
             }
             EhInfoBox {
                 visible: page.error !== ''
