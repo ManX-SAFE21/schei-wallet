@@ -94,8 +94,9 @@ Item {
                 RowSw { visible: col.lv >= 1; tag: 1; icon: 'eh_eye.svg'; text: qsTr('View and receive only'); note: qsTr('a wallet without the words (SEED): see the balance and receive, no spending'); key: 'watch'
                         last: !walletSheet.canRemove }
                 // owner 17/11: only an added wallet (never the main one), only in ESPERTO, with the PIN
+                // (owner 27/12: from MEDIO when it is only to watch)
                 EhRow { visible: walletSheet.canRemove; icon: 'eh_cross.svg'; text: qsTr('Remove this wallet')
-                        hint: qsTr('only without inheritance'); lock: true; last: true
+                        hint: Daemon.currentWallet && Daemon.currentWallet.isWatchOnly ? '' : qsTr('only without inheritance'); lock: true; last: true
                         onClicked: app.ehRemoveWallet() }
             }
 
@@ -238,7 +239,8 @@ Item {
 
             Group { text: qsTr('SECURITY') }
             EhSheet {
-                EhRow { icon: 'eh_key_wine.svg'; text: qsTr('See the words (SEED) again'); lock: true; onClicked: app.ehShowSeed() }
+                EhRow { visible: !(Daemon.currentWallet && Daemon.currentWallet.isWatchOnly)     // it has no words
+                        icon: 'eh_key_wine.svg'; text: qsTr('See the words (SEED) again'); lock: true; onClicked: app.ehShowSeed() }
                 EhRow { icon: 'eh_dots.svg'; text: qsTr('Change PIN'); lock: true; last: true; onClicked: app.ehChangePin() }
             }
 

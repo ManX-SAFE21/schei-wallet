@@ -1305,7 +1305,9 @@ ApplicationWindow
         return left
     }
     function ehCanRemoveWallet() {
-        return ehLevel() === 'esperto' && Daemon.currentWallet !== null && Daemon.availableWallets.rowCount() > 1
+        // owner 27/12: a wallet only to watch is added in MEDIO, so it is removed from MEDIO too
+        var levelOk = ehLevel() === 'esperto' || (ehLevel() === 'medio' && Daemon.currentWallet !== null && Daemon.currentWallet.isWatchOnly)
+        return levelOk && Daemon.currentWallet !== null && Daemon.availableWallets.rowCount() > 1
                && Daemon.currentWallet.name !== Daemon.ehMainWalletName()
     }
     function ehRemoveWallet() {
@@ -1335,7 +1337,8 @@ ApplicationWindow
         }
         // owner 18/11: no balance check (it can be wrong before the sync): always the same warning,
         // removing a wallet is for who knows that the words (SEED) bring it back
-        var detail = qsTr('If you did not save the words (SEED), the money of this wallet is lost. Do you want to remove it?')
+        var detail = w.isWatchOnly ? qsTr('The bitcoin stay in the other wallet. Here you only stop seeing them.')
+                   : qsTr('If you did not save the words (SEED), the money of this wallet is lost. Do you want to remove it?')
         ehAsk(qsTr('Remove «%1» from this phone?').arg(shown), detail, function() {
             ehAskPin(qsTr('Type the PIN to remove the wallet'), function() { app._ehDoRemoveWallet(name, shown) })
         }, null, qsTr('Yes, remove it'), qsTr('No'))

@@ -98,7 +98,8 @@ class TestRemoveInThePages(TestCase):
 
     def test_only_expert_never_main(self):
         m = _read('main.qml')
-        self.assertIn("return ehLevel() === 'esperto' && Daemon.currentWallet !== null && Daemon.availableWallets.rowCount() > 1\n"
+        self.assertIn("var levelOk = ehLevel() === 'esperto' || (ehLevel() === 'medio' && Daemon.currentWallet !== null && Daemon.currentWallet.isWatchOnly)", m)
+        self.assertIn("return levelOk && Daemon.currentWallet !== null && Daemon.availableWallets.rowCount() > 1\n"
                       "               && Daemon.currentWallet.name !== Daemon.ehMainWalletName()", m)
 
     def test_inheritance_blocks_it_money_does_not(self):
@@ -111,10 +112,17 @@ class TestRemoveInThePages(TestCase):
 
     def test_always_the_12_words_warning(self):
         m = _read('main.qml')
-        self.assertIn("var detail = qsTr('If you did not save the words (SEED), the money of this wallet is lost. Do you want to remove it?')", m)
+        self.assertIn(": qsTr('If you did not save the words (SEED), the money of this wallet is lost. Do you want to remove it?')", m)
         from electrum.eh_strings import STRINGS
         self.assertEqual(STRINGS['it_IT']['If you did not save the words (SEED), the money of this wallet is lost. Do you want to remove it?'],
                          'Se non hai salvato le parole (SEED), i soldi di questo portafoglio sono persi. Vuoi toglierlo?')
+
+    def test_watch_only_loses_nothing(self):
+        # owner 27/12: it said «the money is lost», not true for a wallet only to watch
+        m, s = _read('main.qml'), _read('EhSettings.qml')
+        self.assertIn("var detail = w.isWatchOnly ? qsTr('%s')" % "The bitcoin stay in the other wallet. Here you only stop seeing them.", m)
+        i = s.index("qsTr('See the words (SEED) again')")
+        self.assertIn("visible: !(Daemon.currentWallet && Daemon.currentWallet.isWatchOnly)", s[i - 200:i])
 
     def test_question_then_pin(self):
         m = _read('main.qml')
